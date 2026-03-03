@@ -1,0 +1,26 @@
+{
+  "name": "Bogazici University",
+  "nodes": 740,
+  "edges": 1892,
+  "elevation_min": 0,
+  "elevation_max": 0,
+  "total_length_km": 126.31,
+  "steps_edges": 84,
+  "highway_types": {
+    "residential": 650,
+    "footway": 361,
+    "service": 320,
+    "primary": 128,
+    "secondary": 100,
+    "steps": 84,
+    "tertiary": 78,
+    "unclassified": 51,
+    "primary_link": 50,
+    "path": 26,
+    "trunk_link": 14,
+    "trunk": 12,
+    "living_street": 12,
+    "secondary_link": 4,
+    "pedestrian": 2
+  }
+}

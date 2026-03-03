@@ -1,0 +1,85 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (fetched, not committed)
+data/osm/*.osm
+data/osm/*.pbf
+data/elevation/*.tif
+data/elevation/*.hgt
+data/surveys/raw/
+
+# Simulation output (reproducible)
+simulation/output/*.csv
+simulation/output/*.json
+simulation/output/*.parquet
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Secrets
+*.pem
+*.key
+credentials.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Coverage
+htmlcov/
+.coverage
+coverage.xml
+
+# pytest
+.pytest_cache/
+
+# Hypothesis test database
+.hypothesis/
+
+# Cache
+cache/
+
+# mypy
+.mypy_cache/
+
+# ruff
+.ruff_cache/
+
+# MLflow
+mlruns/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Thesis build artifacts
+thesis/**/*.aux
+thesis/**/*.log
+thesis/**/*.out
+thesis/**/*.toc
+thesis/**/*.bbl
+thesis/**/*.blg
+thesis/**/*.pdf
