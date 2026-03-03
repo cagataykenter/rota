@@ -51,6 +51,16 @@
 
 ### P2 Medium
 
+### P2 Refactor — field_study_analysis.py exceeds 300-line limit (791 lines)
+**Discovered**: Audit 2026-03-03
+**Resolved**: Split into 8 modules: _field_shared.py (112), deviation.py (132), sus.py (73), nps.py (98), commercial.py (78), satisfaction.py (71), summary.py (79), synthesis.py (91). Main orchestrator: 170 lines.
+**Status**: ✅ Resolved
+
+### P2 Environment — No uv.lock committed for reproducible installs
+**Discovered**: Audit 2026-03-03
+**Resolved**: Generated uv.lock (3,390 lines, 141 packages) via `uv lock`.
+**Status**: ✅ Resolved
+
 ### P2 LLM — API cost management for simulation runs
 **Discovered**: Research phase
 **Current**: 2,000 agents × multiple simulation runs = potentially thousands of LLM calls
