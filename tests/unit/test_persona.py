@@ -17,33 +17,6 @@ from src.core.persona import (
     generate_synthetic_personas,
 )
 
-# --- Canonical test personas ---
-
-ANXIOUS_PERSONA = PersonaProfile(
-    openness=0.2, conscientiousness=0.8, extraversion=0.3,
-    agreeableness=0.5, neuroticism=0.9, sensation_seeking=0.2,
-)
-
-ADVENTUROUS_PERSONA = PersonaProfile(
-    openness=0.9, conscientiousness=0.3, extraversion=0.8,
-    agreeableness=0.6, neuroticism=0.1, sensation_seeking=0.8,
-)
-
-CONSCIENTIOUS_PERSONA = PersonaProfile(
-    openness=0.5, conscientiousness=0.95, extraversion=0.5,
-    agreeableness=0.5, neuroticism=0.3, sensation_seeking=0.4,
-)
-
-AGREEABLE_PERSONA = PersonaProfile(
-    openness=0.5, conscientiousness=0.5, extraversion=0.5,
-    agreeableness=0.95, neuroticism=0.3, sensation_seeking=0.4,
-)
-
-BALANCED_PERSONA = PersonaProfile(
-    openness=0.5, conscientiousness=0.5, extraversion=0.5,
-    agreeableness=0.5, neuroticism=0.5, sensation_seeking=0.5,
-)
-
 
 class TestPersonaProfile:
     def test_valid_creation(self) -> None:
@@ -81,51 +54,59 @@ class TestPersonaProfile:
         with pytest.raises(ValueError, match="6-element"):
             PersonaProfile.from_vector([0.1, 0.2, 0.3])
 
-    def test_cosine_similarity_identical(self) -> None:
-        assert BALANCED_PERSONA.cosine_similarity(BALANCED_PERSONA) == pytest.approx(1.0)
+    def test_cosine_similarity_identical(self, balanced_persona) -> None:
+        assert balanced_persona.cosine_similarity(balanced_persona) == pytest.approx(1.0)
 
-    def test_cosine_similarity_different(self) -> None:
-        sim = ANXIOUS_PERSONA.cosine_similarity(ADVENTUROUS_PERSONA)
+    def test_cosine_similarity_different(self, anxious_persona, adventurous_persona) -> None:
+        sim = anxious_persona.cosine_similarity(adventurous_persona)
         assert 0.0 < sim < 1.0
 
-    def test_frozen_immutable(self) -> None:
+    def test_frozen_immutable(self, balanced_persona) -> None:
         with pytest.raises(AttributeError):
-            BALANCED_PERSONA.openness = 0.9  # type: ignore[misc]
+            balanced_persona.openness = 0.9  # type: ignore[misc]
 
 
 class TestDeriveWeights:
-    def test_weights_sum_to_one(self) -> None:
-        for persona in [ANXIOUS_PERSONA, ADVENTUROUS_PERSONA, CONSCIENTIOUS_PERSONA, BALANCED_PERSONA]:
+    def test_weights_sum_to_one(
+        self, anxious_persona, adventurous_persona,
+        conscientious_persona, balanced_persona,
+    ) -> None:
+        for persona in [anxious_persona, adventurous_persona, conscientious_persona, balanced_persona]:
             weights = derive_weights(persona)
             total = sum(weights.as_array())
             assert total == pytest.approx(1.0, abs=1e-6)
 
-    def test_all_weights_positive(self) -> None:
-        for persona in [ANXIOUS_PERSONA, ADVENTUROUS_PERSONA, CONSCIENTIOUS_PERSONA, BALANCED_PERSONA]:
+    def test_all_weights_positive(
+        self, anxious_persona, adventurous_persona,
+        conscientious_persona, balanced_persona,
+    ) -> None:
+        for persona in [anxious_persona, adventurous_persona, conscientious_persona, balanced_persona]:
             weights = derive_weights(persona)
             assert all(w > 0 for w in weights.as_array())
 
-    def test_anxious_prioritizes_time(self) -> None:
-        weights = derive_weights(ANXIOUS_PERSONA)
+    def test_anxious_prioritizes_time(self, anxious_persona) -> None:
+        weights = derive_weights(anxious_persona)
         assert weights.w_time > weights.w_scenic
         assert weights.w_time > weights.w_carbon
 
-    def test_adventurous_prioritizes_scenic(self) -> None:
-        weights = derive_weights(ADVENTUROUS_PERSONA)
+    def test_adventurous_prioritizes_scenic(self, adventurous_persona) -> None:
+        weights = derive_weights(adventurous_persona)
         assert weights.w_scenic > weights.w_elevation
 
-    def test_conscientious_prioritizes_reliability(self) -> None:
-        weights = derive_weights(CONSCIENTIOUS_PERSONA)
+    def test_conscientious_prioritizes_reliability(self, conscientious_persona) -> None:
+        weights = derive_weights(conscientious_persona)
         assert weights.w_reliability > weights.w_scenic
         assert weights.w_reliability > weights.w_carbon
 
-    def test_agreeable_prioritizes_carbon(self) -> None:
-        weights = derive_weights(AGREEABLE_PERSONA)
-        assert weights.w_carbon > derive_weights(ANXIOUS_PERSONA).w_carbon
+    def test_agreeable_prioritizes_carbon(self, agreeable_persona, anxious_persona) -> None:
+        weights = derive_weights(agreeable_persona)
+        assert weights.w_carbon > derive_weights(anxious_persona).w_carbon
 
-    def test_different_personas_produce_different_weights(self) -> None:
-        w1 = derive_weights(ANXIOUS_PERSONA)
-        w2 = derive_weights(ADVENTUROUS_PERSONA)
+    def test_different_personas_produce_different_weights(
+        self, anxious_persona, adventurous_persona,
+    ) -> None:
+        w1 = derive_weights(anxious_persona)
+        w2 = derive_weights(adventurous_persona)
         diff = np.abs(w1.as_array() - w2.as_array())
         assert diff.max() > 0.05
 
@@ -149,13 +130,13 @@ class TestDeriveWeights:
         high_n = PersonaProfile(0.5, 0.5, 0.5, 0.5, 0.9, 0.5)
         assert derive_weights(high_n).w_crowding > derive_weights(low_n).w_crowding
 
-    def test_custom_config(self) -> None:
+    def test_custom_config(self, balanced_persona) -> None:
         custom = WeightConfig(
             beta_0=np.ones(8) / 8,
             gamma=np.zeros((8, 6)),
             source="test",
         )
-        weights = derive_weights(BALANCED_PERSONA, config=custom)
+        weights = derive_weights(balanced_persona, config=custom)
         assert weights.w_time == pytest.approx(0.125, abs=1e-4)
 
 
