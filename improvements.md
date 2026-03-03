@@ -6,15 +6,13 @@
 
 ### P0 Lint — 238 ruff errors across codebase
 **Discovered**: Audit 2026-03-03
-**Current**: 238 ruff violations: RUF001 (72 Unicode), F401 (54 unused imports), I001 (28 import order), B905 (23 zip strict=), F841 (11 unused vars). 90 auto-fixable.
-**Proposed**: Run `ruff check --fix` for 90 auto-fixes, then manually resolve remaining 148.
-**Status**: 🔴 Open
+**Resolved**: 238 → 0 errors. Auto-fixed 90, manually resolved 148, suppressed Unicode rules (thesis-intentional).
+**Status**: ✅ Resolved
 
 ### P0 Test — gps_processing.py has zero test coverage
 **Discovered**: Audit 2026-03-03
-**Current**: `src/core/gps_processing.py` (277 lines) handles KVKK-critical anonymization (spatial cloaking, k-anonymity, deviation scoring) with no tests.
-**Proposed**: Create `tests/unit/test_gps_processing.py` covering clean_trace, spatial_cloak, apply_k_anonymity, compute_deviation_score, extract_features.
-**Status**: 🔴 Open
+**Resolved**: Created `tests/unit/test_gps_processing.py` with 35 tests covering all public functions.
+**Status**: ✅ Resolved
 
 ---
 
@@ -22,21 +20,18 @@
 
 ### P1 Refactor — pilot_app.py exceeds 300-line limit (458 lines)
 **Discovered**: Audit 2026-03-03
-**Current**: `src/api/pilot_app.py` at 458 lines. Survey form, route display, and GPS tracking interleaved.
-**Proposed**: Extract into `pilot_survey.py`, `pilot_routes.py`, `pilot_gps.py`.
-**Status**: 🔴 Open
+**Resolved**: Split into pilot_app.py (126), pilot_survey.py (271), pilot_routes.py (118).
+**Status**: ✅ Resolved
 
 ### P1 Test — fleet_model.py and llm_campus_model.py have zero coverage
 **Discovered**: Audit 2026-03-03
-**Current**: `simulation/models/fleet_model.py` (307 lines) and `llm_campus_model.py` (294 lines) have no test files.
-**Proposed**: Create `tests/unit/test_fleet_model.py` and `tests/unit/test_llm_campus_model.py`.
-**Status**: 🔴 Open
+**Resolved**: Created test_fleet_model.py (18 tests) and test_llm_campus_model.py (16 tests).
+**Status**: ✅ Resolved
 
 ### P1 Test — No conftest.py for shared fixtures
 **Discovered**: Audit 2026-03-03
-**Current**: Canonical test personas (ANXIOUS, ADVENTUROUS, BALANCED) and route fixtures duplicated in 5+ test files.
-**Proposed**: Create `tests/conftest.py` with shared fixtures.
-**Status**: 🔴 Open
+**Resolved**: Created tests/conftest.py with 11 shared fixtures.
+**Status**: ✅ Resolved
 
 ### P1 Graph — Bogazici University OSM data may need manual annotation
 **Discovered**: Project setup, research phase
