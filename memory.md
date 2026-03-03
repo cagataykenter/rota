@@ -1,7 +1,7 @@
 # memory.md — Session State
 
 > Last updated: 2026-03-03
-> Current sprint: Sprint 2 — Synthetic Agent Simulation
+> Current sprint: Sprint 3 — Psychometric Engine & LLM Agent
 > Sprint status: COMPLETE
 
 ---
@@ -10,12 +10,11 @@
 
 - Sprint 1 (Foundations): COMPLETE — MNL cost function, graph, A*, routing, thesis figures
 - Sprint 2 (Synthetic Agents): COMPLETE — 2,000 agents, 30 baseline + 30 persona simulation runs
+- Sprint 3 (Psychometric Engine): COMPLETE — survey instrument, classifier, LLM agent, API, DB schema
 - Campus graph: 740 nodes, 1,892 edges, 84 stairways (from GraphML with type-safe loader)
-- 2,000 synthetic personas generated and clustered (5 types)
-- 144 tests passing (unit + property-based + integration)
-- Simulation results: 120,000 agent-level results, all 5 statistical tests significant (p < 0.001)
-- Alignment improvement: +0.43% (baseline 0.7214 → persona 0.7245)
-- Chapter 3 first draft written
+- 228 tests passing (unit + property-based + integration)
+- New modules: survey.py, classifier.py, reranker.py, FastAPI app, Supabase schema
+- Chapter 4 first draft written
 - Elevation data still pending (need SRTM N41E029 DEM)
 
 ## Key Decisions Made
@@ -48,5 +47,5 @@ All tests p < 0.001. Effect size modest without elevation data.
 ## Next Steps
 
 1. Download SRTM N41E029 DEM and add elevation to campus graph
-2. Start Sprint 3: Psychometric Engine (survey instruments, MNL estimation)
+2. Start Sprint 4: LLM Integration (full pipeline, experiments with LLM re-ranking)
 3. Re-run simulations with elevation data for stronger persona differentiation
