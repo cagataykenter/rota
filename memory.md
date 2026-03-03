@@ -1,20 +1,22 @@
 # memory.md — Session State
 
 > Last updated: 2026-03-03
-> Current sprint: Sprint 1 — Foundations & Campus Graph
-> Sprint status: Setting up project structure
+> Current sprint: Sprint 2 — Synthetic Agent Simulation
+> Sprint status: COMPLETE
 
 ---
 
 ## Current State
 
-- Project initialized with directory structure, pyproject.toml, CLAUDE.md, decisions.md
-- 10 sprints planned covering full 6-month thesis timeline
-- 5 research agents completed: Mesa 3.x, Supabase+FastAPI, TIPI-TR instruments, OSM data extraction, LLM routing architecture
-- Core cost function, persona model, graph module, routing module: all done
-- Campus graph downloaded: 671 nodes, 1,696 edges, 54 stairways
-- 98 tests passing
-- Elevation data pending (need SRTM N41E029 DEM)
+- Sprint 1 (Foundations): COMPLETE — MNL cost function, graph, A*, routing, thesis figures
+- Sprint 2 (Synthetic Agents): COMPLETE — 2,000 agents, 30 baseline + 30 persona simulation runs
+- Campus graph: 740 nodes, 1,892 edges, 84 stairways (from GraphML with type-safe loader)
+- 2,000 synthetic personas generated and clustered (5 types)
+- 144 tests passing (unit + property-based + integration)
+- Simulation results: 120,000 agent-level results, all 5 statistical tests significant (p < 0.001)
+- Alignment improvement: +0.43% (baseline 0.7214 → persona 0.7245)
+- Chapter 3 first draft written
+- Elevation data still pending (need SRTM N41E029 DEM)
 
 ## Key Decisions Made
 
@@ -27,32 +29,24 @@
 | 005 | Streamlit + pydeck visualization | 2026-03-03 |
 | 006 | KVKK 5-layer anonymization | 2026-03-03 |
 
-## Research Findings Summary
+## Simulation Results (Sprint 2)
 
-- **Mesa 3.5.0** is latest. Requires Python ≥3.12. Network space wraps NetworkX natively. 5K agents on 500-node graph: 10-200ms/step.
-- **Supabase**: PostGIS + pgRouting both available. Async Python SDK v2.x. RLS with consent enforcement at DB level. Full schema designed (6 table groups).
-- **TIPI-TR**: α = .81-.86, best TIPI adaptation worldwide. 10 items. Scoring key: 5 traits, each 2 items (1 normal + 1 reversed). Normalize (raw-1)/6 to [0,1].
-- **OSMnx 2.x**: Direct pipeline to NetworkX. **Target campus: Bogazici University** (South, North, Hisar, Ucaksavar — all in Bebek/Hisarüstü). Steep terrain (0-120m) ideal for elevation-dependent routing. Full code pipeline in docs/research/findings/osm-campus-graph-pipeline.md.
-- **LLM Architecture**: GATSim (Apache 2.0) persona-conditioned agents with 2-tier memory. LLMTraveler confirms LLaMA 3.1 8B viable for route choice. Group-and-distill reduces 120K calls to ~1,200. Cost: ~$57-189 for full campaign. Hybrid: Ollama for dev, GPT-4o-mini Batch for experiments. Full doc in docs/research/findings/llm-routing-agent-architecture.md.
+| Metric | Baseline (30 runs) | Persona (30 runs) | Cohen's d |
+|--------|--------------------|--------------------|-----------|
+| Avg walk time | 2073.9 ± 13.7s | 2094.2 ± 13.6s | 1.49 |
+| Avg alignment | 0.7214 ± 0.0003 | 0.7245 ± 0.0003 | 10.30 |
+| Agent alignment (pooled) | 0.7214 | 0.7245 | 0.15 |
 
-## Tech Stack (Confirmed)
-
-- Python 3.12+, Mesa 3.5, NetworkX, OSMnx 2.x
-- Supabase (PostgreSQL + PostGIS + pgRouting + Auth)
-- FastAPI + sse-starlette
-- Streamlit + pydeck + Plotly
-- OpenAI API (GPT-4o-mini) for LLM re-ranking
-- pytest + Hypothesis for testing
-- ruff for linting, uv for packages
+All tests p < 0.001. Effect size modest without elevation data.
 
 ## Blockers
 
-- None currently
+- Elevation data: SRTM N41E029 DEM not downloaded (elevation_min/max = 0)
+  - Without elevation, the elevation gain attribute is inactive, reducing persona differentiation
+  - This is the single biggest factor limiting alignment improvement
 
 ## Next Steps
 
 1. Download SRTM N41E029 DEM and add elevation to campus graph
-2. Manual edge annotation for 15-20 key campus edges
-3. Generate thesis figures (campus map + 3 routes for 3 personas)
-4. Multi-modal layer (shuttle routes, scooter zones)
-5. Begin Sprint 2 (synthetic agents on Mesa)
+2. Start Sprint 3: Psychometric Engine (survey instruments, MNL estimation)
+3. Re-run simulations with elevation data for stronger persona differentiation
