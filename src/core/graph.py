@@ -212,6 +212,68 @@ from src.core.edge_annotations import (  # noqa: E402, F401
 
 
 # ---------------------------------------------------------------------------
+# Graph loading
+# ---------------------------------------------------------------------------
+
+# Attributes that should be float when loading from GraphML
+_FLOAT_EDGE_ATTRS = {
+    "length", "walk_time_s", "impedance_factor", "grade", "grade_abs",
+    "scenic_score", "crowding_level", "weather_exposure", "safety_lighting",
+    "maxspeed", "width",
+}
+
+_FLOAT_NODE_ATTRS = {"x", "y", "elevation"}
+
+_BOOL_EDGE_ATTRS = {"is_steps", "oneway", "reversed"}
+
+
+def load_campus_graph(
+    path: str | Path = "data/campus/campus_graph.graphml",
+) -> nx.MultiDiGraph:
+    """Load campus graph from GraphML with proper type casting.
+
+    GraphML serializes all attributes as strings. This function restores
+    numeric and boolean types so the routing code works correctly.
+
+    Args:
+        path: Path to the GraphML file.
+
+    Returns:
+        NetworkX MultiDiGraph with properly typed attributes.
+    """
+    graph = nx.read_graphml(Path(path))
+
+    # Cast node attributes
+    for _, data in graph.nodes(data=True):
+        for attr in _FLOAT_NODE_ATTRS:
+            if attr in data:
+                try:
+                    data[attr] = float(data[attr])
+                except (ValueError, TypeError):
+                    pass
+
+    # Cast edge attributes
+    for _, _, data in graph.edges(data=True):
+        for attr in _FLOAT_EDGE_ATTRS:
+            if attr in data:
+                try:
+                    data[attr] = float(data[attr])
+                except (ValueError, TypeError):
+                    pass
+        for attr in _BOOL_EDGE_ATTRS:
+            if attr in data:
+                val = data[attr]
+                if isinstance(val, str):
+                    data[attr] = val.lower() in ("true", "1", "yes")
+
+    logger.info(
+        "Loaded graph: %d nodes, %d edges from %s",
+        graph.number_of_nodes(), graph.number_of_edges(), path,
+    )
+    return graph
+
+
+# ---------------------------------------------------------------------------
 # Graph export
 # ---------------------------------------------------------------------------
 

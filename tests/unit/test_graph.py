@@ -11,6 +11,7 @@ from src.core.graph import (
     CampusConfig,
     add_grade_impedance,
     graph_summary,
+    load_campus_graph,
 )
 from src.core.edge_annotations import (
     annotate_crowding_level,
@@ -287,3 +288,30 @@ class TestSafetyLighting:
         for _, _, data in G.edges(data=True):
             assert "safety_lighting" in data
             assert 0.0 <= data["safety_lighting"] <= 1.0
+
+
+# --- Graph loading tests ---
+
+class TestLoadCampusGraph:
+    def test_loads_with_correct_types(self) -> None:
+        G = load_campus_graph("data/campus/campus_graph.graphml")
+        # Spot-check a single edge for float types
+        _, _, data = next(iter(G.edges(data=True)))
+        assert isinstance(data["length"], float)
+        assert isinstance(data["walk_time_s"], float)
+
+    def test_bool_attributes_parsed(self) -> None:
+        G = load_campus_graph("data/campus/campus_graph.graphml")
+        _, _, data = next(iter(G.edges(data=True)))
+        assert isinstance(data["is_steps"], bool)
+
+    def test_node_coordinates_are_float(self) -> None:
+        G = load_campus_graph("data/campus/campus_graph.graphml")
+        _, data = next(iter(G.nodes(data=True)))
+        assert isinstance(data["x"], float)
+        assert isinstance(data["y"], float)
+
+    def test_graph_size(self) -> None:
+        G = load_campus_graph("data/campus/campus_graph.graphml")
+        assert G.number_of_nodes() >= 500
+        assert G.number_of_edges() >= 1000
