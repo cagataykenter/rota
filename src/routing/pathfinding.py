@@ -6,7 +6,7 @@ are dynamically computed from a persona's mobility preferences.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import networkx as nx
@@ -14,7 +14,6 @@ import numpy as np
 
 from src.core.cost_function import RouteAttributes, normalize_attribute
 from src.core.persona import MobilityWeights, PersonaProfile, derive_weights
-
 
 # ---------------------------------------------------------------------------
 # Route result
@@ -227,6 +226,57 @@ def _simplify_for_routing(graph: nx.MultiDiGraph) -> nx.DiGraph:
     return simple
 
 
+@dataclass(frozen=True, slots=True)
+class _EdgeAccum:
+    """Accumulated edge attribute totals along a path."""
+
+    total_length: float
+    total_walk_time: float
+    total_elev_gain: float
+    avg_scenic: float
+    avg_crowding: float
+    avg_weather: float
+    avg_lighting: float
+    steps_count: int
+
+
+def _accumulate_edge_attributes(
+    simple: nx.DiGraph, path: list[int],
+) -> _EdgeAccum | None:
+    """Walk a path and accumulate length-weighted edge attributes."""
+    length_sum = wt_sum = elev_sum = 0.0
+    scenic_sum = crowd_sum = weather_sum = light_sum = 0.0
+    steps = 0
+
+    for i in range(len(path) - 1):
+        u, v = path[i], path[i + 1]
+        if not simple.has_edge(u, v):
+            return None
+        data = simple[u][v]
+        length = data.get("length", 0.0)
+        length_sum += length
+        wt_sum += data.get("walk_time_s", length / 1.25)
+        elev_change = (data.get("grade", 0.0) or 0.0) * length
+        if elev_change > 0:
+            elev_sum += elev_change
+        scenic_sum += data.get("scenic_score", 0.3) * length
+        crowd_sum += data.get("crowding_level", 0.4) * length
+        weather_sum += data.get("weather_exposure", 0.9) * length
+        light_sum += data.get("safety_lighting", 0.5) * length
+        if data.get("is_steps", False):
+            steps += 1
+
+    total = length_sum
+    return _EdgeAccum(
+        total_length=length_sum, total_walk_time=wt_sum,
+        total_elev_gain=elev_sum, steps_count=steps,
+        avg_scenic=scenic_sum / total if total > 0 else 0.0,
+        avg_crowding=crowd_sum / total if total > 0 else 0.4,
+        avg_weather=weather_sum / total if total > 0 else 0.9,
+        avg_lighting=light_sum / total if total > 0 else 0.5,
+    )
+
+
 def _build_route_result(
     graph: nx.MultiDiGraph,
     path: list[int],
@@ -238,78 +288,33 @@ def _build_route_result(
     if len(path) < 2:
         return None
 
-    total_length = 0.0
-    total_walk_time = 0.0
-    total_elev_gain = 0.0
-    scenic_weighted_sum = 0.0
-    crowding_weighted_sum = 0.0
-    weather_weighted_sum = 0.0
-    lighting_weighted_sum = 0.0
-    steps_count = 0
-
     simple = _simplify_for_routing(graph)
+    acc = _accumulate_edge_attributes(simple, path)
+    if acc is None:
+        return None
 
-    for i in range(len(path) - 1):
-        u, v = path[i], path[i + 1]
-        if not simple.has_edge(u, v):
-            return None
-
-        data = simple[u][v]
-        length = data.get("length", 0.0)
-        walk_time = data.get("walk_time_s", length / 1.25)
-        grade = data.get("grade", 0.0) or 0.0
-        scenic = data.get("scenic_score", 0.3)
-        crowding = data.get("crowding_level", 0.4)
-        weather = data.get("weather_exposure", 0.9)
-        lighting = data.get("safety_lighting", 0.5)
-        is_steps = data.get("is_steps", False)
-
-        total_length += length
-        total_walk_time += walk_time
-        elev_change = grade * length
-        if elev_change > 0:
-            total_elev_gain += elev_change
-        scenic_weighted_sum += scenic * length
-        crowding_weighted_sum += crowding * length
-        weather_weighted_sum += weather * length
-        lighting_weighted_sum += lighting * length
-        if is_steps:
-            steps_count += 1
-
-    avg_scenic = scenic_weighted_sum / total_length if total_length > 0 else 0.0
-    avg_crowding = crowding_weighted_sum / total_length if total_length > 0 else 0.4
-    avg_weather = weather_weighted_sum / total_length if total_length > 0 else 0.9
-    avg_lighting = lighting_weighted_sum / total_length if total_length > 0 else 0.5
-
-    # Normalize to [0,1] for cost function
+    n = len(path)
     attrs = RouteAttributes(
-        travel_time=normalize_attribute(
-            total_walk_time, 0, graph_stats.max_walk_time * len(path),
-        ),
-        scenic_score=min(1.0, max(0.0, avg_scenic)),
-        elevation_gain=normalize_attribute(
-            total_elev_gain, 0, graph_stats.max_elevation_gain * len(path),
-        ),
-        reliability=1.0,  # placeholder
-        carbon_emission=normalize_attribute(
-            total_length * 0.0001, 0, graph_stats.max_carbon * len(path),
-        ),
-        crowding_level=min(1.0, max(0.0, avg_crowding)),
-        weather_exposure=min(1.0, max(0.0, avg_weather)),
-        safety_lighting=min(1.0, max(0.0, avg_lighting)),
+        travel_time=normalize_attribute(acc.total_walk_time, 0, graph_stats.max_walk_time * n),
+        scenic_score=min(1.0, max(0.0, acc.avg_scenic)),
+        elevation_gain=normalize_attribute(acc.total_elev_gain, 0, graph_stats.max_elevation_gain * n),
+        reliability=1.0,
+        carbon_emission=normalize_attribute(acc.total_length * 0.0001, 0, graph_stats.max_carbon * n),
+        crowding_level=min(1.0, max(0.0, acc.avg_crowding)),
+        weather_exposure=min(1.0, max(0.0, acc.avg_weather)),
+        safety_lighting=min(1.0, max(0.0, acc.avg_lighting)),
     )
 
-    # Compute persona cost
     from src.core.cost_function import compute_route_cost
     cost = compute_route_cost(attrs, persona, weights=weights)
 
     return RouteResult(
         path=path,
-        total_length_m=round(total_length, 1),
-        total_walk_time_s=round(total_walk_time, 1),
-        total_elevation_gain_m=round(total_elev_gain, 1),
-        avg_scenic_score=round(avg_scenic, 3),
-        steps_count=steps_count,
+        total_length_m=round(acc.total_length, 1),
+        total_walk_time_s=round(acc.total_walk_time, 1),
+        total_elevation_gain_m=round(acc.total_elev_gain, 1),
+        avg_scenic_score=round(acc.avg_scenic, 3),
+        steps_count=acc.steps_count,
         attributes=attrs,
         persona_cost=cost.total,
     )
