@@ -1,0 +1,21 @@
+name: baseline_vs_persona_v2
+description: >
+  Compare baseline (utilitarian) vs persona-weighted routing.
+  30 runs per condition, 2000 agents, 3 trips each.
+  Replicates Sprint 2 experiment with experiment framework.
+
+n_runs: 30
+output_dir: simulation/output
+
+conditions:
+  - name: baseline
+    routing_mode: baseline
+    n_agents: 2000
+    trips_per_agent: 3
+    use_llm: false
+
+  - name: persona
+    routing_mode: persona
+    n_agents: 2000
+    trips_per_agent: 3
+    use_llm: false
