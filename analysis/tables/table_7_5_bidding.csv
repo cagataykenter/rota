@@ -1,0 +1,4 @@
+Strategy,Avg Wait (s),Utilization,Alignment,Gini
+Centralized,78.6,1.00,0.610,0.000
+Blind Bidding,88.8,1.00,0.603,0.000
+Psychometric Bidding,113.8,1.00,0.909,0.000

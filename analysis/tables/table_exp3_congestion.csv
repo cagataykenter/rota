@@ -1,0 +1,4 @@
+Metric,Standard,Behavioral,Diff,p,d,Sig
+Peak Congestion Ratio,0.82 +/- 0.05,0.68 +/- 0.01,-0.14,0.000000,-3.587,***
+Total Throughput,200.00 +/- 0.00,200.00 +/- 0.00,+0.00,nan,0.000,ns
+Total Delay (s),0.00 +/- 0.00,0.00 +/- 0.00,+0.00,nan,0.000,ns

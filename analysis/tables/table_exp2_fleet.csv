@@ -1,0 +1,4 @@
+Metric,Demand-Density,Persona-Predict,Diff,p,d,Sig
+Avg Wait Time (s),6.68 +/- 1.73,5.25 +/- 2.02,-1.43,0.005410,-0.747,**
+Trips Served,500.00 +/- 0.00,500.00 +/- 0.00,+0.00,nan,0.000,ns
+Avg Idle Time (s),36000.00 +/- 0.00,36000.00 +/- 0.00,+0.00,nan,0.000,ns
