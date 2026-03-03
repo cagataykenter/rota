@@ -1,0 +1,6 @@
+Metric,Control,Persona,Test Statistic,p-value,Effect Size (d),Sig
+Deviation Score,0.64 +/- 0.07,0.64 +/- 0.08,U=806.0,0.957793,0.055,ns
+SUS Score,48.90 +/- 6.48,50.42 +/- 6.25,t=0.983,0.328971,0.235,ns
+NPS Raw Score,6.71 +/- 1.72,7.42 +/- 1.32,U=763.5,0.070276,0.458,ns
+Satisfaction (mean),4.59 +/- 0.39,5.14 +/- 0.53,t=4.928,0.000006,1.169,***
+Commercial (mean),4.17 +/- 0.41,4.80 +/- 0.44,t=6.054,0.000000,1.445,***

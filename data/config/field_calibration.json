@@ -1,0 +1,38 @@
+{
+  "source": "field_study_calibration",
+  "method": "satisfaction_difference_proxy",
+  "adjustments": {
+    "Efficient Commuter": 1.0758730158730159,
+    "Explorer": 1.0405,
+    "Anxious Walker": 1.0314285714285714,
+    "Social Navigator": 1.0391666666666668,
+    "Eco-Conscious": 1.0838888888888887
+  },
+  "calibration": {
+    "Efficient Commuter": {
+      "pre_calibration": 0.7245,
+      "post_calibration": 0.7795,
+      "improvement_pct": 7.59
+    },
+    "Explorer": {
+      "pre_calibration": 0.7245,
+      "post_calibration": 0.7538,
+      "improvement_pct": 4.05
+    },
+    "Anxious Walker": {
+      "pre_calibration": 0.7245,
+      "post_calibration": 0.7473,
+      "improvement_pct": 3.14
+    },
+    "Social Navigator": {
+      "pre_calibration": 0.7245,
+      "post_calibration": 0.7529,
+      "improvement_pct": 3.92
+    },
+    "Eco-Conscious": {
+      "pre_calibration": 0.7245,
+      "post_calibration": 0.7853,
+      "improvement_pct": 8.39
+    }
+  }
+}
