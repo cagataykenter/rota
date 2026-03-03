@@ -9,10 +9,14 @@ import numpy as np
 import pytest
 
 from src.core.persona import (
+    _TRAIT_CORRELATIONS,
     DEFAULT_CONFIG,
+    TURKISH_NORMS_MEANS,
     MobilityWeights,
     PersonaProfile,
     WeightConfig,
+    _build_covariance,
+    bootstrap_personas_from_field,
     derive_weights,
     generate_synthetic_personas,
 )
@@ -216,3 +220,142 @@ class TestGenerateSyntheticPersonas:
             stds=np.array([0.12, 0.13, 0.14, 0.11, 0.15, 0.14]),
         )
         assert len(personas) == 100
+
+
+class TestTurkishNormsAndCorrelations:
+    """Tests for V2: Turkish norms and trait correlations."""
+
+    def test_turkish_norms_uses_correct_means(self) -> None:
+        personas = generate_synthetic_personas(
+            5000, rng=np.random.default_rng(42), norms="turkish",
+        )
+        vecs = np.array([p.vector for p in personas])
+        # Sample means should be close to Turkish norms
+        for i in range(6):
+            assert vecs[:, i].mean() == pytest.approx(
+                TURKISH_NORMS_MEANS[i], abs=0.03,
+            )
+
+    def test_western_norms_backward_compatible(self) -> None:
+        p1 = generate_synthetic_personas(10, rng=np.random.default_rng(42))
+        p2 = generate_synthetic_personas(
+            10, rng=np.random.default_rng(42), norms="western",
+        )
+        for a, b in zip(p1, p2, strict=False):
+            np.testing.assert_array_equal(a.vector, b.vector)
+
+    def test_correlated_n_e_negative(self) -> None:
+        """N and E should be negatively correlated (r ~ -0.35)."""
+        personas = generate_synthetic_personas(
+            10_000, rng=np.random.default_rng(42), norms="turkish",
+        )
+        vecs = np.array([p.vector for p in personas])
+        r = np.corrcoef(vecs[:, 4], vecs[:, 2])[0, 1]  # N=4, E=2
+        assert r < -0.10
+
+    def test_correlated_a_c_positive(self) -> None:
+        """A and C should be positively correlated (r ~ 0.25)."""
+        personas = generate_synthetic_personas(
+            10_000, rng=np.random.default_rng(42), norms="turkish",
+        )
+        vecs = np.array([p.vector for p in personas])
+        r = np.corrcoef(vecs[:, 3], vecs[:, 1])[0, 1]  # A=3, C=1
+        assert r > 0.10
+
+    def test_correlated_o_ss_positive(self) -> None:
+        """O and SS should be positively correlated (r ~ 0.30)."""
+        personas = generate_synthetic_personas(
+            10_000, rng=np.random.default_rng(42), norms="turkish",
+        )
+        vecs = np.array([p.vector for p in personas])
+        r = np.corrcoef(vecs[:, 0], vecs[:, 5])[0, 1]  # O=0, SS=5
+        assert r > 0.10
+
+    def test_explicit_correlations_override(self) -> None:
+        """Passing explicit correlations should work."""
+        eye = np.eye(6)  # no correlations
+        personas = generate_synthetic_personas(
+            100, rng=np.random.default_rng(42),
+            norms="turkish", correlations=eye,
+        )
+        assert len(personas) == 100
+
+    def test_all_turkish_values_in_range(self) -> None:
+        personas = generate_synthetic_personas(
+            5000, rng=np.random.default_rng(42), norms="turkish",
+        )
+        for p in personas:
+            for name in (
+                "openness", "conscientiousness", "extraversion",
+                "agreeableness", "neuroticism", "sensation_seeking",
+            ):
+                assert 0.0 <= getattr(p, name) <= 1.0
+
+    def test_build_covariance_diagonal_when_no_correlations(self) -> None:
+        stds = np.array([0.1, 0.2, 0.3, 0.1, 0.2, 0.1])
+        cov = _build_covariance(stds, None)
+        np.testing.assert_array_almost_equal(cov, np.diag(stds**2))
+
+    def test_build_covariance_with_correlations_symmetric(self) -> None:
+        stds = TURKISH_NORMS_MEANS  # reuse as stds for shape
+        cov = _build_covariance(stds, _TRAIT_CORRELATIONS)
+        np.testing.assert_array_almost_equal(cov, cov.T)
+
+    def test_trait_correlations_symmetric(self) -> None:
+        np.testing.assert_array_almost_equal(
+            _TRAIT_CORRELATIONS, _TRAIT_CORRELATIONS.T,
+        )
+
+    def test_trait_correlations_diagonal_ones(self) -> None:
+        np.testing.assert_array_almost_equal(
+            np.diag(_TRAIT_CORRELATIONS), np.ones(6),
+        )
+
+
+class TestBootstrapFromField:
+    """Tests for bootstrapping personas from real field data."""
+
+    def test_bootstrap_returns_correct_count(self, tmp_path: Path) -> None:
+        csv = tmp_path / "participants.csv"
+        csv.write_text(
+            "participant_id,ab_group,archetype,e,a,c,n,o,ss\n"
+            "p1,persona,Explorer,0.5,0.6,0.7,0.3,0.8,0.7\n"
+            "p2,control,Anxious Walker,0.3,0.7,0.5,0.8,0.4,0.2\n"
+        )
+        personas = bootstrap_personas_from_field(
+            50, field_data_path=csv, rng=np.random.default_rng(42),
+        )
+        assert len(personas) == 50
+
+    def test_bootstrap_values_in_range(self, tmp_path: Path) -> None:
+        csv = tmp_path / "participants.csv"
+        csv.write_text(
+            "participant_id,ab_group,archetype,e,a,c,n,o,ss\n"
+            "p1,persona,Explorer,0.5,0.6,0.7,0.3,0.8,0.7\n"
+            "p2,control,Anxious Walker,0.3,0.7,0.5,0.8,0.4,0.2\n"
+            "p3,persona,Eco-Conscious,0.6,0.8,0.6,0.4,0.6,0.4\n"
+        )
+        personas = bootstrap_personas_from_field(
+            100, field_data_path=csv, rng=np.random.default_rng(42),
+        )
+        for p in personas:
+            for name in (
+                "openness", "conscientiousness", "extraversion",
+                "agreeableness", "neuroticism", "sensation_seeking",
+            ):
+                assert 0.0 <= getattr(p, name) <= 1.0
+
+    def test_bootstrap_no_noise(self, tmp_path: Path) -> None:
+        csv = tmp_path / "participants.csv"
+        csv.write_text(
+            "participant_id,ab_group,archetype,e,a,c,n,o,ss\n"
+            "p1,persona,Explorer,0.5,0.6,0.7,0.3,0.8,0.7\n"
+        )
+        personas = bootstrap_personas_from_field(
+            10, field_data_path=csv,
+            rng=np.random.default_rng(42), noise_sigma=0.0,
+        )
+        # All should be identical (only 1 source row, no noise)
+        for p in personas:
+            assert p.openness == pytest.approx(0.8)
+            assert p.extraversion == pytest.approx(0.5)

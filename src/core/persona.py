@@ -240,6 +240,46 @@ def derive_weights(
 
 
 # ---------------------------------------------------------------------------
+# Population norms
+# ---------------------------------------------------------------------------
+
+# Western norms (original defaults, kept for backward compatibility)
+WESTERN_NORMS_MEANS = np.array([0.60, 0.55, 0.50, 0.55, 0.45, 0.50])
+WESTERN_NORMS_STDS = np.array([0.15, 0.14, 0.16, 0.13, 0.16, 0.15])
+
+# Turkish university norms (Atak, 2013, N=926, normalized to [0,1])
+TURKISH_NORMS_MEANS = np.array([0.62, 0.57, 0.48, 0.56, 0.43, 0.48])
+TURKISH_NORMS_STDS = np.array([0.14, 0.13, 0.15, 0.12, 0.15, 0.14])
+
+# Big Five trait correlation matrix [O, C, E, A, N, SS]
+# Sources: van der Linden et al. (2010), Zuckerman (1994)
+# N↔E: -0.35, A↔C: 0.25, O↔SS: 0.30, O↔E: 0.20, N↔A: -0.25
+_TRAIT_CORRELATIONS = np.array([
+    # O     C     E     A     N     SS
+    [1.00, 0.05, 0.20, 0.10, -0.15, 0.30],  # O
+    [0.05, 1.00, 0.10, 0.25, -0.25, -0.10],  # C
+    [0.20, 0.10, 1.00, 0.15, -0.35, 0.20],  # E
+    [0.10, 0.25, 0.15, 1.00, -0.25, -0.05],  # A
+    [-0.15, -0.25, -0.35, -0.25, 1.00, -0.15],  # N
+    [0.30, -0.10, 0.20, -0.05, -0.15, 1.00],  # SS
+])
+
+
+def _build_covariance(
+    stds: np.ndarray,
+    correlations: np.ndarray | None = None,
+) -> np.ndarray:
+    """Build covariance matrix from stds and optional correlation matrix."""
+    if correlations is None:
+        return np.diag(stds**2)
+    cov = np.outer(stds, stds) * correlations
+    # Ensure positive semi-definite via eigenvalue clipping
+    eigvals, eigvecs = np.linalg.eigh(cov)
+    eigvals = np.maximum(eigvals, 1e-8)
+    return eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+
+# ---------------------------------------------------------------------------
 # Synthetic persona generation
 # ---------------------------------------------------------------------------
 
@@ -249,25 +289,74 @@ def generate_synthetic_personas(
     rng: np.random.Generator | None = None,
     means: np.ndarray | None = None,
     stds: np.ndarray | None = None,
+    correlations: np.ndarray | None = None,
+    norms: str = "western",
 ) -> list[PersonaProfile]:
     """Generate synthetic persona profiles from multivariate normal.
 
     Args:
         n: Number of personas to generate.
         rng: Random number generator (for reproducibility).
-        means: Mean values [O, C, E, A, N, SS]. Defaults to population norms.
-        stds: Standard deviations. Defaults to population norms.
+        means: Mean values [O, C, E, A, N, SS]. Overrides norms.
+        stds: Standard deviations. Overrides norms.
+        correlations: Trait correlation matrix (6x6). None = independent.
+        norms: Population norms preset: "western", "turkish", or "custom".
+            "turkish" uses Atak 2013 norms with trait correlations.
+            "western" uses original defaults with independent traits.
+            "custom" requires explicit means/stds.
     """
     if rng is None:
         rng = np.random.default_rng()
 
-    if means is None:
-        means = np.array([0.60, 0.55, 0.50, 0.55, 0.45, 0.50])
-    if stds is None:
-        stds = np.array([0.15, 0.14, 0.16, 0.13, 0.16, 0.15])
+    if means is None or stds is None:
+        if norms == "turkish":
+            means = means if means is not None else TURKISH_NORMS_MEANS
+            stds = stds if stds is not None else TURKISH_NORMS_STDS
+            if correlations is None:
+                correlations = _TRAIT_CORRELATIONS
+        else:
+            means = means if means is not None else WESTERN_NORMS_MEANS
+            stds = stds if stds is not None else WESTERN_NORMS_STDS
 
-    cov = np.diag(stds**2)
+    cov = _build_covariance(stds, correlations)
     samples = rng.multivariate_normal(means, cov, size=n)
     samples = np.clip(samples, 0.0, 1.0)
+
+    return [PersonaProfile.from_vector(row) for row in samples]
+
+
+def bootstrap_personas_from_field(
+    n: int,
+    field_data_path: str | Path = "data/field_study/participants.csv",
+    *,
+    rng: np.random.Generator | None = None,
+    noise_sigma: float = 0.02,
+) -> list[PersonaProfile]:
+    """Bootstrap synthetic personas from real field study data.
+
+    Resamples with replacement from the 80 real participant profiles
+    and adds small Gaussian noise to avoid exact duplicates.
+
+    Args:
+        n: Number of personas to generate.
+        field_data_path: Path to participants CSV (must have o,c,e,a,n,ss cols).
+        rng: Random number generator.
+        noise_sigma: Std of Gaussian noise added to resampled profiles.
+    """
+    import pandas as pd
+
+    if rng is None:
+        rng = np.random.default_rng()
+
+    df = pd.read_csv(field_data_path)
+    trait_cols = ["o", "c", "e", "a", "n", "ss"]
+    traits = df[trait_cols].values  # (N_real, 6)
+
+    indices = rng.integers(0, len(traits), size=n)
+    samples = traits[indices].copy()
+
+    if noise_sigma > 0:
+        noise = rng.normal(0, noise_sigma, size=samples.shape)
+        samples = np.clip(samples + noise, 0.0, 1.0)
 
     return [PersonaProfile.from_vector(row) for row in samples]
