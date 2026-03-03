@@ -2,11 +2,41 @@
 
 ---
 
-### P0 Critical — None currently
+### P0 Critical
+
+### P0 Lint — 238 ruff errors across codebase
+**Discovered**: Audit 2026-03-03
+**Current**: 238 ruff violations: RUF001 (72 Unicode), F401 (54 unused imports), I001 (28 import order), B905 (23 zip strict=), F841 (11 unused vars). 90 auto-fixable.
+**Proposed**: Run `ruff check --fix` for 90 auto-fixes, then manually resolve remaining 148.
+**Status**: 🔴 Open
+
+### P0 Test — gps_processing.py has zero test coverage
+**Discovered**: Audit 2026-03-03
+**Current**: `src/core/gps_processing.py` (277 lines) handles KVKK-critical anonymization (spatial cloaking, k-anonymity, deviation scoring) with no tests.
+**Proposed**: Create `tests/unit/test_gps_processing.py` covering clean_trace, spatial_cloak, apply_k_anonymity, compute_deviation_score, extract_features.
+**Status**: 🔴 Open
 
 ---
 
 ### P1 High
+
+### P1 Refactor — pilot_app.py exceeds 300-line limit (458 lines)
+**Discovered**: Audit 2026-03-03
+**Current**: `src/api/pilot_app.py` at 458 lines. Survey form, route display, and GPS tracking interleaved.
+**Proposed**: Extract into `pilot_survey.py`, `pilot_routes.py`, `pilot_gps.py`.
+**Status**: 🔴 Open
+
+### P1 Test — fleet_model.py and llm_campus_model.py have zero coverage
+**Discovered**: Audit 2026-03-03
+**Current**: `simulation/models/fleet_model.py` (307 lines) and `llm_campus_model.py` (294 lines) have no test files.
+**Proposed**: Create `tests/unit/test_fleet_model.py` and `tests/unit/test_llm_campus_model.py`.
+**Status**: 🔴 Open
+
+### P1 Test — No conftest.py for shared fixtures
+**Discovered**: Audit 2026-03-03
+**Current**: Canonical test personas (ANXIOUS, ADVENTUROUS, BALANCED) and route fixtures duplicated in 5+ test files.
+**Proposed**: Create `tests/conftest.py` with shared fixtures.
+**Status**: 🔴 Open
 
 ### P1 Graph — Bogazici University OSM data may need manual annotation
 **Discovered**: Project setup, research phase
