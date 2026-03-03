@@ -32,9 +32,12 @@ data/elevation/*.hgt
 data/surveys/raw/
 
 # Simulation output (reproducible)
-simulation/output/*.csv
-simulation/output/*.json
-simulation/output/*.parquet
+simulation/output/**/*.csv
+simulation/output/**/*.json
+simulation/output/**/*.parquet
+
+# Field study data (generated/collected)
+data/field_study/
 
 # Environment
 .env
