@@ -83,3 +83,4 @@ thesis/**/*.toc
 thesis/**/*.bbl
 thesis/**/*.blg
 thesis/**/*.pdf
+thesis/pdf/_*.md
