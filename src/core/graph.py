@@ -6,6 +6,7 @@ Bogazici University campuses using OSMnx and NetworkX.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 from dataclasses import dataclass
@@ -13,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 import networkx as nx
-import numpy as np
 import osmnx as ox
 
 logger = logging.getLogger(__name__)
@@ -181,7 +181,7 @@ def add_grade_impedance(graph: nx.MultiDiGraph) -> nx.MultiDiGraph:
     walk_time = length / speed, where speed is reduced by grade.
     Quadratic penalty: impedance = length * (1 + factor * grade²)
     """
-    for u, v, k, data in graph.edges(keys=True, data=True):
+    for _u, _v, _k, data in graph.edges(keys=True, data=True):
         grade = data.get("grade", 0.0)
         if grade is None:
             grade = 0.0
@@ -209,7 +209,6 @@ from src.core.edge_annotations import (  # noqa: E402, F401
     annotate_weather_exposure,
     compute_scenic_scores,
 )
-
 
 # ---------------------------------------------------------------------------
 # Graph loading
@@ -247,19 +246,15 @@ def load_campus_graph(
     for _, data in graph.nodes(data=True):
         for attr in _FLOAT_NODE_ATTRS:
             if attr in data:
-                try:
+                with contextlib.suppress(ValueError, TypeError):
                     data[attr] = float(data[attr])
-                except (ValueError, TypeError):
-                    pass
 
     # Cast edge attributes
     for _, _, data in graph.edges(data=True):
         for attr in _FLOAT_EDGE_ATTRS:
             if attr in data:
-                try:
+                with contextlib.suppress(ValueError, TypeError):
                     data[attr] = float(data[attr])
-                except (ValueError, TypeError):
-                    pass
         for attr in _BOOL_EDGE_ATTRS:
             if attr in data:
                 val = data[attr]

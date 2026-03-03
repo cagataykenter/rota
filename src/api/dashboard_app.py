@@ -193,8 +193,8 @@ else:
 st.divider()
 st.subheader("Persona Archetype Distribution")
 
-from src.core.classifier import DEFAULT_ARCHETYPES, PersonaClassifier
-from src.core.persona import generate_synthetic_personas
+from src.core.classifier import DEFAULT_ARCHETYPES, PersonaClassifier  # noqa: E402
+from src.core.persona import generate_synthetic_personas  # noqa: E402
 
 n_sample = st.slider("Sample size", 100, 5000, 1000, 100)
 

@@ -19,15 +19,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import functools
+
 import numpy as np
 import pandas as pd
 
-# Force unbuffered stdout for progress monitoring
-print = functools.partial(print, flush=True)  # type: ignore[assignment]
-
 from simulation.models.campus_model import CampusModel
 from src.core.graph import load_campus_graph
-from src.core.persona import PersonaProfile, generate_synthetic_personas
+from src.core.persona import PersonaProfile
+
+# Force unbuffered stdout for progress monitoring
+print = functools.partial(print, flush=True)  # type: ignore[assignment]
 
 # ---------------------------------------------------------------------------
 # Configuration

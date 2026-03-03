@@ -8,11 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
 import networkx as nx
 import osmnx as ox
-import numpy as np
 
 
 def main() -> None:
@@ -25,7 +24,7 @@ def main() -> None:
     print(f"Loaded graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
 
     # --- Figure 1: Full campus graph colored by highway type ---
-    fig, axes = plt.subplots(1, 2, figsize=(20, 12))
+    _fig, axes = plt.subplots(1, 2, figsize=(20, 12))
 
     # Color map for highway types
     highway_colors = {
@@ -47,7 +46,7 @@ def main() -> None:
     # Extract edge colors
     edge_colors = []
     edge_widths = []
-    for u, v, data in G.edges(data=True):
+    for _u, _v, data in G.edges(data=True):
         hw = data.get("highway", "unknown")
         if isinstance(hw, list):
             hw = hw[0] if hw else "unknown"
@@ -104,7 +103,7 @@ def main() -> None:
     for name, (lon, lat) in campuses.items():
         ax1.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
                      ha="center", va="center",
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
 
     # --- Figure 2: Steps/stairs highlighted ---
     ax2 = axes[1]
@@ -147,7 +146,7 @@ def main() -> None:
     for name, (lon, lat) in campuses.items():
         ax2.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
                      ha="center", va="center",
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
 
     plt.tight_layout()
 
@@ -158,13 +157,13 @@ def main() -> None:
     plt.close()
 
     # --- Figure 3: Edge scenic scores ---
-    fig2, ax3 = plt.subplots(1, 1, figsize=(12, 10))
+    _fig2, ax3 = plt.subplots(1, 1, figsize=(12, 10))
     ax3.set_title("Boğaziçi University — Edge Scenic Scores", fontsize=14, fontweight="bold")
 
     scenic_colors = []
     scenic_widths = []
     cmap = plt.cm.RdYlGn
-    for u, v, data in G.edges(data=True):
+    for _u, _v, data in G.edges(data=True):
         scenic = float(data.get("scenic_score", 0.3))
         scenic_colors.append(cmap(scenic))
         scenic_widths.append(1.0 + scenic * 2.0)
@@ -175,12 +174,12 @@ def main() -> None:
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=mcolors.Normalize(vmin=0, vmax=1))
     sm.set_array([])
-    cbar = plt.colorbar(sm, ax=ax3, shrink=0.7, label="Scenic Score")
+    plt.colorbar(sm, ax=ax3, shrink=0.7, label="Scenic Score")
 
     for name, (lon, lat) in campuses.items():
         ax3.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
                      ha="center", va="center",
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
 
     ax3.set_xlabel("Longitude")
     ax3.set_ylabel("Latitude")

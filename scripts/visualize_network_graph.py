@@ -13,12 +13,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.pyplot as plt
 import networkx as nx
-import numpy as np
 import osmnx as ox
-
 
 BBOX = (29.0363, 41.0780, 29.0573, 41.0918)
 
@@ -178,7 +176,7 @@ def main() -> None:
         )
 
     # Special nodes (buildings, amenities, transit)
-    for node, (ntype, name, color, size) in node_types.items():
+    for node, (ntype, _name, color, size) in node_types.items():
         if node not in pos:
             continue
         marker = "o" if ntype != "transit" else "D"
@@ -191,7 +189,7 @@ def main() -> None:
     # --- Labels ---
     # Named features
     label_offset_y = 0.00012
-    for node, (ntype, name, color, size) in node_types.items():
+    for node, (ntype, name, color, _size) in node_types.items():
         if node not in pos:
             continue
         x, y = pos[node]
@@ -201,10 +199,10 @@ def main() -> None:
             name, (x, y + label_offset_y),
             fontsize=fontsize, fontweight=fontweight, color="white",
             ha="center", va="bottom", alpha=0.9,
-            bbox=dict(
-                boxstyle="round,pad=0.15", facecolor=color, alpha=0.6,
-                edgecolor="none",
-            ),
+            bbox={
+                "boxstyle": "round,pad=0.15", "facecolor": color, "alpha": 0.6,
+                "edgecolor": "none",
+            },
         )
 
     # Campus zone labels (large)
@@ -215,10 +213,10 @@ def main() -> None:
                 label, (x, y + 0.0004),
                 fontsize=13, fontweight="bold", color="#f1c40f",
                 ha="center", va="bottom", alpha=0.9,
-                bbox=dict(
-                    boxstyle="round,pad=0.3", facecolor="#0a0a1a",
-                    edgecolor="#f1c40f", linewidth=1.5, alpha=0.8,
-                ),
+                bbox={
+                    "boxstyle": "round,pad=0.3", "facecolor": "#0a0a1a",
+                    "edgecolor": "#f1c40f", "linewidth": 1.5, "alpha": 0.8,
+                },
             )
 
     # --- Title & legend ---
@@ -240,7 +238,7 @@ def main() -> None:
         plt.Line2D([0], [0], marker="o", color="#0a0a1a", markerfacecolor="#6a6a9a",
                     markersize=5, label="Intersection node"),
     ]
-    legend = ax.legend(
+    ax.legend(
         handles=legend_items, loc="lower left", fontsize=10,
         facecolor="#1a1a2e", edgecolor="#4a4a6a", labelcolor="white",
         framealpha=0.9,
@@ -270,7 +268,7 @@ def main() -> None:
         ("North Campus (Kuzey) + Uçaksavar", (29.036, 29.048), (41.083, 41.091)),
     ]
 
-    for ax_i, (title, (xmin, xmax), (ymin, ymax)) in zip(axes, zones):
+    for ax_i, (title, (xmin, xmax), (ymin, ymax)) in zip(axes, zones, strict=False):
         ax_i.set_facecolor("#0a0a1a")
         ax_i.set_title(title, fontsize=14, fontweight="bold", color="white", pad=10)
 
@@ -311,8 +309,8 @@ def main() -> None:
                 name, (x, y + 0.00008),
                 fontsize=8, fontweight="bold", color="white",
                 ha="center", va="bottom", alpha=0.95,
-                bbox=dict(boxstyle="round,pad=0.15", facecolor=color,
-                          alpha=0.7, edgecolor="none"),
+                bbox={"boxstyle": "round,pad=0.15", "facecolor": color,
+                          "alpha": 0.7, "edgecolor": "none"},
             )
 
         ax_i.set_xlim(xmin, xmax)
@@ -328,7 +326,7 @@ def main() -> None:
     plt.close()
 
     # --- Stats ---
-    print(f"\n=== Network Stats ===")
+    print("\n=== Network Stats ===")
     print(f"  Graph nodes:    {G.number_of_nodes()}")
     print(f"  Graph edges:    {G.number_of_edges()}")
     print(f"  Steps edges:    {len(steps_edges)}")

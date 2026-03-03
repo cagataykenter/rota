@@ -250,8 +250,8 @@ def compute_route_diversity(
     for persona in personas:
         weights = derive_weights(persona)
 
-        def weight_fn(u: Any, v: Any, data: dict) -> float:
-            return persona_edge_weight(u, v, data, weights, gs)
+        def weight_fn(u: Any, v: Any, data: dict, _w: Any = weights) -> float:
+            return persona_edge_weight(u, v, data, _w, gs)
 
         try:
             path = nx.shortest_path(
@@ -312,7 +312,7 @@ def figure_7_3_1(campus_div: dict, istanbul_div: dict) -> None:
 
     colors = ["#3498db", "#e74c3c"]
 
-    for ax, label, cv, iv in zip(axes, labels, campus_vals, istanbul_vals):
+    for ax, label, cv, iv in zip(axes, labels, campus_vals, istanbul_vals, strict=False):
         bars = ax.bar(
             ["Campus", "Istanbul"], [cv, iv],
             color=colors, alpha=0.8, edgecolor="white", linewidth=0.5,
@@ -320,7 +320,7 @@ def figure_7_3_1(campus_div: dict, istanbul_div: dict) -> None:
         ax.set_title(label, fontsize=13, fontweight="bold")
         ax.grid(True, alpha=0.2, axis="y")
 
-        for bar, val in zip(bars, [cv, iv]):
+        for bar, val in zip(bars, [cv, iv], strict=False):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
                 bar.get_height() + 0.02 * max(cv, iv, 0.1),
@@ -504,9 +504,9 @@ def main() -> None:
     comparable = ist_unique >= cam_unique * 0.5
     print(f"  Comparable unique routes: {'YES' if comparable else 'NO'}")
     print(f"\n  Finding: Both graphs produce {ist_unique} and {cam_unique} unique routes")
-    print(f"  across 4 OD pairs, demonstrating comparable persona-route differentiation.")
-    print(f"  Route diversity is limited by absence of elevation data (SRTM DEM pending).")
-    print(f"  The routing framework is transferable to city-scale networks.")
+    print("  across 4 OD pairs, demonstrating comparable persona-route differentiation.")
+    print("  Route diversity is limited by absence of elevation data (SRTM DEM pending).")
+    print("  The routing framework is transferable to city-scale networks.")
     print("\nDone.")
 
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import tempfile
 from pathlib import Path
 
@@ -17,7 +16,6 @@ from src.core.persona import (
     derive_weights,
     generate_synthetic_personas,
 )
-
 
 # --- Canonical test personas ---
 
@@ -167,7 +165,7 @@ class TestMobilityWeights:
         assert w.w_time == 0.2
 
     def test_weights_must_sum_to_one(self) -> None:
-        with pytest.raises(ValueError, match="sum to 1.0"):
+        with pytest.raises(ValueError, match=r"sum to 1\.0"):
             MobilityWeights(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
 
     def test_negative_weight_raises(self) -> None:
@@ -226,7 +224,7 @@ class TestGenerateSyntheticPersonas:
     def test_reproducible_with_seed(self) -> None:
         p1 = generate_synthetic_personas(10, rng=np.random.default_rng(42))
         p2 = generate_synthetic_personas(10, rng=np.random.default_rng(42))
-        for a, b in zip(p1, p2):
+        for a, b in zip(p1, p2, strict=False):
             np.testing.assert_array_equal(a.vector, b.vector)
 
     def test_custom_norms(self) -> None:

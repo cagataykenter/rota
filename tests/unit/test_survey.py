@@ -6,13 +6,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from src.core.persona import PersonaProfile, MobilityWeights
+from src.core.persona import MobilityWeights, PersonaProfile
 from src.core.survey import (
     LIKERT_MAX,
     LIKERT_MIN,
-    LIKERT_RANGE,
     MOBILITY_ITEM_COUNT,
-    MOBILITY_ITEMS,
     TIPI_ITEM_COUNT,
     TIPI_TR_ITEMS,
     TOTAL_ITEM_COUNT,
@@ -23,7 +21,6 @@ from src.core.survey import (
     score_tipi_tr,
     survey_to_persona,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -169,7 +166,7 @@ class TestScoreTIPITR:
 
     def test_each_trait_has_two_items(self) -> None:
         """Verify TIPI-TR item structure: 2 items per trait, one reversed."""
-        trait_items: dict[str, list[TIPIItem]] = {}
+        trait_items: dict[str, list] = {}
         for item in TIPI_TR_ITEMS:
             trait_items.setdefault(item.trait, []).append(item)
 
