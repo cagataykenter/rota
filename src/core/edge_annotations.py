@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import networkx as nx
 
-
 # ---------------------------------------------------------------------------
 # Surface and scenic (extracted from graph.py)
 # ---------------------------------------------------------------------------

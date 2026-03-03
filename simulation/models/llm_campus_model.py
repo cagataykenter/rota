@@ -16,13 +16,11 @@ import numpy as np
 
 from src.agents.demand import Trip, generate_daily_trips
 from src.core.classifier import ClassificationResult, PersonaClassifier
-from src.core.cost_function import compute_route_cost
 from src.core.persona import PersonaProfile, derive_weights
 from src.llm.cache import ReRankCache
 from src.llm.context import generate_simulation_context
 from src.llm.reranker import RankedRoute, RouteReRanker, RoutingContext
 from src.routing.pathfinding import (
-    GraphStats,
     RouteResult,
     compute_graph_stats,
     find_shortest_path,

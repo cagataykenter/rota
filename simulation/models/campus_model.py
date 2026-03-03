@@ -6,7 +6,6 @@ with persona-weighted route selection.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import Any
 
 import mesa
@@ -14,15 +13,12 @@ import networkx as nx
 import numpy as np
 
 from src.agents.demand import Trip, generate_daily_trips
-from src.core.cost_function import compute_route_cost
 from src.core.persona import PersonaProfile, derive_weights
 from src.routing.pathfinding import (
-    GraphStats,
     RouteResult,
     compute_graph_stats,
     find_shortest_path,
 )
-
 
 # ---------------------------------------------------------------------------
 # Student agent
@@ -137,11 +133,11 @@ class CampusModel(mesa.Model):
         for i, persona in enumerate(personas):
             agent_trips = trips_by_agent.get(i, [])
             if use_persona_routing:
-                agent = StudentAgent(self, persona, agent_trips)
+                StudentAgent(self, persona, agent_trips)
             else:
                 # Utilitarian: all agents use balanced weights
                 balanced = PersonaProfile(0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
-                agent = StudentAgent(self, balanced, agent_trips)
+                StudentAgent(self, balanced, agent_trips)
 
         # Data collector
         self.datacollector = mesa.DataCollector(

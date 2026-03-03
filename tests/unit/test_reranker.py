@@ -12,13 +12,12 @@ from src.core.persona import PersonaProfile
 from src.llm.reranker import (
     SYSTEM_PROMPT,
     RankedRoute,
-    RoutingContext,
     RouteReRanker,
+    RoutingContext,
     build_rerank_prompt,
     parse_rerank_response,
 )
 from src.routing.pathfinding import RouteResult
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -5,15 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.core.persona import PersonaProfile
 from src.llm.cache import ReRankCache
 from src.llm.context import (
-    CAMPUS_EVENTS,
     WEATHER_SCENARIOS,
     generate_simulation_context,
 )
 from src.llm.reranker import RankedRoute, RoutingContext
-
 
 # ---------------------------------------------------------------------------
 # Context generation

@@ -8,8 +8,7 @@ Simulates campus fleet (scooters + shuttles) with two rebalancing strategies:
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
 
 import numpy as np
 

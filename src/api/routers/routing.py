@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from src.api.schemas.survey import RouteRequest, RouteResponse, RouteSuggestion
 from src.core.classifier import PersonaClassifier
 from src.core.persona import PersonaProfile
-from src.routing.pathfinding import find_top_k_paths, compute_graph_stats
+from src.routing.pathfinding import compute_graph_stats, find_top_k_paths
 
 router = APIRouter(prefix="/api/v1", tags=["routing"])
 
@@ -22,7 +22,7 @@ _graph_stats = None
 
 def _get_graph():
     """Lazy-load the campus graph."""
-    global _graph, _graph_stats  # noqa: PLW0603
+    global _graph, _graph_stats
     if _graph is None:
         from src.core.graph import load_campus_graph
 

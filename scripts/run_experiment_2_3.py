@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
-from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -86,7 +84,7 @@ def analyze_experiment_2(
         ("Trips Served", b_served.astype(float), p_served.astype(float)),
         ("Avg Idle Time (s)", b_idle, p_idle),
     ]:
-        t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
+        _t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
         n1, n2 = len(b_vals), len(p_vals)
         pooled = np.sqrt(((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2))
         d = float((p_vals.mean() - b_vals.mean()) / pooled) if pooled > 0 else 0.0
@@ -120,7 +118,7 @@ def figure_5_4_fleet_heatmap(
         (axes[0], b_idle, "Demand-Density", "#3498db"),
         (axes[1], p_idle, "Persona-Predictive", "#e74c3c"),
     ]:
-        bars = ax.barh(ZONE_NAMES, data / 3600, color=color, alpha=0.8)
+        ax.barh(ZONE_NAMES, data / 3600, color=color, alpha=0.8)
         ax.set_xlabel("Total Idle Time (hours)", fontsize=11)
         ax.set_title(title, fontsize=13, fontweight="bold")
         ax.grid(True, alpha=0.2, axis="x")
@@ -231,7 +229,7 @@ def analyze_experiment_3(
     ]:
         b_vals = np.array([r[key] for r in baseline])
         p_vals = np.array([r[key] for r in behavioral])
-        t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
+        _t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
         n1, n2 = len(b_vals), len(p_vals)
         pooled = np.sqrt(((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2))
         d = float((p_vals.mean() - b_vals.mean()) / pooled) if pooled > 0 else 0.0
@@ -284,7 +282,7 @@ def figure_5_5_congestion(
         patch_artist=True, widths=0.5,
         medianprops={"color": "black", "linewidth": 2},
     )
-    for patch, color in zip(bp["boxes"], ["#3498db", "#e74c3c"]):
+    for patch, color in zip(bp["boxes"], ["#3498db", "#e74c3c"], strict=False):
         patch.set_facecolor(color)
         patch.set_alpha(0.7)
     ax.set_ylabel("Peak Congestion Ratio", fontsize=11)

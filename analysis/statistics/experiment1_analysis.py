@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patches import FancyBboxPatch
 from scipy import stats
 from sklearn.cluster import KMeans
 
@@ -244,8 +243,8 @@ def figure_5_1_radar(save: bool = True) -> None:
     fig, ax = plt.subplots(figsize=(8, 8), subplot_kw={"projection": "polar"})
     fig.patch.set_facecolor("white")
 
-    for i, (centroid, name) in enumerate(zip(CENTROIDS, CLUSTER_NAMES_SHORT)):
-        vals = centroid.tolist() + [centroid[0]]
+    for i, (centroid, name) in enumerate(zip(CENTROIDS, CLUSTER_NAMES_SHORT, strict=False)):
+        vals = [*centroid.tolist(), centroid[0]]
         label = name.replace("\n", " ")
         ax.fill(angles, vals, alpha=0.15, color=CLUSTER_COLORS[i])
         ax.plot(angles, vals, linewidth=2, color=CLUSTER_COLORS[i], label=label)
@@ -298,13 +297,13 @@ def figure_5_2_alignment_bars(agents: pd.DataFrame, save: bool = True) -> None:
     fig, ax = plt.subplots(figsize=(12, 6))
     fig.patch.set_facecolor("white")
 
-    bars1 = ax.bar(
+    ax.bar(
         x - width / 2, base_means, width,
         yerr=base_sems, capsize=4,
         label="Baseline", color=COLORS["baseline"], alpha=0.85,
         edgecolor="white", linewidth=0.5,
     )
-    bars2 = ax.bar(
+    ax.bar(
         x + width / 2, pers_means, width,
         yerr=pers_sems, capsize=4,
         label="Persona-Weighted", color=COLORS["persona"], alpha=0.85,
@@ -369,7 +368,7 @@ def figure_5_3_boxplot(summaries: pd.DataFrame, save: bool = True) -> None:
         medianprops={"color": "black", "linewidth": 2},
         flierprops={"marker": "o", "markersize": 4, "alpha": 0.5},
     )
-    for patch, color in zip(bp["boxes"], [COLORS["baseline"], COLORS["persona"]]):
+    for patch, color in zip(bp["boxes"], [COLORS["baseline"], COLORS["persona"]], strict=False):
         patch.set_facecolor(color)
         patch.set_alpha(0.7)
 
@@ -394,7 +393,7 @@ def figure_5_3_boxplot(summaries: pd.DataFrame, save: bool = True) -> None:
         medianprops={"color": "black", "linewidth": 2},
         flierprops={"marker": "o", "markersize": 4, "alpha": 0.5},
     )
-    for patch, color in zip(bp["boxes"], [COLORS["baseline"], COLORS["persona"]]):
+    for patch, color in zip(bp["boxes"], [COLORS["baseline"], COLORS["persona"]], strict=False):
         patch.set_facecolor(color)
         patch.set_alpha(0.7)
 
@@ -454,8 +453,8 @@ def main() -> None:
     hyp = test_hypotheses(summaries)
     print(f"    H1: Alignment improvement >= 25%: {hyp['alignment_improvement_pct']:+.2f}% -> {'PASS' if hyp['alignment_target_met'] else 'FAIL'}")
     print(f"    H2: Time increase <= 15%: {hyp['time_increase_pct']:+.2f}% -> {'PASS' if hyp['time_target_met'] else 'FAIL'}")
-    print(f"\n    Note: Without elevation data, alignment improvement is modest.")
-    print(f"    The SRTM N41E029 DEM will increase persona differentiation.")
+    print("\n    Note: Without elevation data, alignment improvement is modest.")
+    print("    The SRTM N41E029 DEM will increase persona differentiation.")
 
     print("\n[4/5] Generating figures...")
     figure_5_1_radar()

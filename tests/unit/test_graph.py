@@ -3,16 +3,8 @@
 from __future__ import annotations
 
 import networkx as nx
-import numpy as np
 import pytest
 
-from src.core.graph import (
-    BOGAZICI,
-    CampusConfig,
-    add_grade_impedance,
-    graph_summary,
-    load_campus_graph,
-)
 from src.core.edge_annotations import (
     annotate_crowding_level,
     annotate_safety_lighting,
@@ -20,7 +12,13 @@ from src.core.edge_annotations import (
     annotate_weather_exposure,
     compute_scenic_scores,
 )
-
+from src.core.graph import (
+    BOGAZICI,
+    CampusConfig,
+    add_grade_impedance,
+    graph_summary,
+    load_campus_graph,
+)
 
 # --- CampusConfig tests ---
 

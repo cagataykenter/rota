@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import networkx as nx
 import numpy as np
-import pytest
 
 from src.agents.demand import (
     CAMPUS_ZONES,
-    Trip,
     generate_daily_trips,
     snap_zone_to_node,
 )
@@ -71,6 +69,6 @@ class TestGenerateDailyTrips:
         trips1 = generate_daily_trips(G, n_agents=50, rng=np.random.default_rng(42))
         trips2 = generate_daily_trips(G, n_agents=50, rng=np.random.default_rng(42))
         assert len(trips1) == len(trips2)
-        for t1, t2 in zip(trips1, trips2):
+        for t1, t2 in zip(trips1, trips2, strict=False):
             assert t1.agent_id == t2.agent_id
             assert t1.departure_minute == t2.departure_minute

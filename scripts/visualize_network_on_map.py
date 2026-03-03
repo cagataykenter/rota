@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import geopandas as gpd
 import folium
 import folium.plugins as plugins
+import geopandas as gpd
 import osmnx as ox
 
 BBOX = (29.0363, 41.0780, 29.0573, 41.0918)

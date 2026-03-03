@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -122,9 +121,7 @@ def initialize_capacities(
 
         if is_steps:
             cap = NARROW_CAPACITY
-        elif highway in ("primary", "secondary", "tertiary"):
-            cap = WIDE_CAPACITY
-        elif width and float(width) > 3.0:
+        elif highway in ("primary", "secondary", "tertiary") or (width and float(width) > 3.0):
             cap = WIDE_CAPACITY
         else:
             cap = DEFAULT_CAPACITY

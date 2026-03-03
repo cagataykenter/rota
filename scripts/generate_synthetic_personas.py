@@ -15,14 +15,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
 from src.core.persona import (
     TRAIT_NAMES,
-    PersonaProfile,
     derive_weights,
     generate_synthetic_personas,
 )
@@ -74,8 +72,8 @@ def main() -> None:
     df["cluster_label"] = df["cluster"].map(lambda c: labels[c])
 
     print("\nCluster centroids:")
-    for i, (label, centroid) in enumerate(zip(labels, centroids)):
-        traits_str = ", ".join(f"{t}={v:.2f}" for t, v in zip(TRAIT_SHORT, centroid))
+    for i, (label, centroid) in enumerate(zip(labels, centroids, strict=False)):
+        traits_str = ", ".join(f"{t}={v:.2f}" for t, v in zip(TRAIT_SHORT, centroid, strict=False))
         count = (df["cluster"] == i).sum()
         print(f"  Cluster {i} ({label}, n={count}): {traits_str}")
 
@@ -150,7 +148,7 @@ def main() -> None:
         ("conscientiousness", "agreeableness", "C", "A"),
     ]
 
-    for ax, (x_col, y_col, x_label, y_label) in zip(axes2, pairs):
+    for ax, (x_col, y_col, x_label, y_label) in zip(axes2, pairs, strict=False):
         for c in range(N_CLUSTERS):
             mask = df["cluster"] == c
             ax.scatter(

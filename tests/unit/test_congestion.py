@@ -8,8 +8,6 @@ import pytest
 from src.agents.congestion import (
     BPR_ALPHA,
     BPR_BETA,
-    DEFAULT_CAPACITY,
-    NARROW_CAPACITY,
     CongestionTracker,
     SpeedProfile,
 )

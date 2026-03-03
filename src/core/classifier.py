@@ -12,7 +12,7 @@ from typing import Self
 import numpy as np
 from sklearn.cluster import KMeans
 
-from src.core.persona import NUM_TRAITS, PersonaProfile, TRAIT_NAMES
+from src.core.persona import PersonaProfile
 
 # ---------------------------------------------------------------------------
 # Constants

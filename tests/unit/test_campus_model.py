@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import networkx as nx
 import numpy as np
-import pytest
 
-from src.core.persona import PersonaProfile, generate_synthetic_personas
-from simulation.models.campus_model import CampusModel, StudentAgent
+from simulation.models.campus_model import CampusModel
+from src.core.persona import generate_synthetic_personas
 
 
 def _make_simple_graph() -> nx.MultiDiGraph:

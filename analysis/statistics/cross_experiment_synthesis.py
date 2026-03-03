@@ -17,9 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats
-
-from src.core.persona import ATTRIBUTE_NAMES, TRAIT_NAMES, WeightConfig
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 FIELD_DIR = PROJECT_ROOT / "data" / "field_study"
@@ -141,7 +138,7 @@ def figure_synthesis_heatmap(comparison: pd.DataFrame) -> None:
     ax.axvline(0, color="black", linewidth=0.8)
     ax.grid(True, alpha=0.2, axis="x")
 
-    for bar, val in zip(bars, diffs):
+    for bar, val in zip(bars, diffs, strict=False):
         ax.text(
             bar.get_width() + 0.02, bar.get_y() + bar.get_height() / 2,
             f"{val:+.2f}", va="center", fontsize=10,

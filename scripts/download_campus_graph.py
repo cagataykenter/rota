@@ -26,6 +26,13 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.core.edge_annotations import (
+    annotate_crowding_level,
+    annotate_safety_lighting,
+    annotate_surface_types,
+    annotate_weather_exposure,
+    compute_scenic_scores,
+)
 from src.core.graph import (
     BOGAZICI,
     add_elevation_from_raster,
@@ -34,13 +41,6 @@ from src.core.graph import (
     download_pedestrian_graph,
     graph_summary,
     save_graph,
-)
-from src.core.edge_annotations import (
-    annotate_crowding_level,
-    annotate_safety_lighting,
-    annotate_surface_types,
-    annotate_weather_exposure,
-    compute_scenic_scores,
 )
 
 logging.basicConfig(

@@ -9,8 +9,6 @@ import logging
 import sys
 from pathlib import Path
 
-import numpy as np
-
 from simulation.experiments.framework import (
     ExperimentConfig,
     ExperimentRunner,

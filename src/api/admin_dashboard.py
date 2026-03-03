@@ -148,12 +148,12 @@ def page_event_planner() -> None:
 
     st.markdown("Planlanan etkinlikler icin kampüs mobilite etkisi tahmini.")
 
-    event_name = st.text_input("Etkinlik Adi", "Bahar Senligi")
-    event_zone = st.selectbox("Konum", [
+    st.text_input("Etkinlik Adi", "Bahar Senligi")
+    st.selectbox("Konum", [
         "Güney Kampüs", "Kuzey Kampüs", "Spor Kompleksi", "Albert Long Hall",
     ])
     expected = st.number_input("Beklenen Katilimci", min_value=50, max_value=5000, value=500, step=50)
-    start_hour = st.slider("Baslangic Saati", 8, 20, 14)
+    st.slider("Baslangic Saati", 8, 20, 14)
 
     if st.button("Etki Analizi", type="primary"):
         # Simplified impact estimation
@@ -188,7 +188,7 @@ def page_persona_dist() -> None:
     st.bar_chart(chart_data.set_index("Özellik"))
 
     st.subheader("Özellik Dagilimlari")
-    for col, label in zip(trait_cols, trait_labels):
+    for col, label in zip(trait_cols, trait_labels, strict=False):
         st.caption(label)
         st.bar_chart(pd.DataFrame({"value": sub[col]}).value_counts(bins=20).sort_index())
 

@@ -5,7 +5,6 @@ Uses Hypothesis to verify invariants that must hold for ALL inputs.
 
 from __future__ import annotations
 
-import numpy as np
 from hypothesis import given, settings
 from hypothesis import strategies as st
 

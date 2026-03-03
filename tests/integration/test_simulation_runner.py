@@ -6,16 +6,12 @@ graph loading → persona generation → Mesa model → CSV output.
 
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
-
 import numpy as np
-import pandas as pd
 import pytest
 
 from simulation.models.campus_model import CampusModel
 from src.core.graph import load_campus_graph
-from src.core.persona import PersonaProfile, generate_synthetic_personas
+from src.core.persona import generate_synthetic_personas
 
 
 @pytest.fixture(scope="module")

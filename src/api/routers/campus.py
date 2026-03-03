@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-from src.api.schemas.survey import BuildingInfo, GraphStats
 from src.agents.demand import CAMPUS_ZONES
+from src.api.schemas.survey import BuildingInfo, GraphStats
 
 router = APIRouter(prefix="/api/v1/campus", tags=["campus"])
 

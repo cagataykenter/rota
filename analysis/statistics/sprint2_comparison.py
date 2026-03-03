@@ -60,7 +60,7 @@ def add_cluster_labels(agents: pd.DataFrame) -> pd.DataFrame:
     agents["cluster"] = kmeans.predict(X_agents)
 
     # Map cluster IDs to labels
-    label_map = dict(zip(cluster_map["cluster"], cluster_map["cluster_label"]))
+    label_map = dict(zip(cluster_map["cluster"], cluster_map["cluster_label"], strict=False))
     agents["cluster_label"] = agents["cluster"].map(label_map)
 
     return agents
@@ -201,7 +201,7 @@ def plot_alignment_by_cluster(agents: pd.DataFrame) -> None:
 
     clusters = sorted(agents["cluster_label"].dropna().unique())
 
-    for ax, condition in zip(axes, ["baseline", "persona"]):
+    for ax, condition in zip(axes, ["baseline", "persona"], strict=False):
         sub = agents[agents["condition"] == condition]
         data = [sub[sub["cluster_label"] == c]["avg_alignment"] for c in clusters]
 
@@ -209,7 +209,7 @@ def plot_alignment_by_cluster(agents: pd.DataFrame) -> None:
             data, tick_labels=clusters, patch_artist=True,
             medianprops={"color": "black", "linewidth": 2},
         )
-        for patch, color in zip(bp["boxes"], CLUSTER_COLORS[:len(clusters)]):
+        for patch, color in zip(bp["boxes"], CLUSTER_COLORS[:len(clusters)], strict=False):
             patch.set_facecolor(color)
             patch.set_alpha(0.6)
 

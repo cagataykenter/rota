@@ -17,7 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import networkx as nx
 import numpy as np
 import osmnx as ox
@@ -162,7 +161,7 @@ def main() -> None:
 
     all_edges = list(G.edges())
 
-    for ax, (name, color) in zip(axes, zip(routes.keys(), PERSONA_COLORS)):
+    for ax, (name, color) in zip(axes, zip(routes.keys(), PERSONA_COLORS, strict=False), strict=False):
         result = routes[name]
         ax.set_facecolor("#f8f8f8")
 
@@ -173,7 +172,7 @@ def main() -> None:
         )
 
         # Draw route edges
-        route_edges = list(zip(result.path[:-1], result.path[1:]))
+        route_edges = list(zip(result.path[:-1], result.path[1:], strict=False))
         nx.draw_networkx_edges(
             G, pos, edgelist=route_edges,
             edge_color=color, width=3.5, alpha=0.9, arrows=True,
@@ -191,7 +190,6 @@ def main() -> None:
                      color="white", ha="center", va="center", zorder=6)
 
         # Panel title with route stats
-        attrs = result.attributes
         title_lines = [
             name,
             f"{result.total_length_m:.0f}m · {result.total_walk_time_s:.0f}s · "
@@ -231,7 +229,7 @@ def main() -> None:
     angles = np.linspace(0, 2 * np.pi, len(WEIGHT_LABELS), endpoint=False).tolist()
     angles += angles[:1]  # close the polygon
 
-    for ax, (name, color) in zip(axes2, zip(PERSONAS.keys(), PERSONA_COLORS)):
+    for ax, (name, color) in zip(axes2, zip(PERSONAS.keys(), PERSONA_COLORS, strict=False), strict=False):
         persona = PERSONAS[name]
         weights = derive_weights(persona)
         values = list(weights.as_array())
@@ -246,7 +244,7 @@ def main() -> None:
         ax.set_title(name, fontsize=11, fontweight="bold", color=color, pad=20)
 
         # Add weight values as annotations
-        for angle, val, label in zip(angles[:-1], values[:-1], WEIGHT_LABELS):
+        for angle, val, _label in zip(angles[:-1], values[:-1], WEIGHT_LABELS, strict=False):
             ax.annotate(f"{val:.2f}", xy=(angle, val), fontsize=7,
                         ha="center", va="bottom", color=color, fontweight="bold")
 
