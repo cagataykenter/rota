@@ -1,0 +1,6 @@
+Metric,Baseline Mean,Persona Mean,t-statistic,p-value,Cohen's d,Significant
+Avg Walk Time (s),2073.9,2094.2,-5.763,0.0000,1.488,Yes
+Avg Alignment Score,0.7214,0.7245,-39.894,0.0000,10.301,Yes
+Agent Alignment (pooled),0.7214,0.7245,-25.805,0.000000,0.149,Yes
+Avg Distance (m),2592.4,2617.7,-5.760,0.0000,1.487,Yes
+Alignment (Quiet),0.7214,0.7186,16.437,0.000000,-0.177,Yes
