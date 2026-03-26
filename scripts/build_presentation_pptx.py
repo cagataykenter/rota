@@ -568,6 +568,41 @@ def build():
        "Campus calibration improves simulation validity.")
     FT(s)
 
+    # ── APP SCREENSHOTS ──
+    s = S(prs)
+    bg(s, OFF)
+    HB(s, "Pilot App: 6-Step User Flow (Streamlit)")
+    # 2x3 grid of key screenshots
+    APP = "data/app_images"
+    shots = [
+        (f"{APP}/app_01_login.png", "1. Giriş"),
+        (f"{APP}/app_02_welcome_kvkk.png", "2. KVKK Onayı"),
+        (f"{APP}/app_03_survey_tipi.png", "3. Kişilik Anketi"),
+        (f"{APP}/app_05_persona_result.png", "4. Profil Sonucu"),
+        (f"{APP}/app_06_route_select.png", "5. Rota Seçimi"),
+        (f"{APP}/app_10_gps_tracking.png", "6. GPS Takibi"),
+    ]
+    for i, (path, label) in enumerate(shots):
+        col = i % 3
+        row = i // 3
+        x = Inches(0.3 + col * 4.3)
+        y = Inches(1.3 + row * 3.0)
+        IMG(s, path, x, y, Inches(4.0), Inches(2.5))
+        T(s, x, y + Inches(2.5), Inches(4.0), Inches(0.3),
+          label, sz=9, b=True, c=MID, a=PP_ALIGN.CENTER)
+    FT(s)
+
+    # Route map + multimodal cards
+    s = S(prs)
+    bg(s, OFF)
+    HB(s, "Route Recommendation: Map + Multi-Modal Options")
+    IMG(s, f"{APP}/app_07_route_map.png",
+        Inches(0.3), Inches(1.3), Inches(6.3), Inches(4.5))
+    IMG(s, f"{APP}/app_09_route_cards.png",
+        Inches(6.8), Inches(1.3), Inches(6.2), Inches(4.5))
+    TB(s, "Walk-only route on interactive campus map (left) + Multi-modal route cards with CO₂, time, segments (right)")
+    FT(s)
+
     # ── SECTION 07: INFRA DESIGN ──
     s = S(prs)
     bg(s, NAVY)

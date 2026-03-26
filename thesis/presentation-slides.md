@@ -217,6 +217,44 @@ High N → fast routes. High O → scenic. High SS → tolerates steep terrain.
 
 - Persona routing doesn't change WHERE people walk — changes HOW THEY FEEL
 
+## Pilot Application: User Flow
+
+The Rota pilot app guides participants through a 6-step flow:
+
+![1. Login — Participant code entry + demo mode](data/app_images/app_01_login.png)
+
+![2. Welcome + KVKK — Consent and study explanation](data/app_images/app_02_welcome_kvkk.png)
+
+## Pilot App: Personality Survey
+
+![3. TIPI-TR Survey — 10 personality items (7-point Likert)](data/app_images/app_03_survey_tipi.png)
+
+![4. Mobility preferences — 5 supplementary items](data/app_images/app_04_survey_mobility.png)
+
+## Pilot App: Persona Result
+
+![5. Persona profile — Archetype + trait scores](data/app_images/app_05_persona_result.png)
+
+## Pilot App: Route Recommendation
+
+![6. Route selection — Origin/destination + walk/multi-modal toggle](data/app_images/app_06_route_select.png)
+
+## Pilot App: Route Map & Cards
+
+![7. Interactive campus map with recommended route](data/app_images/app_07_route_map.png)
+
+## Pilot App: Multi-Modal Routes
+
+![8. Multi-modal view — Walk + scooter + shuttle options](data/app_images/app_08_multimodal_routes.png)
+
+![9. Route cards — Time, distance, CO2, alignment, mode segments](data/app_images/app_09_route_cards.png)
+
+## Pilot App: GPS Tracking & Post-Survey
+
+![10. GPS tracking — Real-time with 50m KVKK cloaking](data/app_images/app_10_gps_tracking.png)
+
+![11. Post-study survey — SUS usability scale](data/app_images/app_11_post_survey.png)
+
 ## Infrastructure Design Pipeline
 
 ```
