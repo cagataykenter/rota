@@ -45,28 +45,34 @@ def page_post_survey() -> None:
 
     responses: dict = {}
 
-    st.markdown("### Sistem Kullanılabilirlik Ölçeği")
+    st.markdown("### Sistem Kullanilabilirlik Olcegi")
+    _sus_options = list(range(1, 6))
     for i, item in enumerate(SUS_ITEMS):
-        val = st.slider(
+        val = st.select_slider(
             f"S{i + 1}. {item}",
-            min_value=1, max_value=5, value=3,
+            options=_sus_options,
+            value=3,
             key=f"sus_{i}",
         )
         responses[f"sus_{i + 1}"] = val
 
     st.markdown("### Memnuniyet")
+    _custom_options = list(range(1, 8))
     for i, item in enumerate(CUSTOM_ITEMS):
-        val = st.slider(
+        val = st.select_slider(
             f"M{i + 1}. {item}",
-            min_value=1, max_value=7, value=4,
+            options=_custom_options,
+            value=4,
             key=f"custom_{i}",
         )
         responses[f"custom_{i + 1}"] = val
 
     st.markdown("### Net Promoter Score")
-    nps = st.slider(
-        "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir?",
-        min_value=0, max_value=10, value=7,
+    _nps_options = list(range(0, 11))
+    nps = st.select_slider(
+        "Bu uygulamayi bir arkadasiniza onerme olasiligininiz nedir?",
+        options=_nps_options,
+        value=7,
     )
     responses["nps"] = nps
 
@@ -125,28 +131,67 @@ def _save_post_survey(
 
 
 def page_thank_you() -> None:
-    """Teşekkür sayfası — özet bilgilerle."""
-    st.title("🎉 Teşekkürler!")
+    """Tesekkur sayfasi — ozet bilgilerle."""
+    st.title("Tesekkurler!")
     st.balloons()
 
     sus = st.session_state.get("sus_score", 0)
-    st.metric("SUS Puanı", f"{sus:.0f}/100")
+    st.metric("SUS Puani", f"{sus:.0f}/100")
 
     n_routes = len(st.session_state.get("route_choices", []))
-    st.metric("Seçilen Rota", str(n_routes))
+    st.metric("Secilen Rota", str(n_routes))
 
     st.markdown("""
-    Katılımınız için teşekkür ederiz!
+    Katiliminiz icin tesekkur ederiz!
 
-    **Sonraki adımlar:**
+    **Sonraki adimlar:**
     - Verileriniz anonim olarak analiz edilecek
-    - Sonuçlar tez çalışmasında raporlanacak
-    - Bireysel veriler hiçbir zaman paylaşılmayacak (KVKK)
+    - Sonuclar tez calismasinda raporlanacak
+    - Bireysel veriler hicbir zaman paylasilmayacak (KVKK)
     """)
+
+    st.divider()
+    _render_data_deletion_section()
 
 
 # ---------------------------------------------------------------------------
-# Yardımcı Fonksiyonlar
+# Veri silme (KVKK)
+# ---------------------------------------------------------------------------
+
+
+def _render_data_deletion_section() -> None:
+    """KVKK uyumlu veri silme butonu ve onay akisi."""
+    st.markdown("#### Verilerimi Sil")
+    st.caption("KVKK kapsaminda verilerinizin silinmesini talep edebilirsiniz.")
+
+    if st.button("Verilerimi Sil", key="delete_data"):
+        st.session_state["confirm_delete"] = True
+
+    if st.session_state.get("confirm_delete"):
+        st.warning("Bu islem geri alinamaz. Onayliyor musunuz?")
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Evet, Sil", key="confirm_yes"):
+                pid = st.session_state.get("participant_id")
+                if pid:
+                    from src.api.supabase_client import (
+                        delete_participant_data,
+                    )
+
+                    ok = delete_participant_data(pid)
+                    if ok:
+                        st.success("Verileriniz silindi.")
+                    else:
+                        st.error("Silme islemi basarisiz.")
+                st.session_state["confirm_delete"] = False
+        with col2:
+            if st.button("Iptal", key="confirm_no"):
+                st.session_state["confirm_delete"] = False
+                st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Yardimci Fonksiyonlar
 # ---------------------------------------------------------------------------
 
 
