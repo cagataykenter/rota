@@ -87,3 +87,6 @@ thesis/**/*.bbl
 thesis/**/*.blg
 thesis/**/*.pdf
 thesis/pdf/_*.md
+mdpdf.log
+thesis/pdf/reference.pptx
+Kampüs*.csv
