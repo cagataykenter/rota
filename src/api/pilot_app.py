@@ -1,33 +1,33 @@
-"""Rota Pilot App — Mobile-first Streamlit application.
+"""Rota Pilot Uygulaması — Mobil öncelikli Streamlit uygulaması.
 
-Combines: onboarding survey, persona display, route suggestion,
-GPS tracking, A/B assignment, and post-study survey.
+Saha çalışması sürümü: katılımcı kodu girişi, gerçek yönlendirme,
+GPS takibi, harita görselleştirme ve Supabase veri saklama.
 
-Run: streamlit run src/api/pilot_app.py --server.port 8501
+Çalıştırma: streamlit run src/api/pilot_app.py --server.port 8501
 """
 
 from __future__ import annotations
 
-import hashlib
 import uuid
 
 import streamlit as st
 
 # ---------------------------------------------------------------------------
-# Page config — must be first Streamlit command
+# Sayfa yapılandırması — ilk Streamlit komutu olmalı
 # ---------------------------------------------------------------------------
 
 st.set_page_config(
-    page_title="Rota — Kampus Navigasyon",
-    page_icon="compass",
+    page_title="Rota — Kampüs Navigasyon",
+    page_icon="🧭",
     layout="centered",
     initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------------------
-# Submodule imports (after set_page_config)
+# Alt modül importları (set_page_config'den sonra)
 # ---------------------------------------------------------------------------
 
+from src.api.pilot_gps_page import page_gps_tracking  # noqa: E402
 from src.api.pilot_routes import page_route_suggest  # noqa: E402
 from src.api.pilot_survey import (  # noqa: E402
     page_persona_result,
@@ -37,20 +37,24 @@ from src.api.pilot_survey import (  # noqa: E402
 )
 
 # ---------------------------------------------------------------------------
-# Session state defaults
+# Oturum durumu varsayılanları
 # ---------------------------------------------------------------------------
 
 DEFAULTS = {
-    "page": "welcome",
+    "page": "login",
     "participant_id": None,
+    "participant_code": None,
+    "session_id": str(uuid.uuid4()),
     "ab_group": None,
     "persona": None,
     "archetype": None,
+    "weights": None,
     "survey_complete": False,
     "gps_consent": False,
-    "gps_traces": [],
-    "route_choices": [],
+    "selected_route": None,
+    "route_choice_id": None,
     "post_survey_complete": False,
+    "survey_start_time": None,
 }
 
 for key, val in DEFAULTS.items():
@@ -59,66 +63,159 @@ for key, val in DEFAULTS.items():
 
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Sayfa: Giriş
 # ---------------------------------------------------------------------------
 
 
-def generate_pseudonym() -> str:
-    """Generate KVKK-compliant pseudonymous ID."""
-    raw = str(uuid.uuid4())
-    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+def page_login() -> None:
+    """Katılımcı kodu giriş sayfası."""
+    st.title("🧭 Rota")
+    st.subheader("Katılımcı Girişi")
+    st.markdown("Araştırmacı tarafından size verilen 6 haneli kodu girin.")
+
+    code = st.text_input(
+        "Katılımcı kodunuz:",
+        max_chars=6,
+        placeholder="ABC123",
+    )
+
+    if st.button("Giriş Yap", type="primary", use_container_width=True):
+        if not code or len(code.strip()) < 4:
+            st.error("Lütfen geçerli bir kod girin.")
+            return
+
+        participant = _lookup_or_fallback(code.strip().upper())
+        if participant is None:
+            st.error("Geçersiz kod. Lütfen kontrol edin.")
+            return
+
+        st.session_state["participant_id"] = participant["id"]
+        st.session_state["participant_code"] = participant["participant_code"]
+        st.session_state["ab_group"] = participant["ab_group"]
+
+        # Anket tamamlanmışsa durumu geri yükle
+        if participant.get("survey_complete"):
+            _restore_persona(participant)
+            st.session_state["page"] = "route_suggest"
+        else:
+            st.session_state["page"] = "welcome"
+
+        _log_event("session_start")
+        st.rerun()
 
 
-def assign_ab_group(participant_id: str) -> str:
-    """Deterministic A/B assignment from participant hash."""
-    h = int(hashlib.md5(participant_id.encode()).hexdigest(), 16)
-    return "persona" if h % 2 == 0 else "control"
+def _lookup_or_fallback(code: str) -> dict | None:
+    """Supabase'de ara, yoksa yerel test modu için demo kodu kabul et."""
+    try:
+        from src.api.supabase_client import lookup_participant
+        result = lookup_participant(code)
+        if result:
+            return result
+    except Exception:
+        pass
+
+    # Demo modu: Supabase olmadan "DEMO01"–"DEMO99" kabul et
+    if code.startswith("DEMO"):
+        import hashlib
+        h = int(hashlib.md5(code.encode()).hexdigest(), 16)
+        return {
+            "id": f"demo-{code.lower()}",
+            "participant_code": code,
+            "ab_group": "persona" if h % 2 == 0 else "control",
+            "survey_complete": False,
+            "openness": None,
+        }
+
+    return None
+
+
+def _restore_persona(participant: dict) -> None:
+    """Daha önce tamamlanmış katılımcı kaydından kişiliği geri yükle."""
+    from src.core.persona import PersonaProfile
+
+    if participant.get("openness") is not None:
+        persona = PersonaProfile(
+            openness=participant["openness"],
+            conscientiousness=participant["conscientiousness"],
+            extraversion=participant["extraversion"],
+            agreeableness=participant["agreeableness"],
+            neuroticism=participant["neuroticism"],
+            sensation_seeking=participant["sensation_seeking"],
+        )
+        st.session_state["persona"] = persona
+        st.session_state["archetype"] = participant.get("archetype_name")
+        st.session_state["survey_complete"] = True
 
 
 # ---------------------------------------------------------------------------
-# Page: Welcome
+# Sayfa: Hoş Geldiniz
 # ---------------------------------------------------------------------------
 
 
 def page_welcome() -> None:
-    st.title("Rota")
-    st.subheader("Akilli Kampus Navigasyon")
+    """Hoş geldiniz / tanıtım sayfası."""
+    st.title("🧭 Rota")
+    st.subheader("Akıllı Kampüs Navigasyon")
     st.markdown("""
-    Bogazici Universitesi kampusunde kisisellestirilmis yuruyus rotasi onerisi.
+    Boğaziçi Üniversitesi kampüsünde kişiselleştirilmiş yürüyüş rotası önerisi.
 
-    **Ne yapacaksiniz:**
-    1. Kisa bir kisilik anketi (2 dk)
-    2. Kisisel rota onerileri alin
-    3. Kampuste deneyin
+    **Ne yapacaksınız:**
+    1. 📋 Kısa bir kişilik anketi (2 dk)
+    2. 🗺️ Kişisel rota önerileri alın
+    3. 🚶 Kampüste deneyin
 
-    **Gizlilik:** Verileriniz anonim olarak islenir (KVKK uyumlu).
+    **Gizlilik:** Verileriniz anonim olarak işlenir (KVKK uyumlu).
     """)
 
-    if st.button("Baslayalim", type="primary", use_container_width=True):
-        pid = generate_pseudonym()
-        st.session_state["participant_id"] = pid
-        st.session_state["ab_group"] = assign_ab_group(pid)
+    if st.button("Başlayalım", type="primary", use_container_width=True):
         st.session_state["page"] = "survey"
+        _log_event("onboarding_complete")
         st.rerun()
 
 
 # ---------------------------------------------------------------------------
-# Router
+# Oturum olay kaydı
+# ---------------------------------------------------------------------------
+
+
+def _log_event(event_type: str, metadata: dict | None = None) -> None:
+    """Oturum olayını Supabase'e kaydet (sessiz hata)."""
+    pid = st.session_state.get("participant_id")
+    sid = st.session_state.get("session_id")
+    page = st.session_state.get("page", "")
+    if not pid or not sid:
+        return
+    try:
+        from src.api.supabase_client import log_session_event
+        log_session_event(pid, sid, event_type, page, metadata)
+    except Exception:
+        pass
+
+
+# ---------------------------------------------------------------------------
+# Yönlendirici
 # ---------------------------------------------------------------------------
 
 PAGES = {
+    "login": page_login,
     "welcome": page_welcome,
     "survey": page_survey,
     "persona_result": page_persona_result,
     "route_suggest": page_route_suggest,
+    "gps_tracking": page_gps_tracking,
     "post_survey": page_post_survey,
     "thank_you": page_thank_you,
 }
 
 
 def main() -> None:
-    page = st.session_state.get("page", "welcome")
-    handler = PAGES.get(page, page_welcome)
+    page = st.session_state.get("page", "login")
+    handler = PAGES.get(page, page_login)
+
+    # Sayfa görüntüleme kaydı (giriş hariç)
+    if page != "login" and st.session_state.get("participant_id"):
+        _log_event("page_view")
+
     handler()
 
 

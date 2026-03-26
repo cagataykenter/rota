@@ -58,6 +58,25 @@ FIGURE_MAP: dict[str, str] = {
     "campus_scenic_scores": "campus_scenic_scores.png",
     "campus_network_graph": "campus_network_graph.png",
     "campus_network_zoomed": "campus_network_zoomed.png",
+    "elevation_alignment_comparison": "elevation_alignment_comparison.png",
+    # v3 multi-modal + real data figures
+    "fig_mesa_mode_split": "fig_mesa_mode_split.png",
+    "fig_mesa_alignment_comparison": "fig_mesa_alignment_comparison.png",
+    "fig_mesa_co2_time_tradeoff": "fig_mesa_co2_time_tradeoff.png",
+    "fig_mesa_alignment_distribution": "fig_mesa_alignment_distribution.png",
+    "fig_mesa_mode_radar": "fig_mesa_mode_radar.png",
+    "fig_real_vs_synthetic_traits": "fig_real_vs_synthetic_traits.png",
+    "fig_real_vs_synthetic_archetypes": "fig_real_vs_synthetic_archetypes.png",
+    "fig_real_mode_preferences": "fig_real_mode_preferences.png",
+    "fig_real_vs_synthetic_means": "fig_real_vs_synthetic_means.png",
+    "fig_trait_mode_correlation_heatmap": "fig_trait_mode_correlation_heatmap.png",
+    "fig_delta_validation": "fig_delta_validation.png",
+    "fig_bogazici_calibrated_alignment": "fig_bogazici_calibrated_alignment.png",
+    "fig_bogazici_calibrated_mode_split": "fig_bogazici_calibrated_mode_split.png",
+    "fig_multimodal_mode_split": "fig_multimodal_mode_split.png",
+    "fig_multimodal_co2_comparison": "fig_multimodal_co2_comparison.png",
+    "fig_multimodal_mode_radar": "fig_multimodal_mode_radar.png",
+    "fig_multimodal_personality_mode_heatmap": "fig_multimodal_personality_mode_heatmap.png",
 }
 
 # ---------------------------------------------------------------------------
@@ -74,6 +93,7 @@ TABLE_CSV_MAP: dict[str, str] = {
     "table_9_2": "table_9_2_calibration.csv",
     "table_exp2": "table_exp2_fleet.csv",
     "table_exp3": "table_exp3_congestion.csv",
+    "table_elevation": "table_elevation_comparison.csv",
 }
 
 
@@ -146,6 +166,7 @@ def append_all_figures_section(text: str) -> str:
         "Chapter 5 — Simulation Experiments": [
             ("Baseline vs Persona Comparison", "baseline_vs_persona_comparison.png"),
             ("Alignment by Cluster", "alignment_by_cluster.png"),
+            ("Elevation Alignment Comparison (v2)", "elevation_alignment_comparison.png"),
             ("Persona Radar (Fig 5.1)", "fig_5_1_persona_radar.png"),
             ("Alignment by Cluster (Fig 5.2)", "fig_5_2_alignment_by_cluster.png"),
             ("Time-Alignment Boxplot (Fig 5.3)", "fig_5_3_time_alignment_boxplot.png"),
@@ -195,6 +216,7 @@ def append_all_tables_section(text: str) -> str:
         "table_6_2_commercial.csv": "Table 6.2: Commercial Viability Items",
         "table_9_1_synthesis.csv": "Table 9.1: Cross-Experiment Synthesis",
         "table_9_2_calibration.csv": "Table 9.2: Calibration Comparison",
+        "table_elevation_comparison.csv": "Table 5.5: Elevation Comparison — Flat vs SRTM DEM (v2)",
     }
 
     for filename, label in table_labels.items():
@@ -242,8 +264,8 @@ def generate_pdf(md_path: Path, output_path: Path, title: str) -> bool:
         "-o", str(output_path),
         "--pdf-engine=typst",
         f"--metadata=title:{title}",
-        "--metadata=author:Cagatay Kenter",
-        "--metadata=date:2026",
+        "--metadata=author:Çağatay Kenter & Bora Akbaş",
+        "--metadata=date:Boğaziçi University — March 2026",
         "--toc",
         "--toc-depth=3",
         "--wrap=auto",
@@ -321,6 +343,73 @@ def main() -> None:
         OUTPUT_DIR / "figures-and-tables.pdf",
         "Rota: All Figures and Statistical Tables",
     )
+
+    # 5. Figures & tables v2 report (includes elevation comparison)
+    print("\n[5/8] Building figures & tables v2 PDF...")
+    report_v2 = "# Rota Project — Figures & Statistical Tables (v2)\n\n"
+    report_v2 += "**Project:** Agent-Based Psychometric Route Optimization\n\n"
+    report_v2 += "**Version:** v2 (with elevation, Turkish norms, BFI-2-XS, HMM, longitudinal)\n\n"
+    report_v2 += "**Date:** March 2026\n\n"
+    report_v2 += "---\n\n"
+    report_v2 = append_all_tables_section(report_v2)
+    report_v2 = append_all_figures_section(report_v2)
+    report_v2_path = OUTPUT_DIR / "_figures_tables_v2.md"
+    report_v2_path.write_text(report_v2, encoding="utf-8")
+    generate_pdf(
+        report_v2_path,
+        OUTPUT_DIR / "figures-and-tables-v2.pdf",
+        "Rota: All Figures and Statistical Tables (v2)",
+    )
+
+    # 6. Thesis v2 with all figures + tables
+    print("\n[6/8] Building thesis v2 PDF...")
+    thesis_v2_path = THESIS_DIR / "thesis-v2.md"
+    if thesis_v2_path.exists():
+        enhanced_v2 = build_enhanced_markdown(thesis_v2_path)
+        enhanced_v2_path = OUTPUT_DIR / "_thesis_v2.md"
+        enhanced_v2_path.write_text(enhanced_v2, encoding="utf-8")
+        generate_pdf(
+            enhanced_v2_path,
+            OUTPUT_DIR / "thesis-v2.pdf",
+            "Agent-Based Psychometric Route Optimization (v2)",
+        )
+
+    # 7. Paper v2
+    print("\n[7/8] Building paper v2 PDF...")
+    paper_v2_path = THESIS_DIR / "paper-draft-v2.md"
+    if paper_v2_path.exists():
+        paper_v2_copy = OUTPUT_DIR / "_paper_v2.md"
+        paper_v2_copy.write_text(paper_v2_path.read_text(), encoding="utf-8")
+        generate_pdf(
+            paper_v2_copy,
+            OUTPUT_DIR / "paper-draft-v2.pdf",
+            "Psychometric Route Optimization: Conference Paper (v2)",
+        )
+
+    # 8. Defense prep v2
+    print("\n[8/8] Building defense prep v2 PDF...")
+    defense_v2_path = THESIS_DIR / "defense-prep-v2.md"
+    if defense_v2_path.exists():
+        defense_v2_copy = OUTPUT_DIR / "_defense_v2.md"
+        defense_v2_copy.write_text(defense_v2_path.read_text(), encoding="utf-8")
+        generate_pdf(
+            defense_v2_copy,
+            OUTPUT_DIR / "defense-prep-v2.pdf",
+            "Thesis Defense Preparation (v2)",
+        )
+
+    # 9. Thesis v3 (multi-modal + real data + calibration)
+    print("\n[9] Building thesis v3 PDF...")
+    thesis_v3_src = THESIS_DIR / "thesis-v2.md"  # v2.md IS v3 content
+    if thesis_v3_src.exists():
+        enhanced_v3 = build_enhanced_markdown(thesis_v3_src)
+        enhanced_v3_path = OUTPUT_DIR / "_thesis_v3.md"
+        enhanced_v3_path.write_text(enhanced_v3, encoding="utf-8")
+        generate_pdf(
+            enhanced_v3_path,
+            OUTPUT_DIR / "thesis-v3.pdf",
+            "Agent-Based Psychometric Route Optimization (v3)",
+        )
 
     # Summary
     print("\n" + "=" * 60)

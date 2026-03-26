@@ -1,81 +1,95 @@
+"""Anket sayfaları — kişilik anketi ve çalışma sonu değerlendirmesi.
+
+TIPI-TR kişilik anketi, persona sonucu, çalışma sonu anketi
+(SUS + memnuniyet + NPS) ve teşekkür sayfası.
+Tüm yanıtlar Supabase'e kaydedilir.
+"""
+
 from __future__ import annotations
+
+import time
 
 import streamlit as st
 
 # ---------------------------------------------------------------------------
-# TIPI-TR Survey Data
+# TIPI-TR Anket Verileri
 # ---------------------------------------------------------------------------
 
 TIPI_TR_ITEMS_DATA = [
-    ("Disadönük, tutkulu", False),
-    ("Elestirel, catismaci", True),
+    ("Dışadönük, tutkulu", False),
+    ("Eleştirel, çatışmacı", True),
     ("Güvenilir, disiplinli", False),
-    ("Kaygi duyan, kolay üzülen", False),
-    ("Yeni deneyimlere açik, karmasik", False),
-    ("Sakin, az konusan", True),
-    ("Sempatik, sicak", False),
+    ("Kaygı duyan, kolay üzülen", False),
+    ("Yeni deneyimlere açık, karmaşık", False),
+    ("Sakin, az konuşan", True),
+    ("Sempatik, sıcak", False),
     ("Düzensiz, dikkatsiz", True),
     ("Sakin, duygusal olarak dengeli", True),
-    ("Geleneksel, yaraticiliktan uzak", True),
+    ("Geleneksel, yaratıcılıktan uzak", True),
 ]
 
 MOBILITY_ITEMS_DATA = [
-    "Yeni yollar kesfetmeyi severim",
-    "Hava kosullari rota tercihimi etkiler",
-    "Kalabalik yollardan kaçinirim",
+    "Yeni yollar keşfetmeyi severim",
+    "Hava koşulları rota tercihimi etkiler",
+    "Kalabalık yollardan kaçınırım",
     "Merdiven yerine rampa tercih ederim",
-    "Hizli ulasim benim için önceliklidir",
+    "Hızlı ulaşım benim için önceliklidir",
 ]
 
 LIKERT_LABELS = {
-    1: "1 — Kesinlikle katilmiyorum",
+    1: "1 — Kesinlikle katılmıyorum",
     2: "2",
     3: "3",
-    4: "4 — Kararsizim",
+    4: "4 — Kararsızım",
     5: "5",
     6: "6",
-    7: "7 — Kesinlikle katiliyorum",
+    7: "7 — Kesinlikle katılıyorum",
 }
 
 # ---------------------------------------------------------------------------
-# Post-Study Survey Data
+# Çalışma Sonu Anket Verileri
 # ---------------------------------------------------------------------------
 
 SUS_ITEMS = [
-    "Bu sistemi sik sik kullanmak isterim.",
-    "Sistemi gereksiz yere karmasik buldum.",
-    "Sistemi kullanmanin kolay oldugunu düsünüyorum.",
+    "Bu sistemi sık sık kullanmak isterim.",
+    "Sistemi gereksiz yere karmaşık buldum.",
+    "Sistemi kullanmanın kolay olduğunu düşünüyorum.",
     "Sistemi kullanmak için teknik destek gerekir.",
-    "Sistemin islevleri iyi entegre edilmis.",
-    "Sistemde çok fazla tutarsizlik var.",
-    "Çogu insanin bu sistemi hizla ögrenebilecegini düsünüyorum.",
+    "Sistemin işlevleri iyi entegre edilmiş.",
+    "Sistemde çok fazla tutarsızlık var.",
+    "Çoğu insanın bu sistemi hızla öğrenebileceğini düşünüyorum.",
     "Sistemi kullanmak çok zahmetli.",
-    "Sistemi kullanirken kendime güveniyordum.",
-    "Sistemi kullanmadan önce çok sey ögrenmem gerekti.",
+    "Sistemi kullanırken kendime güveniyordum.",
+    "Sistemi kullanmadan önce çok şey öğrenmem gerekti.",
 ]
 
 CUSTOM_ITEMS = [
-    "Rota önerileri benim için anlamliydi.",
-    "Kisilik profilim dogru tanimlanmis.",
-    "Bu uygulamayi her gün kullanirdim.",
-    "Kampüs ulasimim iyilesti.",
-    "Baskalarinda tavsiye ederim.",
+    "Rota önerileri benim için anlamlıydı.",
+    "Kişilik profilim doğru tanımlanmış.",
+    "Bu uygulamayı her gün kullanırdım.",
+    "Kampüs ulaşımım iyileşti.",
+    "Başkalarına da tavsiye ederim.",
 ]
 
 
 # ---------------------------------------------------------------------------
-# Page: TIPI-TR Survey
+# Sayfa: TIPI-TR Kişilik Anketi
 # ---------------------------------------------------------------------------
 
 
 def page_survey() -> None:
-    st.title("Kisilik Anketi")
-    progress = st.progress(0)
+    """TIPI-TR kişilik anketi sayfası."""
+    st.title("📋 Kişilik Anketi")
 
+    # Başlangıç zamanını kaydet
+    if not st.session_state.get("survey_start_time"):
+        st.session_state["survey_start_time"] = time.time()
+
+    progress = st.progress(0)
     responses = []
 
     st.markdown("### TIPI-TR (10 soru)")
-    st.caption("Kendinizi nasil görüyorsunuz?")
+    st.caption("Kendinizi nasıl görüyorsunuz?")
 
     for i, (text, _is_reverse) in enumerate(TIPI_TR_ITEMS_DATA):
         val = st.select_slider(
@@ -115,16 +129,65 @@ def page_survey() -> None:
         st.session_state["weights"] = result.weights
         st.session_state["survey_complete"] = True
         st.session_state["page"] = "persona_result"
+
+        # Tamamlanma süresi
+        start = st.session_state.get("survey_start_time", time.time())
+        completion_s = time.time() - start
+
+        # Supabase'e kaydet
+        _save_survey_to_supabase(
+            responses, result, classification, completion_s,
+        )
+
         st.rerun()
 
 
+def _save_survey_to_supabase(
+    responses: list[int], result: object, classification: object,
+    completion_s: float,
+) -> None:
+    """Anket yanıtını ve kişilik profilini Supabase'e kaydet."""
+    pid = st.session_state.get("participant_id")
+    if not pid:
+        return
+    try:
+        from src.api.supabase_client import (
+            save_survey_response,
+            update_participant_persona,
+        )
+
+        save_survey_response(
+            participant_id=pid,
+            tipi_responses=responses[:10],
+            mobility_responses=responses[10:],
+            ocean_scores=result.ocean_scores,
+            mobility_scores=result.mobility_scores,
+            completion_time_s=completion_s,
+        )
+        p = result.persona
+        update_participant_persona(
+            pid,
+            openness=p.openness,
+            conscientiousness=p.conscientiousness,
+            extraversion=p.extraversion,
+            agreeableness=p.agreeableness,
+            neuroticism=p.neuroticism,
+            sensation_seeking=p.sensation_seeking,
+            archetype_name=classification.archetype.name,
+            archetype_confidence=classification.confidence,
+        )
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------------------
-# Page: Persona Result
+# Sayfa: Kişilik Profili Sonucu
 # ---------------------------------------------------------------------------
 
 
 def page_persona_result() -> None:
-    st.title("Sizin Profiliniz")
+    """Kişilik sınıflandırma sonucunu gösterir."""
+    st.title("🧠 Sizin Profiliniz")
 
     archetype = st.session_state["archetype"]
     persona = st.session_state["persona"]
@@ -132,35 +195,42 @@ def page_persona_result() -> None:
     descriptions = {
         "The Efficient Commuter": (
             "Verimli Yolcu",
-            "En hizli ve güvenilir rotalari tercih edersiniz.",
+            "En hızlı ve güvenilir rotaları tercih edersiniz. "
+            "Zaman sizin için en değerli kaynak.",
         ),
-        "The Explorer": ("Kasif", "Manzarali, yeni ve farkli rotalari kesfetmeyi seversiniz."),
+        "The Explorer": (
+            "Kaşif",
+            "Manzaralı, yeni ve farklı rotaları keşfetmeyi seversiniz. "
+            "Macera ruhunuz yüksek.",
+        ),
         "The Anxious Walker": (
-            "Tedbirli Yürüyüscü",
-            "Isikli, düz ve sakin rotalari tercih edersiniz.",
+            "Tedbirli Yürüyüşçü",
+            "Işıklı, düz ve sakin rotaları tercih edersiniz. "
+            "Güvenlik sizin için ön planda.",
         ),
         "The Social Navigator": (
             "Sosyal Gezgin",
-            "Kalabalik, canli rotalarda yürümeyi seversiniz.",
+            "Kalabalık, canlı rotalarda yürümeyi seversiniz. "
+            "İnsanlarla etkileşim sizin enerjiniz.",
         ),
         "The Eco-Conscious": (
-            "Cevreci",
-            "Dusuk karbon ayak izli, yesil rotalari tercih edersiniz.",
+            "Çevreci",
+            "Düşük karbon ayak izli, yeşil rotaları tercih edersiniz. "
+            "Sürdürülebilirlik sizin değeriniz.",
         ),
     }
 
-    name_tr, desc = descriptions.get(archetype, ("", ""))
+    name_tr, desc = descriptions.get(archetype, ("Bilinmeyen", ""))
+
     st.markdown(f"### {name_tr}")
     st.markdown(f"*{desc}*")
 
+    st.divider()
+
     col1, col2 = st.columns(2)
     trait_labels = [
-        "Açiklik",
-        "Sorumluluk",
-        "Disadönüklük",
-        "Uyumluluk",
-        "Nevrotiklik",
-        "Heyecan A.",
+        "Açıklık", "Sorumluluk", "Dışadönüklük",
+        "Uyumluluk", "Nevrotiklik", "Heyecan A.",
     ]
     traits = persona.vector
 
@@ -171,32 +241,36 @@ def page_persona_result() -> None:
         for i in range(3, 6):
             st.metric(trait_labels[i], f"{traits[i]:.0%}")
 
-    st.session_state["ab_group"]
-    st.caption(f"Katilimci: {st.session_state['participant_id'][:8]}...")
+    st.caption(
+        f"Katılımcı: {st.session_state.get('participant_code', '---')}"
+    )
 
-    if st.button("Rota Onerisi Al", type="primary", use_container_width=True):
+    if st.button(
+        "🗺️ Rota Önerisi Al",
+        type="primary",
+        use_container_width=True,
+    ):
         st.session_state["page"] = "route_suggest"
         st.rerun()
 
 
 # ---------------------------------------------------------------------------
-# Page: Post-Study Survey
+# Sayfa: Çalışma Sonu Anketi
 # ---------------------------------------------------------------------------
 
 
 def page_post_survey() -> None:
-    st.title("Calisma Sonu Anketi")
-    st.markdown("Deneyiminizi degerlendirin. **~2 dakika.**")
+    """Çalışma sonu anketi: SUS + memnuniyet + NPS + açık metin."""
+    st.title("📝 Çalışma Sonu Anketi")
+    st.markdown("Deneyiminizi değerlendirin. **~2 dakika.**")
 
     responses: dict = {}
 
-    st.markdown("### Sistem Kullanilabilirlik Ölcegi")
+    st.markdown("### Sistem Kullanılabilirlik Ölçeği")
     for i, item in enumerate(SUS_ITEMS):
         val = st.slider(
             f"S{i + 1}. {item}",
-            min_value=1,
-            max_value=5,
-            value=3,
+            min_value=1, max_value=5, value=3,
             key=f"sus_{i}",
         )
         responses[f"sus_{i + 1}"] = val
@@ -205,62 +279,100 @@ def page_post_survey() -> None:
     for i, item in enumerate(CUSTOM_ITEMS):
         val = st.slider(
             f"M{i + 1}. {item}",
-            min_value=1,
-            max_value=7,
-            value=4,
+            min_value=1, max_value=7, value=4,
             key=f"custom_{i}",
         )
         responses[f"custom_{i + 1}"] = val
 
     st.markdown("### Net Promoter Score")
     nps = st.slider(
-        "Bu uygulamayi bir arkadasiniza önerme olasiligimiz nedir?",
-        min_value=0,
-        max_value=10,
-        value=7,
+        "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir?",
+        min_value=0, max_value=10, value=7,
     )
     responses["nps"] = nps
 
     frustration = st.text_area(
-        "Kampüs ulasimindaki en büyük sorununuz nedir?",
-        placeholder="Ör: Merdivenler çok dik, kalabalik yollar...",
+        "Kampüs ulaşımındaki en büyük sorununuz nedir?",
+        placeholder="Ör: Merdivenler çok dik, kalabalık yollar...",
     )
     responses["open_text"] = frustration
 
     if st.button("Anketi Gönder", type="primary", use_container_width=True):
         sus_score = _compute_sus(responses)
+        custom_mean = _compute_custom_mean(responses)
+
         st.session_state["post_survey_complete"] = True
         st.session_state["sus_score"] = sus_score
+
+        _save_post_survey(responses, sus_score, custom_mean)
+
         st.session_state["page"] = "thank_you"
         st.rerun()
 
 
+def _save_post_survey(
+    responses: dict, sus_score: float, custom_mean: float
+) -> None:
+    """Çalışma sonu anketini Supabase'e kaydet."""
+    pid = st.session_state.get("participant_id")
+    if not pid:
+        return
+    try:
+        from src.api.supabase_client import (
+            mark_post_survey_complete,
+            save_post_survey,
+        )
+
+        sus_resp = [responses[f"sus_{i + 1}"] for i in range(10)]
+        custom_resp = [responses[f"custom_{i + 1}"] for i in range(5)]
+
+        save_post_survey(
+            participant_id=pid,
+            sus_responses=sus_resp,
+            sus_score=sus_score,
+            custom_responses=custom_resp,
+            custom_mean=custom_mean,
+            nps_score=responses["nps"],
+            open_text=responses.get("open_text", ""),
+        )
+        mark_post_survey_complete(pid)
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------------------
-# Page: Thank You
+# Sayfa: Teşekkürler
 # ---------------------------------------------------------------------------
 
 
 def page_thank_you() -> None:
-    st.title("Tesekkürler!")
+    """Teşekkür sayfası — özet bilgilerle."""
+    st.title("🎉 Teşekkürler!")
     st.balloons()
 
     sus = st.session_state.get("sus_score", 0)
-    st.metric("SUS Puani", f"{sus:.0f}/100")
+    st.metric("SUS Puanı", f"{sus:.0f}/100")
 
     n_routes = len(st.session_state.get("route_choices", []))
-    st.metric("Secilen Rota", str(n_routes))
+    st.metric("Seçilen Rota", str(n_routes))
 
     st.markdown("""
-    Katiliminiz için tesekkür ederiz!
+    Katılımınız için teşekkür ederiz!
 
-    **Sonraki adimlar:**
+    **Sonraki adımlar:**
     - Verileriniz anonim olarak analiz edilecek
-    - Sonuçlar tez çalismasinda raporlanacak
-    - Bireysel veriler hiçbir zaman paylasulmayacak (KVKK)
+    - Sonuçlar tez çalışmasında raporlanacak
+    - Bireysel veriler hiçbir zaman paylaşılmayacak (KVKK)
     """)
 
 
+# ---------------------------------------------------------------------------
+# Yardımcı Fonksiyonlar
+# ---------------------------------------------------------------------------
+
+
 def _compute_sus(responses: dict) -> float:
+    """SUS puanı hesapla (0-100)."""
     total = 0
     for i in range(10):
         val = responses[f"sus_{i + 1}"]
@@ -269,3 +381,9 @@ def _compute_sus(responses: dict) -> float:
         else:
             total += 5 - val
     return total * 2.5
+
+
+def _compute_custom_mean(responses: dict) -> float:
+    """5 memnuniyet maddesinin ortalamasını hesapla."""
+    vals = [responses[f"custom_{i + 1}"] for i in range(5)]
+    return sum(vals) / len(vals)

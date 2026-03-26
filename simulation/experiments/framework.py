@@ -29,7 +29,7 @@ class ExperimentCondition:
     """A single experimental condition."""
 
     name: str
-    routing_mode: str  # "baseline", "persona", "llm"
+    routing_mode: str  # "baseline", "persona", "llm", "multimodal"
     n_agents: int = 2000
     trips_per_agent: int = 3
     weather: str | None = None
@@ -105,6 +105,9 @@ class RunResult:
     elapsed_s: float
     llm_calls: int = 0
     cache_hit_rate: float = 0.0
+    avg_co2_g: float = 0.0
+    avg_transfers: float = 0.0
+    mode_split: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +162,16 @@ class ExperimentRunner:
 
         start = time.monotonic()
 
-        if cond.use_llm:
+        if cond.routing_mode == "multimodal":
+            from simulation.models.multimodal_campus_model import (
+                MultiModalCampusModel,
+            )
+            model = MultiModalCampusModel(
+                graph, personas,
+                trips_per_agent=cond.trips_per_agent,
+                seed=seed,
+            )
+        elif cond.use_llm:
             from simulation.models.llm_campus_model import LLMCampusModel
             model = LLMCampusModel(
                 graph, personas,
@@ -183,12 +195,19 @@ class ExperimentRunner:
         elapsed = time.monotonic() - start
         summary = model.get_results_summary()
 
+        import json as _json
+
+        # Multi-modal models use avg_time_s; walk-only uses avg_walk_time_s
+        avg_time = summary.get("avg_time_s", summary.get("avg_walk_time_s", 0))
+        std_time = summary.get("std_time_s", summary.get("std_walk_time_s", 0))
+        mode_split = summary.get("mode_split", {})
+
         return RunResult(
             condition=cond.name,
             run_id=run_id,
             seed=seed,
-            avg_walk_time_s=summary["avg_walk_time_s"],
-            std_walk_time_s=summary["std_walk_time_s"],
+            avg_walk_time_s=avg_time,
+            std_walk_time_s=std_time,
             avg_alignment=summary["avg_alignment"],
             std_alignment=summary["std_alignment"],
             completed_trips=summary["completed_trips"],
@@ -196,6 +215,9 @@ class ExperimentRunner:
             elapsed_s=elapsed,
             llm_calls=summary.get("llm_calls", 0),
             cache_hit_rate=summary.get("cache_hit_rate", 0.0),
+            avg_co2_g=summary.get("avg_co2_g", 0.0),
+            avg_transfers=summary.get("avg_transfers", 0.0),
+            mode_split=_json.dumps(mode_split) if mode_split else "",
         )
 
     def save_results(self, path: str | Path | None = None) -> Path:

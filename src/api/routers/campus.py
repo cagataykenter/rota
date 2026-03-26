@@ -17,7 +17,7 @@ def get_graph_stats() -> GraphStats:
     """Return campus graph statistics."""
     from src.core.graph import load_campus_graph
 
-    graph_path = Path("data/campus/bogazici_campus.graphml")
+    graph_path = Path("data/campus/campus_graph.graphml")
     if not graph_path.exists():
         raise HTTPException(status_code=503, detail="Campus graph not available.")
 

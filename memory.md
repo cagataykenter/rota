@@ -1,53 +1,61 @@
 # memory.md — Session State
 
-> Last updated: 2026-03-03
-> Current sprint: ALL SPRINTS COMPLETE
-> Sprint status: PROJECT COMPLETE
+> Last updated: 2026-03-26
+> Current phase: Post-sprint — Phase 2 preparation
+> Status: Thesis v3 complete, Phase 1 field data collected
 
 ---
 
 ## Current State
 
-- Sprint 1 (Foundations): COMPLETE — MNL cost function, graph, A*, routing, thesis figures
-- Sprint 2 (Synthetic Agents): COMPLETE — 2,000 agents, 30 baseline + 30 persona runs
-- Sprint 3 (Psychometric Engine): COMPLETE — survey, classifier, LLM agent, API, DB schema
-- Sprint 4 (LLM Integration): COMPLETE — LLM sim model, congestion, experiment framework
-- Sprint 5 (Experiment 1): COMPLETE — 9/9 significant, Table 5.1, Istanbul feasibility
-- Sprint 6 (Experiments 2-3): COMPLETE — Fleet -21.4%, congestion -17%, Ch.5 draft
-- Sprint 7 (Pilot App): COMPLETE — Streamlit pilot app, admin dashboard, A/B, surveys
-- Sprint 8 (Field Study): COMPLETE — GPS pipeline, synthetic data (80 pax), analysis (6 figs)
-- Sprint 9 (Analysis & Writing): COMPLETE — cross-experiment synthesis, chapters 1, 2, 6, 7
-- Sprint 10 (Finalization): COMPLETE — integrated thesis, bibliography, paper, defense prep
-- 265 tests passing
-- All 7 thesis chapters drafted and integrated
+- All 10 sprints: COMPLETE
+- Multi-modal extension: COMPLETE (5-layer graph, delta matrix, Mesa model)
+- Phase 1 survey: COMPLETE (26 responses, 19 eligible, delta 70% validated)
+- Infrastructure design: COMPLETE (suitability maps, p-median placement, CE KPIs)
+- Thesis v3: COMPLETE (2,380 lines, 7 chapters + 7 appendices, ~120 pages)
+- Presentation: COMPLETE (33-slide PPTX + 26-page PDF)
+- 422 tests passing
 
-## Sprint 8 Field Results (Synthetic)
+## Phase 1 Field Results (Real Data)
 
-| Metric | Control | Persona | Effect Size | Sig |
-|--------|---------|---------|-------------|-----|
-| Deviation | 0.64 ± 0.07 | 0.64 ± 0.08 | d=0.055 | ns |
-| SUS | 48.9 ± 6.5 | 50.4 ± 6.3 | d=0.235 | ns |
-| NPS | -32.4 | -2.8 | d=0.458 | ns |
-| Satisfaction | 4.59 ± 0.39 | 5.14 ± 0.53 | d=1.169 | *** |
-| Commercial | 4.17 ± 0.41 | 4.80 ± 0.44 | d=1.445 | *** |
+| Metric | Value |
+|--------|-------|
+| Responses | 26 (all undergrad) |
+| Eligible | 19 (73%) |
+| E divergence from norm | +1.858 Cohen's d |
+| SS divergence | +1.194 Cohen's d |
+| Delta validation | 16/23 (70%, p=.047) |
+| Dominant archetype | Social Navigator (46%) |
+| Missing archetype | Anxious Walker (0%) |
 
-87.5% post-survey response rate. 9,005 GPS points, 329 traces.
+## Simulation Results (Updated)
 
-## Key Decisions Made
+| Experiment | Key Result |
+|-----------|-----------|
+| Exp 1 (persona routing) | 9/9 significant, d=0.149 |
+| Exp 2 (fleet) | -21.4% wait time |
+| Exp 3 (congestion) | -17% peak |
+| Exp 4 (multi-modal) | -43% travel time, 35% scooter |
+| Boğaziçi-calibrated | +0.019 alignment (d=+41.5) |
 
-| ADR | Decision | Date |
-|-----|----------|------|
-| 001 | Mesa 3.x + NetworkX (not SUMO/MATSim) | 2026-03-03 |
-| 002 | TIPI Turkish as primary instrument | 2026-03-03 |
-| 003 | Supabase + FastAPI backend | 2026-03-03 |
-| 004 | Python-only for thesis | 2026-03-03 |
-| 005 | Streamlit + pydeck visualization | 2026-03-03 |
-| 006 | KVKK 5-layer anonymization | 2026-03-03 |
+## Infrastructure Design Output
+
+- Network suitability: bicycle 53%, scooter 76% (23-point gap)
+- Persona-optimized coverage: 0.815 (+13.9% over current)
+- Year-1 recommendation: 23 scooter docks (8% adoption, 230 scooters)
+- CE KPIs: 2,397 person-hours/day saved, Gini 0.007
 
 ## Thesis Deliverables
 
-- `thesis/thesis-complete.md` — 7 chapters, 4 appendices, ~18,750 words
-- `thesis/bibliography/references.bib` — 59 BibTeX entries
-- `thesis/paper-draft.md` — Conference paper (~7,000 words, CHI format)
-- `thesis/defense-prep.md` — 12 slides, 8 Q&As, 4 backup slides
-- `thesis/chapters/` — 7 individual chapter drafts
+- `thesis/thesis-v2.md` — source (v3 content, 2,380 lines)
+- `thesis/pdf/thesis-v3.pdf` — 13.8 MB
+- `thesis/pdf/presentation.pdf` — 2.7 MB (26 pages)
+- `thesis/pdf/presentation.pptx` — 1.8 MB (33 slides)
+
+## Next Steps
+
+| Timeline | Task |
+|----------|------|
+| April 2026 | Phase 2 pilot + 2-week field study |
+| May 2026 | Real data analysis |
+| June 2026 | Final revision + defense |

@@ -137,6 +137,49 @@ def compute_alignment_score(
     return 1.0 - breakdown.total
 
 
+# ---------------------------------------------------------------------------
+# Multi-modal route attributes
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class MultiModalRouteAttributes:
+    """Extended route attributes for multi-modal trips.
+
+    Includes the base 8 attributes plus mode-specific metrics.
+    """
+
+    # Base attributes (same as RouteAttributes)
+    travel_time: float
+    scenic_score: float
+    elevation_gain: float
+    reliability: float
+    carbon_emission: float
+    crowding_level: float
+    weather_exposure: float
+    safety_lighting: float
+
+    # Multi-modal extensions
+    monetary_cost: float      # normalized [0,1]
+    wait_time: float          # normalized [0,1]
+    transfer_count: int       # number of mode switches
+    co2_total_g: float        # absolute grams CO2
+    modes_used: tuple[str, ...]  # sequence of modes in trip
+
+    def base_attributes(self) -> RouteAttributes:
+        """Extract base RouteAttributes for compatibility."""
+        return RouteAttributes(
+            travel_time=self.travel_time,
+            scenic_score=self.scenic_score,
+            elevation_gain=self.elevation_gain,
+            reliability=self.reliability,
+            carbon_emission=self.carbon_emission,
+            crowding_level=self.crowding_level,
+            weather_exposure=self.weather_exposure,
+            safety_lighting=self.safety_lighting,
+        )
+
+
 def rank_routes(
     routes: list[RouteAttributes],
     persona: PersonaProfile,

@@ -1,0 +1,483 @@
+{
+  "bicycle": {
+    "current": [
+      {
+        "name": "South Gate Bike Rack",
+        "lat": 41.0792,
+        "lon": 29.0497,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.137
+      },
+      {
+        "name": "Science Faculty Bike Rack",
+        "lat": 41.0837,
+        "lon": 29.0487,
+        "node_id": "269747897",
+        "capacity": 12,
+        "demand_score": 0.2877
+      },
+      {
+        "name": "Engineering Bike Rack",
+        "lat": 41.0857,
+        "lon": 29.0442,
+        "node_id": "2152588702",
+        "capacity": 15,
+        "demand_score": 0.5342
+      },
+      {
+        "name": "Cafeteria Bike Rack",
+        "lat": 41.0843,
+        "lon": 29.0472,
+        "node_id": "13413611493",
+        "capacity": 10,
+        "demand_score": 0.3562
+      },
+      {
+        "name": "Superdorm Bike Rack",
+        "lat": 41.0858,
+        "lon": 29.0417,
+        "node_id": "269745598",
+        "capacity": 25,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "North Gate Bike Rack",
+        "lat": 41.0898,
+        "lon": 29.0422,
+        "node_id": "349250479",
+        "capacity": 15,
+        "demand_score": 0.1644
+      }
+    ],
+    "uniform_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.085794,
+        "lon": 29.044062,
+        "node_id": "2152588702",
+        "capacity": 20,
+        "demand_score": 0.5342
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.084036,
+        "lon": 29.048345,
+        "node_id": "269747897",
+        "capacity": 20,
+        "demand_score": 0.2877
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.079709,
+        "lon": 29.049396,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.137
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.086083,
+        "lon": 29.041346,
+        "node_id": "2393590787",
+        "capacity": 20,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "Optimized-5",
+        "lat": 41.090071,
+        "lon": 29.042145,
+        "node_id": "349250479",
+        "capacity": 20,
+        "demand_score": 0.1644
+      },
+      {
+        "name": "Optimized-6",
+        "lat": 41.088835,
+        "lon": 29.051067,
+        "node_id": "7010971297",
+        "capacity": 20,
+        "demand_score": 0.0685
+      },
+      {
+        "name": "Optimized-7",
+        "lat": 41.087298,
+        "lon": 29.04293,
+        "node_id": "269745566",
+        "capacity": 20,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "Optimized-8",
+        "lat": 41.083993,
+        "lon": 29.049992,
+        "node_id": "2245024137",
+        "capacity": 20,
+        "demand_score": 0.2877
+      }
+    ],
+    "persona_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.083993,
+        "lon": 29.049992,
+        "node_id": "2245024137",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.087298,
+        "lon": 29.04293,
+        "node_id": "269745566",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.090071,
+        "lon": 29.042145,
+        "node_id": "349250479",
+        "capacity": 20,
+        "demand_score": 0.1818
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.088835,
+        "lon": 29.051067,
+        "node_id": "7010971297",
+        "capacity": 20,
+        "demand_score": 0.0909
+      },
+      {
+        "name": "Optimized-5",
+        "lat": 41.08474,
+        "lon": 29.047224,
+        "node_id": "13413611493",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-6",
+        "lat": 41.079709,
+        "lon": 29.049396,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.0909
+      },
+      {
+        "name": "Optimized-7",
+        "lat": 41.085794,
+        "lon": 29.044062,
+        "node_id": "2152588702",
+        "capacity": 20,
+        "demand_score": 0.4545
+      },
+      {
+        "name": "Optimized-8",
+        "lat": 41.086083,
+        "lon": 29.041346,
+        "node_id": "2393590787",
+        "capacity": 20,
+        "demand_score": 0.3636
+      }
+    ],
+    "current_coverage": 0.7197270693812223,
+    "uniform_coverage": 0.8079706725187735,
+    "persona_coverage": 0.8153511869514184
+  },
+  "scooter": {
+    "current": [
+      {
+        "name": "South Gate Scooter Dock",
+        "lat": 41.0791,
+        "lon": 29.0493,
+        "node_id": "105415516",
+        "capacity": 10,
+        "demand_score": 0.137
+      },
+      {
+        "name": "Cafeteria Scooter Dock",
+        "lat": 41.0843,
+        "lon": 29.0472,
+        "node_id": "13413611493",
+        "capacity": 8,
+        "demand_score": 0.3562
+      },
+      {
+        "name": "Albert Long Scooter Dock",
+        "lat": 41.0838,
+        "lon": 29.0498,
+        "node_id": "2245024120",
+        "capacity": 8,
+        "demand_score": 0.2877
+      },
+      {
+        "name": "Engineering Scooter Dock",
+        "lat": 41.0853,
+        "lon": 29.0438,
+        "node_id": "269418071",
+        "capacity": 6,
+        "demand_score": 0.5342
+      },
+      {
+        "name": "Superdorm Scooter Dock",
+        "lat": 41.0862,
+        "lon": 29.0413,
+        "node_id": "2393590787",
+        "capacity": 10,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "North Gate Scooter Dock",
+        "lat": 41.0899,
+        "lon": 29.0419,
+        "node_id": "349250479",
+        "capacity": 8,
+        "demand_score": 0.1644
+      }
+    ],
+    "uniform_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.085794,
+        "lon": 29.044062,
+        "node_id": "2152588702",
+        "capacity": 20,
+        "demand_score": 0.5342
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.084036,
+        "lon": 29.048345,
+        "node_id": "269747897",
+        "capacity": 20,
+        "demand_score": 0.2877
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.079709,
+        "lon": 29.049396,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.137
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.086083,
+        "lon": 29.041346,
+        "node_id": "2393590787",
+        "capacity": 20,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "Optimized-5",
+        "lat": 41.090071,
+        "lon": 29.042145,
+        "node_id": "349250479",
+        "capacity": 20,
+        "demand_score": 0.1644
+      },
+      {
+        "name": "Optimized-6",
+        "lat": 41.088835,
+        "lon": 29.051067,
+        "node_id": "7010971297",
+        "capacity": 20,
+        "demand_score": 0.0685
+      },
+      {
+        "name": "Optimized-7",
+        "lat": 41.087298,
+        "lon": 29.04293,
+        "node_id": "269745566",
+        "capacity": 20,
+        "demand_score": 0.4247
+      },
+      {
+        "name": "Optimized-8",
+        "lat": 41.083993,
+        "lon": 29.049992,
+        "node_id": "2245024137",
+        "capacity": 20,
+        "demand_score": 0.2877
+      }
+    ],
+    "persona_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.083993,
+        "lon": 29.049992,
+        "node_id": "2245024137",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.087298,
+        "lon": 29.04293,
+        "node_id": "269745566",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.090071,
+        "lon": 29.042145,
+        "node_id": "349250479",
+        "capacity": 20,
+        "demand_score": 0.1818
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.088835,
+        "lon": 29.051067,
+        "node_id": "7010971297",
+        "capacity": 20,
+        "demand_score": 0.0909
+      },
+      {
+        "name": "Optimized-5",
+        "lat": 41.08474,
+        "lon": 29.047224,
+        "node_id": "13413611493",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-6",
+        "lat": 41.079709,
+        "lon": 29.049396,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.0909
+      },
+      {
+        "name": "Optimized-7",
+        "lat": 41.085794,
+        "lon": 29.044062,
+        "node_id": "2152588702",
+        "capacity": 20,
+        "demand_score": 0.4545
+      },
+      {
+        "name": "Optimized-8",
+        "lat": 41.086083,
+        "lon": 29.041346,
+        "node_id": "2393590787",
+        "capacity": 20,
+        "demand_score": 0.3636
+      }
+    ],
+    "current_coverage": 0.7156702672394334,
+    "uniform_coverage": 0.8079706725187735,
+    "persona_coverage": 0.8153511869514184
+  },
+  "car": {
+    "current": [
+      {
+        "name": "South Gate Parking",
+        "lat": 41.0788,
+        "lon": 29.05,
+        "node_id": "105415516",
+        "capacity": 150,
+        "demand_score": 0.137
+      },
+      {
+        "name": "North Gate Parking",
+        "lat": 41.0902,
+        "lon": 29.0418,
+        "node_id": "349250479",
+        "capacity": 80,
+        "demand_score": 0.0822
+      },
+      {
+        "name": "Superdorm Parking",
+        "lat": 41.0862,
+        "lon": 29.041,
+        "node_id": "2393590788",
+        "capacity": 50,
+        "demand_score": 0.3288
+      },
+      {
+        "name": "Hisar Parking",
+        "lat": 41.0888,
+        "lon": 29.0508,
+        "node_id": "7010971297",
+        "capacity": 40,
+        "demand_score": 0.0685
+      }
+    ],
+    "uniform_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.085794,
+        "lon": 29.044062,
+        "node_id": "2152588702",
+        "capacity": 20,
+        "demand_score": 0.5342
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.084036,
+        "lon": 29.048345,
+        "node_id": "269747897",
+        "capacity": 20,
+        "demand_score": 0.2877
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.079709,
+        "lon": 29.049396,
+        "node_id": "105415516",
+        "capacity": 20,
+        "demand_score": 0.137
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.086083,
+        "lon": 29.041346,
+        "node_id": "2393590787",
+        "capacity": 20,
+        "demand_score": 0.4247
+      }
+    ],
+    "persona_optimized": [
+      {
+        "name": "Optimized-1",
+        "lat": 41.083993,
+        "lon": 29.049992,
+        "node_id": "2245024137",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-2",
+        "lat": 41.087298,
+        "lon": 29.04293,
+        "node_id": "269745566",
+        "capacity": 20,
+        "demand_score": 0.3636
+      },
+      {
+        "name": "Optimized-3",
+        "lat": 41.090071,
+        "lon": 29.042145,
+        "node_id": "349250479",
+        "capacity": 20,
+        "demand_score": 0.1818
+      },
+      {
+        "name": "Optimized-4",
+        "lat": 41.088835,
+        "lon": 29.051067,
+        "node_id": "7010971297",
+        "capacity": 20,
+        "demand_score": 0.0909
+      }
+    ],
+    "current_coverage": 0.402335458580079,
+    "uniform_coverage": 0.5752276078271231,
+    "persona_coverage": 0.572067204500127
+  }
+}

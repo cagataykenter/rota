@@ -359,4 +359,68 @@ def bootstrap_personas_from_field(
         noise = rng.normal(0, noise_sigma, size=samples.shape)
         samples = np.clip(samples + noise, 0.0, 1.0)
 
-    return [PersonaProfile.from_vector(row) for row in samples]
+    return [PersonaProfile.from_vector(row) for row in samples]  # noqa: C416
+
+
+# ---------------------------------------------------------------------------
+# Multi-modal mode choice: delta matrix (δ)
+# ---------------------------------------------------------------------------
+
+MODE_NAMES: tuple[str, ...] = (
+    "walk", "bicycle", "scooter", "shuttle", "car",
+)
+
+# δ[mode][trait] — personality × mode interaction coefficients
+# Positive = personality trait increases preference for this mode
+# Derived from literature hypotheses:
+#   - High N → walk (safe, predictable) and car (control)
+#   - High O, SS → bicycle, scooter (novel, adventurous)
+#   - High C → shuttle (reliable, scheduled)
+#   - High A → eco modes (bicycle, walk)
+#   - High E → social modes (shuttle, shared scooter)
+_DEFAULT_DELTA = np.array([
+    #   O      C      E      A      N      SS
+    [+0.10, +0.05, -0.05, +0.05, +0.10, -0.05],  # walk
+    [+0.15, -0.05, +0.10, +0.00, -0.15, +0.20],  # bicycle
+    [+0.10, -0.10, +0.05, -0.05, -0.10, +0.25],  # scooter
+    [-0.05, +0.15, -0.10, +0.10, +0.05, -0.10],  # shuttle
+    [-0.10, +0.10, -0.05, -0.05, +0.15, -0.15],  # car
+])
+
+# Baseline mode preference (before personality interaction)
+_DEFAULT_MODE_BASELINE = np.array([0.35, 0.15, 0.10, 0.25, 0.15])
+
+
+def derive_multimodal_weights(
+    persona: PersonaProfile,
+    *,
+    config: WeightConfig | None = None,
+    delta: np.ndarray | None = None,
+    mode_baseline: np.ndarray | None = None,
+) -> tuple[MobilityWeights, dict[str, float]]:
+    """Derive route weights AND mode preferences from personality.
+
+    Returns:
+        (route_weights, mode_preferences) where mode_preferences is a
+        dict like {"walk": 0.35, "bicycle": 0.20, ...} summing to 1.0.
+    """
+    route_weights = derive_weights(persona, config=config)
+
+    if delta is None:
+        delta = _DEFAULT_DELTA
+    if mode_baseline is None:
+        mode_baseline = _DEFAULT_MODE_BASELINE
+
+    psi = persona.vector
+    raw_prefs = mode_baseline + delta @ psi
+
+    # Floor at small positive value and normalize
+    raw_prefs = np.maximum(raw_prefs, 1e-4)
+    normalized = raw_prefs / raw_prefs.sum()
+
+    mode_prefs = {
+        name: float(normalized[i])
+        for i, name in enumerate(MODE_NAMES)
+    }
+
+    return route_weights, mode_prefs

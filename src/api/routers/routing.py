@@ -26,7 +26,7 @@ def _get_graph():
     if _graph is None:
         from src.core.graph import load_campus_graph
 
-        graph_path = Path("data/campus/bogazici_campus.graphml")
+        graph_path = Path("data/campus/campus_graph.graphml")
         if not graph_path.exists():
             raise HTTPException(
                 status_code=503,

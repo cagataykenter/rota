@@ -1,0 +1,50 @@
+{
+  "bicycle": {
+    "suitable_edges": 1081,
+    "total_edges": 1892,
+    "suitable_pct": 57.1353065539112,
+    "suitable_length_m": 66683.89912565294,
+    "total_length_m": 126312.85523827195,
+    "suitable_length_pct": 52.79264648072667,
+    "rejection_reasons": {
+      "stairs": 72,
+      "grade 8.9% > 8%": 12,
+      "grade 8.7% > 8%": 12,
+      "grade 8.2% > 8%": 12,
+      "grade 10.3% > 8%": 12
+    }
+  },
+  "scooter": {
+    "suitable_edges": 1419,
+    "total_edges": 1892,
+    "suitable_pct": 75.0,
+    "suitable_length_m": 95630.25536994904,
+    "total_length_m": 126312.85523827195,
+    "suitable_length_pct": 75.70904417413067,
+    "rejection_reasons": {
+      "stairs": 72,
+      "grade 16.9% > 15%": 11,
+      "grade 15.3% > 15%": 10,
+      "grade 15.2% > 15%": 8,
+      "grade 19.5% > 15%": 8
+    }
+  },
+  "shuttle": {
+    "suitable_edges": 798,
+    "total_edges": 1892,
+    "suitable_pct": 42.17758985200846,
+    "suitable_length_m": 62308.15456691823,
+    "total_length_m": 126312.85523827195,
+    "suitable_length_pct": 49.32843490029769,
+    "rejection_reasons": {}
+  },
+  "car": {
+    "suitable_edges": 1314,
+    "total_edges": 1892,
+    "suitable_pct": 69.45031712473573,
+    "suitable_length_m": 94807.34691045369,
+    "total_length_m": 126312.85523827195,
+    "suitable_length_pct": 75.05755984346374,
+    "rejection_reasons": {}
+  }
+}

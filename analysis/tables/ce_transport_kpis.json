@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Person-Hours Saved",
+    "per_trip_min": 15.4,
+    "daily_hours": 2397.0,
+    "annual_hours": 431440.0,
+    "fte_equivalent": 245.0,
+    "unit": "person-hours/day",
+    "value": 2397.0
+  },
+  {
+    "name": "Net CO\u2082 Impact",
+    "mm_emissions_kg_day": 229.4,
+    "car_displaced_savings_kg_day": 195.7,
+    "net_daily_kg": 33.7,
+    "per_capita_g_day": 11.8,
+    "annual_tonnes": 6.07,
+    "unit": "kg CO\u2082/day (net)",
+    "value": 33.7
+  },
+  {
+    "name": "Mode Shift Projection",
+    "current": {
+      "walk": 0.72,
+      "shuttle": 0.15,
+      "car": 0.08,
+      "bicycle": 0.03,
+      "scooter": 0.02
+    },
+    "projected": {
+      "walk": 0.58,
+      "scooter": 0.25,
+      "shuttle": 0.08,
+      "bicycle": 0.04,
+      "car": 0.05
+    },
+    "shift": {
+      "scooter": 0.23,
+      "car": -0.03,
+      "walk": -0.14,
+      "bicycle": 0.01,
+      "shuttle": -0.07
+    },
+    "car_reduction_pct": 38.0,
+    "scooter_increase_pct": 1150.0,
+    "unit": "mode share %",
+    "value": 25.0
+  },
+  {
+    "name": "Pedestrian Level of Service",
+    "current_flow_ped_min_m": 0.7,
+    "projected_flow_ped_min_m": 0.6,
+    "current_los": "A",
+    "projected_los": "A",
+    "improvement": "A \u2192 A",
+    "unit": "HCM LOS grade",
+    "value": "A\u2192A"
+  },
+  {
+    "name": "Mobility Equity (Gini)",
+    "gini_control": 0.0,
+    "gini_persona": 0.0071,
+    "equity_improvement_pct": -712.1,
+    "archetype_detail": {
+      "Anxious Walker": {
+        "persona_alignment": 0.6158,
+        "control_alignment": 0.6201,
+        "improvement": -0.0044
+      },
+      "Eco-Conscious": {
+        "persona_alignment": 0.6373,
+        "control_alignment": 0.6201,
+        "improvement": 0.0172
+      },
+      "Efficient Commuter": {
+        "persona_alignment": 0.6273,
+        "control_alignment": 0.6201,
+        "improvement": 0.0072
+      },
+      "Explorer": {
+        "persona_alignment": 0.6335,
+        "control_alignment": 0.6201,
+        "improvement": 0.0134
+      },
+      "Social Navigator": {
+        "persona_alignment": 0.6388,
+        "control_alignment": 0.6201,
+        "improvement": 0.0187
+      }
+    },
+    "unit": "Gini coefficient",
+    "value": 0.0071
+  },
+  {
+    "name": "Scooter Dock Utilization",
+    "daily_scooter_trips": 749.0,
+    "daily_dock_capacity": 320,
+    "utilization_rate_pct": 234.0,
+    "docks_needed": 23,
+    "scooters_needed": 230,
+    "status": "Expansion needed",
+    "unit": "docks needed (Year 1)",
+    "value": 23
+  },
+  {
+    "name": "Trip Generation Increase",
+    "satisfaction_effect_d": 1.169,
+    "elasticity": 0.3,
+    "induced_trips_day": 328.0,
+    "pct_increase": 3.5,
+    "unit": "additional trips/day",
+    "value": 328.0
+  },
+  {
+    "name": "Infrastructure Coverage",
+    "current_coverage": 0.716,
+    "persona_optimized": 0.815,
+    "improvement_pct": 13.8,
+    "unit": "coverage score (0-1)",
+    "value": 0.815
+  }
+]
