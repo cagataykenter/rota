@@ -40,6 +40,10 @@ from src.api.pilot_survey import (  # noqa: E402
     page_survey,
     page_thank_you,
 )
+from src.api.pilot_survey_bfi import (  # noqa: E402
+    page_bfi2xs_result,
+    page_bfi2xs_survey,
+)
 
 # ---------------------------------------------------------------------------
 # Oturum durumu varsayılanları
@@ -60,6 +64,10 @@ DEFAULTS = {
     "route_choice_id": None,
     "post_survey_complete": False,
     "survey_start_time": None,
+    "bfi2xs_complete": False,
+    "bfi2xs_ocean": None,
+    "bfi2xs_persona": None,
+    "bfi_survey_start_time": None,
 }
 
 for key, val in DEFAULTS.items():
@@ -86,10 +94,7 @@ def page_login() -> None:
 
     if st.button("Giriş Yap", type="primary", use_container_width=True):
         if not _SUPABASE_CONFIGURED:
-            st.error(
-                "⚠️ Veritabanı bağlantısı yapılandırılmamış. "
-                ".env dosyasını kontrol edin."
-            )
+            st.error("⚠️ Veritabanı bağlantısı yapılandırılmamış. .env dosyasını kontrol edin.")
             return
 
         if not code or len(code.strip()) < 4:
@@ -98,10 +103,7 @@ def page_login() -> None:
 
         participant = _lookup_participant(code.strip().upper())
         if participant is None:
-            st.error(
-                "Katılımcı kodu bulunamadı. "
-                "Lütfen size verilen kodu kontrol edin."
-            )
+            st.error("Katılımcı kodu bulunamadı. Lütfen size verilen kodu kontrol edin.")
             return
 
         st.session_state["participant_id"] = participant["id"]
@@ -111,7 +113,11 @@ def page_login() -> None:
         # Anket tamamlanmışsa durumu geri yükle
         if participant.get("survey_complete"):
             _restore_persona(participant)
-            st.session_state["page"] = "route_suggest"
+            # Tekrar ziyarette BFI-2-XS göster (henüz tamamlanmadıysa)
+            if not st.session_state.get("bfi2xs_complete"):
+                st.session_state["page"] = "bfi2xs_survey"
+            else:
+                st.session_state["page"] = "route_suggest"
         else:
             st.session_state["page"] = "welcome"
 
@@ -123,6 +129,7 @@ def _lookup_participant(code: str) -> dict | None:
     """Supabase'de katılımcı kodunu ara. A/B grubu veritabanından gelir."""
     try:
         from src.api.supabase_client import lookup_participant
+
         return lookup_participant(code)
     except Exception:
         return None
@@ -186,6 +193,7 @@ def _log_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, page, metadata)
     except Exception:
         pass
@@ -200,6 +208,8 @@ PAGES = {
     "welcome": page_welcome,
     "survey": page_survey,
     "persona_result": page_persona_result,
+    "bfi2xs_survey": page_bfi2xs_survey,
+    "bfi2xs_result": page_bfi2xs_result,
     "route_suggest": page_route_suggest,
     "gps_tracking": page_gps_tracking,
     "post_survey": page_post_survey,

@@ -18,15 +18,46 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
+import csv
+from dataclasses import dataclass
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.api.session_tracking import SessionEvent, load_events
+DEFAULT_LOG_DIR = Path("data/field_study/events")
+DEFAULT_LOG_FILE = "session_events.csv"
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True, slots=True)
+class SessionEvent:
+    """A single session event for longitudinal tracking."""
+
+    session_id: str
+    participant_id: str
+    event_type: str
+    timestamp: str
+    page: str = ""
+    metadata: str = ""
+
+
+def load_events(log_dir: Path = DEFAULT_LOG_DIR) -> list[SessionEvent]:
+    """Load all events from the CSV log."""
+    log_path = log_dir / DEFAULT_LOG_FILE
+    if not log_path.exists():
+        return []
+    events: list[SessionEvent] = []
+    with open(log_path, newline="") as f:
+        for row in csv.DictReader(f):
+            events.append(SessionEvent(
+                session_id=row["session_id"],
+                participant_id=row["participant_id"],
+                event_type=row["event_type"],
+                timestamp=row["timestamp"],
+                page=row.get("page", ""),
+                metadata=row.get("metadata", ""),
+            ))
+    return events
 
 FIGURES_DIR = Path("analysis/figures")
 TABLES_DIR = Path("analysis/tables")
@@ -37,10 +68,6 @@ COLORS = {
     "grid": "#ecf0f1",
 }
 
-
-# ---------------------------------------------------------------------------
-# Retention analysis
-# ---------------------------------------------------------------------------
 
 def _parse_timestamp(ts: str) -> datetime:
     """Parse ISO 8601 timestamp."""
@@ -88,10 +115,6 @@ def analyze_retention(
     return result
 
 
-# ---------------------------------------------------------------------------
-# Trait stability (test-retest ICC)
-# ---------------------------------------------------------------------------
-
 def analyze_trait_stability(
     initial_scores: pd.DataFrame,
     repeat_scores: pd.DataFrame,
@@ -133,10 +156,6 @@ def analyze_trait_stability(
 
     return result
 
-
-# ---------------------------------------------------------------------------
-# Figures
-# ---------------------------------------------------------------------------
 
 def figure_retention_curve(
     events: list[SessionEvent],
@@ -217,10 +236,6 @@ def figure_trait_stability(
     plt.close()
 
 
-# ---------------------------------------------------------------------------
-# Tables
-# ---------------------------------------------------------------------------
-
 def table_engagement_summary(
     events: list[SessionEvent],
 ) -> Path:
@@ -249,10 +264,6 @@ def table_engagement_summary(
     print(f"  Saved: {out}")
     return out
 
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 
 def main() -> None:
     print("=" * 60)

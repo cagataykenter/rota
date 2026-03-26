@@ -1,56 +1,61 @@
-"""Institutional Admin Dashboard — Campus mobility analytics.
+"""Admin Dashboard — Real-time field study analytics from Supabase.
 
-Displays simulation data for campus administrators:
-- Live congestion heatmap
-- Shuttle utilization
-- Event mobility planner
-- Persona distribution (anonymized)
+Displays live participant, survey, route, GPS, and post-study data.
 
 Run: streamlit run src/api/admin_dashboard.py
 """
-
 from __future__ import annotations
 
-from pathlib import Path
+import os
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.api.supabase_admin import (
+    get_admin_gps_data,
+    get_admin_overview,
+    get_admin_post_survey_data,
+    get_admin_route_data,
+    get_admin_survey_data,
+)
+
 st.set_page_config(
-    page_title="Rota Admin — Kampus Mobilite",
+    page_title="Rota Admin — Saha Calismasi",
     page_icon="chart_with_upwards_trend",
     layout="wide",
 )
 
-DATA_DIR = Path("simulation/output")
-FIGURES_DIR = Path("analysis/figures")
+# Turkish norms for OCEAN (0-1 scale, from Atak 2013 TIPI-TR)
+_TURKISH_NORMS: dict[str, float] = {
+    "openness": 0.68, "conscientiousness": 0.66,
+    "extraversion": 0.56, "agreeableness": 0.60,
+    "neuroticism": 0.48, "sensation_seeking": 0.52,
+}
+_TRAIT_LABELS: dict[str, str] = {
+    "openness": "Openness", "conscientiousness": "Conscientiousness",
+    "extraversion": "Extraversion", "agreeableness": "Agreeableness",
+    "neuroticism": "Neuroticism", "sensation_seeking": "Sensation Seeking",
+}
+_NO_DATA = "Henuz veri yok."
 
 
 # ---------------------------------------------------------------------------
-# Data loading
+# Auth gate
 # ---------------------------------------------------------------------------
 
-@st.cache_data
-def load_simulation_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Load simulation results."""
-    summaries = pd.read_csv(DATA_DIR / "run_summaries.csv")
-    agents = pd.read_csv(DATA_DIR / "agent_results.csv")
-    return summaries, agents
-
-
-# ---------------------------------------------------------------------------
-# Sidebar
-# ---------------------------------------------------------------------------
-
-st.sidebar.title("Rota Admin Panel")
-page = st.sidebar.radio("Sayfa", [
-    "Genel Bakis",
-    "Yogunluk Analizi",
-    "Filo Kullanimi",
-    "Etkinlik Planlama",
-    "Persona Dagilimi",
-])
+def _check_auth() -> bool:
+    admin_pw = os.environ.get("ADMIN_PASSWORD", "")
+    if not admin_pw:
+        st.warning("ADMIN_PASSWORD ortam degiskeni tanimlanmamis.")
+        return False
+    entered = st.sidebar.text_input("Admin Sifre", type="password")
+    if not entered:
+        st.info("Devam etmek icin admin sifresini giriniz.")
+        return False
+    if entered != admin_pw:
+        st.error("Yanlis sifre.")
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -58,152 +63,197 @@ page = st.sidebar.radio("Sayfa", [
 # ---------------------------------------------------------------------------
 
 def page_overview() -> None:
-    st.title("Kampus Mobilite Genel Bakis")
+    """Page 1: Overview metrics."""
+    st.title("Genel Bakis")
+    overview = get_admin_overview()
+    total = overview["total"]
 
-    summaries, agents = load_simulation_data()
+    if total == 0:
+        st.info(_NO_DATA)
+        return
 
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Toplam Simülasyon", len(summaries))
-    col2.metric("Toplam Ajan", f"{len(agents):,}")
-    col3.metric("Ort. Yürüme Süresi", f"{summaries['avg_walk_time_s'].mean():.0f} s")
-    col4.metric("Ort. Uyum Skoru", f"{summaries['avg_alignment'].mean():.4f}")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Participants", total)
+    c2.metric("Survey Completion", f"{overview['survey_rate']:.0%}")
+    c3.metric("Post-Survey Done", overview["post_done"])
+    c4.metric("GPS Consented", overview["gps_consented"])
 
     st.divider()
-
-    # Comparison chart
-    st.subheader("Baseline vs Persona Karsilastirmasi")
-    baseline = summaries[summaries["condition"] == "baseline"]
-    persona = summaries[summaries["condition"] == "persona"]
-
-    chart_data = pd.DataFrame({
-        "Baseline Uyum": baseline["avg_alignment"].values,
-        "Persona Uyum": persona["avg_alignment"].values,
+    st.subheader("A/B Group Balance")
+    ab_df = pd.DataFrame({
+        "Group": ["Persona", "Control"],
+        "Count": [overview["persona_count"], overview["control_count"]],
     })
-    st.line_chart(chart_data)
+    st.bar_chart(ab_df.set_index("Group"))
+
+    archetypes = overview["archetypes"]
+    if archetypes:
+        st.subheader("Archetype Distribution")
+        arch_df = pd.DataFrame(
+            list(archetypes.items()), columns=["Archetype", "Count"],
+        )
+        st.bar_chart(arch_df.set_index("Archetype"))
 
 
-def page_congestion() -> None:
-    st.title("Yogunluk Analizi")
+def page_survey() -> None:
+    """Page 2: Survey trait analysis."""
+    st.title("Anket Sonuclari")
+    rows = get_admin_survey_data()
+    completed = [r for r in rows if r.get("survey_complete")]
 
-    st.markdown("""
-    Kampüs yogunluk haritasi simülasyon verilerine dayanmaktadir.
-    Gercek zamanli GPS verileri pilot calisma sirasinda eklenecektir.
-    """)
+    if not completed:
+        st.info(_NO_DATA)
+        return
 
-    # Simulated congestion by zone
-    zones = [
-        "Güney Giris", "Kuzey Giris", "Kütüphane", "Mühendislik",
-        "Fen-Edebiyat", "Sosyal Bilimler", "Yurt", "Yemekhane",
-        "Spor", "Otopark",
-    ]
+    trait_keys = list(_TRAIT_LABELS.keys())
+    df = pd.DataFrame(completed)
 
-    rng = np.random.default_rng(42)
-    hours = list(range(8, 19))
+    st.subheader("Mean Trait Scores")
+    means = {_TRAIT_LABELS[k]: df[k].mean() for k in trait_keys if k in df}
+    norms = {_TRAIT_LABELS[k]: _TURKISH_NORMS[k] for k in trait_keys}
 
-    congestion = pd.DataFrame(
-        rng.uniform(0.1, 0.9, size=(len(hours), len(zones))),
-        index=[f"{h}:00" for h in hours],
-        columns=zones,
-    )
-    # Peak hours
-    for z in ["Mühendislik", "Kütüphane", "Yemekhane"]:
-        congestion.loc["09:00", z] = min(congestion.loc["09:00", z] + 0.3, 1.0)
-        congestion.loc["12:00", z] = min(congestion.loc["12:00", z] + 0.4, 1.0)
+    comp_df = pd.DataFrame({
+        "Sample Mean": means, "Turkish Norm": norms,
+    })
+    st.bar_chart(comp_df)
+    st.caption(f"n = {len(completed)} participants with completed surveys.")
 
-    st.subheader("Saatlik Yogunluk Isisi Haritasi")
-    st.dataframe(
-        congestion.style.background_gradient(cmap="RdYlGn_r", vmin=0, vmax=1),
-        use_container_width=True,
-    )
-
-
-def page_fleet() -> None:
-    st.title("Filo Kullanim Analizi")
-
-    st.markdown("30 scooter + 5 shuttle filo verileri (simülasyon).")
-
-    rng = np.random.default_rng(42)
-    hours = list(range(8, 19))
-
-    # Fleet utilization
-    scooter_util = 0.3 + 0.4 * np.sin(np.linspace(0, np.pi, len(hours))) + rng.uniform(-0.05, 0.05, len(hours))
-    shuttle_util = 0.5 + 0.3 * np.sin(np.linspace(0, np.pi, len(hours))) + rng.uniform(-0.05, 0.05, len(hours))
-
-    util_data = pd.DataFrame({
-        "Saat": [f"{h}:00" for h in hours],
-        "Scooter": np.clip(scooter_util, 0, 1),
-        "Shuttle": np.clip(shuttle_util, 0, 1),
-    }).set_index("Saat")
-
-    st.subheader("Filo Kullanim Orani (Saatlik)")
-    st.bar_chart(util_data)
-
-    col1, col2 = st.columns(2)
-    col1.metric("Ort. Scooter Kullanim", f"{scooter_util.mean():.0%}")
-    col2.metric("Ort. Shuttle Kullanim", f"{shuttle_util.mean():.0%}")
+    st.subheader("Trait Distributions")
+    cols = st.columns(3)
+    for i, k in enumerate(trait_keys):
+        if k not in df.columns:
+            continue
+        with cols[i % 3]:
+            st.caption(_TRAIT_LABELS[k])
+            hist_df = pd.DataFrame({_TRAIT_LABELS[k]: df[k].dropna()})
+            st.bar_chart(
+                hist_df.value_counts(bins=10).sort_index(),
+            )
 
 
-def page_event_planner() -> None:
-    st.title("Etkinlik Mobilite Planlama")
+def page_routes() -> None:
+    """Page 3: Route activity."""
+    st.title("Rota Aktivitesi")
+    rows = get_admin_route_data()
 
-    st.markdown("Planlanan etkinlikler icin kampüs mobilite etkisi tahmini.")
+    if not rows:
+        st.info(_NO_DATA)
+        return
 
-    st.text_input("Etkinlik Adi", "Bahar Senligi")
-    st.selectbox("Konum", [
-        "Güney Kampüs", "Kuzey Kampüs", "Spor Kompleksi", "Albert Long Hall",
-    ])
-    expected = st.number_input("Beklenen Katilimci", min_value=50, max_value=5000, value=500, step=50)
-    st.slider("Baslangic Saati", 8, 20, 14)
+    df = pd.DataFrame(rows)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Total Route Choices", len(df))
+    persona_df = df[df["routing_mode"] == "persona"]
+    baseline_df = df[df["routing_mode"] == "baseline"]
+    p_align = persona_df["alignment_score"].mean() if len(persona_df) else 0
+    b_align = baseline_df["alignment_score"].mean() if len(baseline_df) else 0
+    c2.metric("Persona Avg Alignment", f"{p_align:.4f}")
+    c3.metric("Baseline Avg Alignment", f"{b_align:.4f}")
 
-    if st.button("Etki Analizi", type="primary"):
-        # Simplified impact estimation
-        peak_load = expected / 200  # capacity ratio
-        extra_transit_time = expected * 2.5  # seconds of cumulative extra walk
+    st.divider()
+    st.subheader("Most Popular O-D Pairs")
+    df["od_pair"] = df["origin_name"].fillna("?") + " -> " + df["destination_name"].fillna("?")
+    od_counts = df["od_pair"].value_counts().head(10)
+    st.bar_chart(od_counts)
 
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Pik Yogunluk", f"{peak_load:.1f}x")
-        col2.metric("Ek Toplam Seyahat", f"{extra_transit_time / 3600:.1f} saat")
-        col3.metric("Filo Ihtiyaci", f"+{max(0, expected // 100 - 3)} arac")
-
-        if peak_load > 2:
-            st.warning("Yüksek yogunluk bekleniyor. Ek shuttle hizmeti önerilir.")
-        else:
-            st.success("Mevcut filo kapasitesi yeterli.")
+    st.subheader("Alignment Score by Group")
+    if "alignment_score" in df.columns:
+        group_align = df.groupby("routing_mode")["alignment_score"].mean()
+        st.bar_chart(group_align)
 
 
-def page_persona_dist() -> None:
-    st.title("Persona Dagilimi (Anonim)")
+def page_gps() -> None:
+    """Page 4: GPS & compliance."""
+    st.title("GPS & Uyum")
+    rows = get_admin_gps_data()
 
-    _, agents = load_simulation_data()
+    if not rows:
+        st.info(_NO_DATA)
+        return
 
-    # Use persona condition, run 0
-    sub = agents[(agents["condition"] == "persona") & (agents["run_id"] == 0)]
+    df = pd.DataFrame(rows)
+    overview = get_admin_overview()
 
-    trait_cols = ["persona_o", "persona_c", "persona_e", "persona_a", "persona_n", "persona_ss"]
-    trait_labels = ["Açiklik", "Sorumluluk", "Disadönüklük", "Uyumluluk", "Nevrotiklik", "Heyecan A."]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("GPS Traces Collected", len(df))
+    avg_dev = df["deviation_score"].mean() if "deviation_score" in df else 0
+    c2.metric("Avg Deviation Score", f"{avg_dev:.3f}")
+    total = overview["total"] or 1
+    consent_rate = overview["gps_consented"] / total
+    c3.metric("GPS Consent Rate", f"{consent_rate:.0%}")
 
-    st.subheader("Ortalama Kisilik Profili (2,000 ajan)")
-    means = sub[trait_cols].mean()
-    chart_data = pd.DataFrame({"Özellik": trait_labels, "Ortalama": means.values})
-    st.bar_chart(chart_data.set_index("Özellik"))
+    st.divider()
+    if "deviation_score" in df.columns:
+        st.subheader("Deviation Score Distribution")
+        dev_hist = pd.DataFrame({"Deviation": df["deviation_score"].dropna()})
+        st.bar_chart(dev_hist.value_counts(bins=10).sort_index())
 
-    st.subheader("Özellik Dagilimlari")
-    for col, label in zip(trait_cols, trait_labels, strict=False):
-        st.caption(label)
-        st.bar_chart(pd.DataFrame({"value": sub[col]}).value_counts(bins=20).sort_index())
+    if "total_distance_m" in df.columns:
+        st.subheader("Trace Distance Distribution (m)")
+        dist_hist = pd.DataFrame({"Distance": df["total_distance_m"].dropna()})
+        st.bar_chart(dist_hist.value_counts(bins=10).sort_index())
+
+
+def page_post_study() -> None:
+    """Page 5: Post-study survey results."""
+    st.title("Calisma Sonrasi Anket")
+    rows = get_admin_post_survey_data()
+
+    if not rows:
+        st.info(_NO_DATA)
+        return
+
+    df = pd.DataFrame(rows)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Responses", len(df))
+    c2.metric("Mean SUS Score", f"{df['sus_score'].mean():.1f}")
+    c3.metric("Mean Satisfaction", f"{df['custom_mean'].mean():.2f}")
+
+    st.divider()
+    st.subheader("SUS Score Distribution")
+    sus_hist = pd.DataFrame({"SUS": df["sus_score"].dropna()})
+    st.bar_chart(sus_hist.value_counts(bins=10).sort_index())
+
+    st.subheader("NPS Breakdown")
+    nps = df["nps_score"].dropna()
+    promoters = int((nps >= 9).sum())
+    passives = int(((nps >= 7) & (nps < 9)).sum())
+    detractors = int((nps < 7).sum())
+    nps_df = pd.DataFrame({
+        "Category": ["Promoter (9-10)", "Passive (7-8)", "Detractor (0-6)"],
+        "Count": [promoters, passives, detractors],
+    })
+    st.bar_chart(nps_df.set_index("Category"))
+
+    total_nps = len(nps) or 1
+    nps_score = ((promoters - detractors) / total_nps) * 100
+    st.metric("Net Promoter Score", f"{nps_score:+.0f}")
 
 
 # ---------------------------------------------------------------------------
-# Router
+# Sidebar + router
 # ---------------------------------------------------------------------------
 
-PAGES = {
+st.sidebar.title("Rota Admin Panel")
+
+if not _check_auth():
+    st.stop()
+
+page = st.sidebar.radio("Sayfa", [
+    "Genel Bakis",
+    "Anket Sonuclari",
+    "Rota Aktivitesi",
+    "GPS & Uyum",
+    "Calisma Sonrasi",
+])
+
+_PAGES: dict[str, object] = {
     "Genel Bakis": page_overview,
-    "Yogunluk Analizi": page_congestion,
-    "Filo Kullanimi": page_fleet,
-    "Etkinlik Planlama": page_event_planner,
-    "Persona Dagilimi": page_persona_dist,
+    "Anket Sonuclari": page_survey,
+    "Rota Aktivitesi": page_routes,
+    "GPS & Uyum": page_gps,
+    "Calisma Sonrasi": page_post_study,
 }
 
-handler = PAGES.get(page, page_overview)
+handler = _PAGES.get(page, page_overview)
 handler()
