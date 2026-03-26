@@ -385,6 +385,48 @@ Repeat TIPI-TR rate: 29% (n=23). ICC(2,1) trait stability assessment confirms ps
 
 \newpage
 
+## Pilot Application: User Flow
+
+The Rota pilot app (Streamlit) guides participants through a 6-step flow: Login → Survey → Persona → Route → GPS → Post-Survey. Key features include KVKK consent, multi-modal route toggle (walk vs scooter+shuttle), interactive campus map, and real-time GPS tracking with 50m spatial cloaking.
+
+**Step 1 — Login:** Participants enter a pre-assigned 6-character code. The system looks up their A/B group assignment from Supabase.
+
+![Login page with participant code entry](data/app_images/app_01_login.png)
+
+**Step 2 — KVKK Consent & Onboarding:** Turkish-language KVKK privacy notice with mandatory consent checkbox before proceeding.
+
+![Welcome page with KVKK consent](data/app_images/app_02_welcome_kvkk.png)
+
+**Step 3 — Personality Survey:** TIPI-TR (10 items, 7-point Likert) + 5 mobility preference items. Completion time < 3 minutes.
+
+![TIPI-TR personality survey](data/app_images/app_03_survey_tipi.png)
+
+![Mobility preference items](data/app_images/app_04_survey_mobility.png)
+
+**Step 4 — Persona Result:** Archetype classification with 6 trait scores displayed as percentages.
+
+![Persona profile — Explorer archetype](data/app_images/app_05_persona_result.png)
+
+**Step 5 — Route Recommendation:** Origin/destination selection from real campus buildings (harita.bogazici.edu.tr verified coordinates). Walk-only vs multi-modal toggle.
+
+![Route selection with walk/multi-modal toggle](data/app_images/app_06_route_select.png)
+
+![Interactive campus map with recommended route](data/app_images/app_07_route_map.png)
+
+**Multi-modal routes** show walk + scooter + shuttle segments with time, distance, CO₂, monetary cost, and persona alignment score.
+
+![Multi-modal route options](data/app_images/app_08_multimodal_routes.png)
+
+![Route cards with mode segments and metrics](data/app_images/app_09_route_cards.png)
+
+**Step 6 — GPS Tracking & Post-Survey:** Optional GPS consent with real-time tracking (50m KVKK grid cloaking). Post-study SUS usability scale (10 items), satisfaction, and NPS.
+
+![GPS tracking with 50m privacy cloaking](data/app_images/app_10_gps_tracking.png)
+
+![Post-study SUS usability survey](data/app_images/app_11_post_survey.png)
+
+\newpage
+
 # Chapter 7: Infrastructure Design Outcomes
 
 ## The Design Pipeline
