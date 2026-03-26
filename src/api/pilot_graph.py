@@ -311,17 +311,15 @@ def compute_real_routes(
     ab_group: str,
     k: int = 3,
 ) -> list[dict]:
-    """Gösterim için gerçek kişilik ağırlıklı rotalar hesapla."""
-    if ab_group == "control":
-        routing_persona = PersonaProfile(
-            openness=0.5, conscientiousness=0.5, extraversion=0.5,
-            agreeableness=0.5, neuroticism=0.5, sensation_seeking=0.5,
-        )
-    else:
-        routing_persona = persona
+    """Gösterim için gerçek kişilik ağırlıklı rotalar hesapla.
 
+    Both A/B groups receive the SAME persona-weighted routes.
+    The only difference is the justification text shown to users:
+    - persona group: personality-specific justifications
+    - control group: generic justifications
+    """
     results = _diverse_shortest_paths(
-        graph, origin, destination, routing_persona, k, graph_stats,
+        graph, origin, destination, persona, k, graph_stats,
     )
 
     if not results:

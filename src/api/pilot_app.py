@@ -8,9 +8,14 @@ GPS takibi, harita görselleştirme ve Supabase veri saklama.
 
 from __future__ import annotations
 
+import os
 import uuid
 
 import streamlit as st
+
+_SUPABASE_CONFIGURED = bool(os.environ.get("SUPABASE_URL")) and bool(
+    os.environ.get("SUPABASE_SERVICE_KEY")
+)
 
 # ---------------------------------------------------------------------------
 # Sayfa yapılandırması — ilk Streamlit komutu olmalı
@@ -80,13 +85,23 @@ def page_login() -> None:
     )
 
     if st.button("Giriş Yap", type="primary", use_container_width=True):
+        if not _SUPABASE_CONFIGURED:
+            st.error(
+                "⚠️ Veritabanı bağlantısı yapılandırılmamış. "
+                ".env dosyasını kontrol edin."
+            )
+            return
+
         if not code or len(code.strip()) < 4:
             st.error("Lütfen geçerli bir kod girin.")
             return
 
-        participant = _lookup_or_fallback(code.strip().upper())
+        participant = _lookup_participant(code.strip().upper())
         if participant is None:
-            st.error("Geçersiz kod. Lütfen kontrol edin.")
+            st.error(
+                "Katılımcı kodu bulunamadı. "
+                "Lütfen size verilen kodu kontrol edin."
+            )
             return
 
         st.session_state["participant_id"] = participant["id"]
@@ -104,29 +119,13 @@ def page_login() -> None:
         st.rerun()
 
 
-def _lookup_or_fallback(code: str) -> dict | None:
-    """Supabase'de ara, yoksa yerel test modu için demo kodu kabul et."""
+def _lookup_participant(code: str) -> dict | None:
+    """Supabase'de katılımcı kodunu ara. A/B grubu veritabanından gelir."""
     try:
         from src.api.supabase_client import lookup_participant
-        result = lookup_participant(code)
-        if result:
-            return result
+        return lookup_participant(code)
     except Exception:
-        pass
-
-    # Demo modu: Supabase olmadan "DEMO01"–"DEMO99" kabul et
-    if code.startswith("DEMO"):
-        import hashlib
-        h = int(hashlib.md5(code.encode()).hexdigest(), 16)
-        return {
-            "id": f"demo-{code.lower()}",
-            "participant_code": code,
-            "ab_group": "persona" if h % 2 == 0 else "control",
-            "survey_complete": False,
-            "openness": None,
-        }
-
-    return None
+        return None
 
 
 def _restore_persona(participant: dict) -> None:

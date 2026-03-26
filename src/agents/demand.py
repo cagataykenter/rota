@@ -26,26 +26,27 @@ class CampusZone:
     capacity: int   # relative weight for destination probability
 
 
-# Bogazici University zones (from OSM data)
+# Bogazici University zones
+# Coordinates from harita.bogazici.edu.tr (verified 2026-03-26)
 CAMPUS_ZONES = [
     # Academic buildings (high destination weight during class hours)
-    CampusZone("Albert Long Hall", 41.0840, 29.0500, "academic", 200),
-    CampusZone("Science Faculty", 41.0835, 29.0485, "academic", 300),
-    CampusZone("Engineering Building", 41.0855, 29.0440, "academic", 400),
-    CampusZone("North Campus Faculty", 41.0870, 29.0445, "academic", 350),
-    CampusZone("Hisar Campus Building", 41.0890, 29.0510, "academic", 250),
+    CampusZone("Albert Long Hall", 41.08305, 29.05260, "academic", 200),
+    CampusZone("Anderson Hall", 41.08377, 29.05130, "academic", 300),
+    CampusZone("Science & Engineering", 41.08589, 29.04519, "academic", 400),
+    CampusZone("Faculty of Education", 41.08669, 29.04433, "academic", 350),
+    CampusZone("Hisar A Block", 41.08864, 29.05131, "academic", 250),
 
     # Dormitories (high origin weight in morning, high dest at night)
-    CampusZone("Superdorm", 41.0860, 29.0415, "dormitory", 500),
-    CampusZone("North Dorms", 41.0875, 29.0430, "dormitory", 300),
+    CampusZone("Hamlin Hall", 41.08320, 29.05307, "dormitory", 500),
+    CampusZone("III. North Dorm", 41.08749, 29.04321, "dormitory", 300),
 
     # Social / food (high destination at lunch)
-    CampusZone("Cafeteria", 41.0845, 29.0470, "social", 400),
-    CampusZone("Kilyos Cafe", 41.0830, 29.0505, "social", 150),
+    CampusZone("Orta Kantin", 41.08375, 29.05303, "social", 400),
+    CampusZone("BURC Student Center", 41.08514, 29.05386, "social", 150),
 
     # Campus entrances (origin for commuters)
-    CampusZone("South Gate (Bebek)", 41.0790, 29.0495, "entrance", 500),
-    CampusZone("North Gate (Hisarüstü)", 41.0900, 29.0420, "entrance", 300),
+    CampusZone("Bebek Gate", 41.08006, 29.05041, "entrance", 500),
+    CampusZone("North Gate", 41.08513, 29.04439, "entrance", 300),
 ]
 
 

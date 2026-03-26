@@ -1,0 +1,442 @@
+[
+  {
+    "building_name": "Perkins Hall",
+    "building_lat": 41.083917945258726,
+    "building_lon": 29.050439357724827,
+    "campus": "south",
+    "snapped_node_id": "1745943376",
+    "snap_distance_m": 14.7
+  },
+  {
+    "building_name": "Atatürk Institute",
+    "building_lat": 41.08220189591807,
+    "building_lon": 29.053068459033966,
+    "campus": "south",
+    "snapped_node_id": "7004116158",
+    "snap_distance_m": 13.2
+  },
+  {
+    "building_name": "Data Science & AI Institute",
+    "building_lat": 41.0834311158063,
+    "building_lon": 29.050208553671837,
+    "campus": "south",
+    "snapped_node_id": -1,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Albert Long Hall",
+    "building_lat": 41.08304536966592,
+    "building_lon": 29.052602291098992,
+    "campus": "south",
+    "snapped_node_id": -2,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Anderson Hall",
+    "building_lat": 41.08377278632985,
+    "building_lon": 29.051304906606674,
+    "campus": "south",
+    "snapped_node_id": -3,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Etiler Gate",
+    "building_lat": 41.08479241085848,
+    "building_lon": 29.047062573719018,
+    "campus": "south",
+    "snapped_node_id": "13413611493",
+    "snap_distance_m": 14.7
+  },
+  {
+    "building_name": "Orta Kantin",
+    "building_lat": 41.08374921455738,
+    "building_lon": 29.05303317082246,
+    "campus": "south",
+    "snapped_node_id": -4,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Rectorate",
+    "building_lat": 41.083086088717934,
+    "building_lon": 29.051563320446007,
+    "campus": "south",
+    "snapped_node_id": "6928608294",
+    "snap_distance_m": 13.0
+  },
+  {
+    "building_name": "Student Activities",
+    "building_lat": 41.08395804989341,
+    "building_lon": 29.05288592528757,
+    "campus": "south",
+    "snapped_node_id": -5,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Theodorus Hall (Women's Dorm)",
+    "building_lat": 41.08410099182302,
+    "building_lon": 29.05174571065902,
+    "campus": "south",
+    "snapped_node_id": "6988349299",
+    "snap_distance_m": 9.1
+  },
+  {
+    "building_name": "South Parking",
+    "building_lat": 41.08461854593774,
+    "building_lon": 29.0504636147499,
+    "campus": "south",
+    "snapped_node_id": -6,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Mithat Alam Hall",
+    "building_lat": 41.082952654076166,
+    "building_lon": 29.050324139881127,
+    "campus": "south",
+    "snapped_node_id": -7,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "John Freely Hall",
+    "building_lat": 41.08432540055296,
+    "building_lon": 29.05123072652816,
+    "campus": "south",
+    "snapped_node_id": -8,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Economics & Admin Sciences",
+    "building_lat": 41.08351267340661,
+    "building_lon": 29.05327993421554,
+    "campus": "south",
+    "snapped_node_id": -9,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Gates Hall (Admin)",
+    "building_lat": 41.082863697497814,
+    "building_lon": 29.05175643949508,
+    "campus": "south",
+    "snapped_node_id": "6988499402",
+    "snap_distance_m": 8.6
+  },
+  {
+    "building_name": "Natuk Birkan Building",
+    "building_lat": 41.08254426151935,
+    "building_lon": 29.051863727855675,
+    "campus": "south",
+    "snapped_node_id": -10,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hamlin Hall (Men's Dorm)",
+    "building_lat": 41.08320334924008,
+    "building_lon": 29.053070721912377,
+    "campus": "south",
+    "snapped_node_id": -11,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Infirmary",
+    "building_lat": 41.08407268796483,
+    "building_lon": 29.053124366092675,
+    "campus": "south",
+    "snapped_node_id": -12,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "BURC Student Center",
+    "building_lat": 41.08513609597636,
+    "building_lon": 29.053859291362755,
+    "campus": "south",
+    "snapped_node_id": "6989536988",
+    "snap_distance_m": 10.9
+  },
+  {
+    "building_name": "Sloane Hall",
+    "building_lat": 41.08217225816985,
+    "building_lon": 29.052416262912743,
+    "campus": "south",
+    "snapped_node_id": "7004104673",
+    "snap_distance_m": 10.2
+  },
+  {
+    "building_name": "Daycare Center",
+    "building_lat": 41.08433955242919,
+    "building_lon": 29.05248600034713,
+    "campus": "south",
+    "snapped_node_id": -13,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Museum",
+    "building_lat": 41.084347639214215,
+    "building_lon": 29.052856145191186,
+    "campus": "south",
+    "snapped_node_id": -14,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Little GYM",
+    "building_lat": 41.084746720807615,
+    "building_lon": 29.05193400172368,
+    "campus": "south",
+    "snapped_node_id": -15,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Security & Garage",
+    "building_lat": 41.085334219522075,
+    "building_lon": 29.04747026948928,
+    "campus": "south",
+    "snapped_node_id": -16,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Classroom Park I",
+    "building_lat": 41.084525548233174,
+    "building_lon": 29.052153406429284,
+    "campus": "south",
+    "snapped_node_id": -17,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Classroom Park II",
+    "building_lat": 41.085067359096584,
+    "building_lon": 29.049927172946923,
+    "campus": "south",
+    "snapped_node_id": "6989807798",
+    "snap_distance_m": 13.3
+  },
+  {
+    "building_name": "Bebek Gate",
+    "building_lat": 41.080057459988545,
+    "building_lon": 29.05041265277862,
+    "campus": "south",
+    "snapped_node_id": -18,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Alumni Office",
+    "building_lat": 41.083194573634024,
+    "building_lon": 29.052647352218628,
+    "campus": "south",
+    "snapped_node_id": "6676278991",
+    "snap_distance_m": 6.4
+  },
+  {
+    "building_name": "Science & Engineering (Kare Blok)",
+    "building_lat": 41.085886348627426,
+    "building_lon": 29.04518887831796,
+    "campus": "north",
+    "snapped_node_id": -19,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Aptullah Kuran Library",
+    "building_lat": 41.08554580543037,
+    "building_lon": 29.04397577047348,
+    "campus": "north",
+    "snapped_node_id": -20,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Technopark",
+    "building_lat": 41.08625002773927,
+    "building_lon": 29.043634710597985,
+    "campus": "north",
+    "snapped_node_id": -21,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "YADYOK II",
+    "building_lat": 41.08734372458274,
+    "building_lon": 29.04378491430282,
+    "campus": "north",
+    "snapped_node_id": -22,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Faculty of Education",
+    "building_lat": 41.08669276488369,
+    "building_lon": 29.044326720523827,
+    "campus": "north",
+    "snapped_node_id": "1788442291",
+    "snap_distance_m": 8.1
+  },
+  {
+    "building_name": "Computer Engineering",
+    "building_lat": 41.08596093292553,
+    "building_lon": 29.043940482425683,
+    "campus": "north",
+    "snapped_node_id": "1970273254",
+    "snap_distance_m": 11.7
+  },
+  {
+    "building_name": "ETA-B Block",
+    "building_lat": 41.08626013592654,
+    "building_lon": 29.044106779384606,
+    "campus": "north",
+    "snapped_node_id": "2245052342",
+    "snap_distance_m": 7.7
+  },
+  {
+    "building_name": "North Park Building",
+    "building_lat": 41.08781677820616,
+    "building_lon": 29.043645439434044,
+    "campus": "north",
+    "snapped_node_id": -23,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "III. North Dorm",
+    "building_lat": 41.08748523670743,
+    "building_lon": 29.043205557155602,
+    "campus": "north",
+    "snapped_node_id": -24,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "New Hall",
+    "building_lat": 41.086377390785074,
+    "building_lon": 29.045050916957848,
+    "campus": "north",
+    "snapped_node_id": -25,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Civil Engineering Labs",
+    "building_lat": 41.086494645434406,
+    "building_lon": 29.04550689249038,
+    "campus": "north",
+    "snapped_node_id": -26,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "High Current Lab",
+    "building_lat": 41.08778443276775,
+    "building_lon": 29.043108997631066,
+    "campus": "north",
+    "snapped_node_id": "2245052305",
+    "snap_distance_m": 13.3
+  },
+  {
+    "building_name": "IV. North Dorm",
+    "building_lat": 41.08843942479259,
+    "building_lon": 29.04348987131118,
+    "campus": "north",
+    "snapped_node_id": -27,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "North Gate",
+    "building_lat": 41.08513205263248,
+    "building_lon": 29.044385729122155,
+    "campus": "north",
+    "snapped_node_id": "2245052284",
+    "snap_distance_m": 13.0
+  },
+  {
+    "building_name": "Vehicle Gate",
+    "building_lat": 41.08699600778184,
+    "building_lon": 29.043103633213036,
+    "campus": "north",
+    "snapped_node_id": "1788442164",
+    "snap_distance_m": 6.6
+  },
+  {
+    "building_name": "YADYOK I",
+    "building_lat": 41.08646363233024,
+    "building_lon": 29.044026732444763,
+    "campus": "north",
+    "snapped_node_id": "6992370187",
+    "snap_distance_m": 13.8
+  },
+  {
+    "building_name": "Hisar A Block",
+    "building_lat": 41.08863753837819,
+    "building_lon": 29.051311192798607,
+    "campus": "hisar",
+    "snapped_node_id": -28,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hisar B Block",
+    "building_lat": 41.08913079817985,
+    "building_lon": 29.051085887241356,
+    "campus": "hisar",
+    "snapped_node_id": -29,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hisar C Block",
+    "building_lat": 41.088714357771075,
+    "building_lon": 29.051579413700097,
+    "campus": "hisar",
+    "snapped_node_id": -30,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hisar D Block",
+    "building_lat": 41.089078237885445,
+    "building_lon": 29.051450667667382,
+    "campus": "hisar",
+    "snapped_node_id": -31,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hisar E Block",
+    "building_lat": 41.088948858520105,
+    "building_lon": 29.0517242529869,
+    "campus": "hisar",
+    "snapped_node_id": -32,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Hisar Sports",
+    "building_lat": 41.088897631015875,
+    "building_lon": 29.050525724887848,
+    "campus": "hisar",
+    "snapped_node_id": -33,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Süperdorm (renovasyon)",
+    "building_lat": 41.08629652538779,
+    "building_lon": 29.039074955272667,
+    "campus": "ucaksavar",
+    "snapped_node_id": -34,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "Garanti Cultural Center",
+    "building_lat": 41.08602966887071,
+    "building_lon": 29.039080319690697,
+    "campus": "ucaksavar",
+    "snapped_node_id": "6966317773",
+    "snap_distance_m": 8.5
+  },
+  {
+    "building_name": "Indoor Sports Hall",
+    "building_lat": 41.085843677323865,
+    "building_lon": 29.039429006862633,
+    "campus": "ucaksavar",
+    "snapped_node_id": -35,
+    "snap_distance_m": 0.0
+  },
+  {
+    "building_name": "BÜYEM (Life Long Learning)",
+    "building_lat": 41.08532208952586,
+    "building_lon": 29.039423642444604,
+    "campus": "ucaksavar",
+    "snapped_node_id": "6966317759",
+    "snap_distance_m": 13.1
+  },
+  {
+    "building_name": "Uçaksavar Sports Complex",
+    "building_lat": 41.08544217637533,
+    "building_lon": 29.04070627478734,
+    "campus": "ucaksavar",
+    "snapped_node_id": -36,
+    "snap_distance_m": 0.0
+  }
+]
