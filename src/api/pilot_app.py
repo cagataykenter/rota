@@ -1,4 +1,4 @@
-"""Rota Pilot Uygulamasi — Mobil oncelikli Streamlit uygulamasi."""
+"""Rota Pilot Uygulaması — Mobil öncelikli Streamlit uygulaması."""
 
 from __future__ import annotations
 
@@ -32,12 +32,12 @@ from src.api.pilot_survey_bfi import (  # noqa: E402
 )
 
 # ---------------------------------------------------------------------------
-# Ilerleme gostergesi
+# İlerleme göstergesi
 # ---------------------------------------------------------------------------
 
 _STEP_LABELS = {
-    1: "Giris", 2: "Anket", 3: "Profil",
-    4: "Rota", 5: "GPS", 6: "Degerlendirme",
+    1: "Giriş", 2: "Anket", 3: "Profil",
+    4: "Rota", 5: "GPS", 6: "Değerlendirme",
 }
 
 _PAGE_TO_STEP: dict[str, int] = {
@@ -58,7 +58,7 @@ def _show_progress(current_step: int, total_steps: int = 6) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Oturum durumu varsayilanlari
+# Oturum durumu varsayılanları
 # ---------------------------------------------------------------------------
 
 DEFAULTS = {
@@ -77,30 +77,30 @@ for key, val in DEFAULTS.items():
 
 
 # ---------------------------------------------------------------------------
-# Sayfa: Giris
+# Sayfa: Giriş
 # ---------------------------------------------------------------------------
 
 
 def page_login() -> None:
-    """Katilimci kodu giris sayfasi."""
+    """Katılımcı kodu giriş sayfası."""
     _show_progress(1)
     st.title("🧭 Rota")
-    st.subheader("Katilimci Girisi")
-    st.markdown("Arastirmaci tarafindan size verilen 6 haneli kodu girin.")
+    st.subheader("Katılımcı Girişi")
+    st.markdown("Araştırmacı tarafından size verilen 6 haneli kodu girin.")
 
-    code = st.text_input("Katilimci kodunuz:", max_chars=6, placeholder="ABC123")
+    code = st.text_input("Katılımcı kodunuz:", max_chars=6, placeholder="ABC123")
 
-    if st.button("Giris Yap", type="primary", use_container_width=True):
+    if st.button("Giriş Yap", type="primary", use_container_width=True):
         if not _SUPABASE_CONFIGURED:
-            st.error("Veritabani baglantisi yapilandirilmamis.")
+            st.error("Veritabanı bağlantısı yapılandırılmamış.")
             return
         if not code or len(code.strip()) < 4:
-            st.error("Lutfen gecerli bir kod girin.")
+            st.error("Lütfen geçerli bir kod girin.")
             return
 
         participant = _lookup_participant(code.strip().upper())
         if participant is None:
-            st.error("Katilimci kodu bulunamadi.")
+            st.error("Katılımcı kodu bulunamadı.")
             return
 
         st.session_state["participant_id"] = participant["id"]
@@ -115,6 +115,28 @@ def page_login() -> None:
 
         _log_event("session_start")
         st.rerun()
+
+    # --- Demo modu (yerel test için, Supabase gerektirmez) ---
+    _DEMO_MODE = os.environ.get("ROTA_DEMO", "").lower() in ("1", "true", "yes")
+    if _DEMO_MODE or not _SUPABASE_CONFIGURED:
+        st.divider()
+        st.caption("⚡ Demo Modu (veritabanı bağlantısı yok)")
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Demo: Persona Grubu", use_container_width=True):
+                _start_demo("persona")
+        with col2:
+            if st.button("Demo: Kontrol Grubu", use_container_width=True):
+                _start_demo("control")
+
+
+def _start_demo(ab_group: str) -> None:
+    """Demo oturumu başlat (Supabase olmadan)."""
+    st.session_state["participant_id"] = f"demo-{uuid.uuid4().hex[:8]}"
+    st.session_state["participant_code"] = "DEMO"
+    st.session_state["ab_group"] = ab_group
+    st.session_state["page"] = "welcome"
+    st.rerun()
 
 
 def _route_returning_participant(participant: dict) -> None:
@@ -139,7 +161,7 @@ def _route_returning_participant(participant: dict) -> None:
 
 
 def _lookup_participant(code: str) -> dict | None:
-    """Supabase'de katilimci kodunu ara."""
+    """Supabase'de katılımcı kodunu ara."""
     try:
         from src.api.supabase_client import lookup_participant
         return lookup_participant(code)
@@ -148,7 +170,7 @@ def _lookup_participant(code: str) -> dict | None:
 
 
 def _restore_persona(participant: dict) -> None:
-    """Daha once tamamlanmis katilimci kaydindaki kisiligi geri yukle."""
+    """Daha önce tamamlanmış katılımcı kaydındaki kişiliği geri yükle."""
     from src.core.persona import PersonaProfile
 
     if participant.get("openness") is not None:
@@ -166,43 +188,43 @@ def _restore_persona(participant: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Sayfa: Hos Geldiniz + KVKK
+# Sayfa: Hoş Geldiniz + KVKK
 # ---------------------------------------------------------------------------
 
 
 def page_welcome() -> None:
-    """Hos geldiniz sayfasi — KVKK onayi icerur."""
+    """Hoş geldiniz sayfası — KVKK onayı içerir."""
     _show_progress(1)
     st.title("🧭 Rota")
-    st.subheader("Akilli Kampus Navigasyon")
+    st.subheader("Akıllı Kampüs Navigasyon")
     st.markdown(
-        "Bogazici Universitesi kampusunde kisisellestirilmis "
-        "yuruyus rotasi onerisi.\n\n"
-        "**Ne yapacaksiniz:**\n"
-        "1. Kisa bir kisilik anketi (2 dk)\n"
-        "2. Kisisel rota onerileri alin\n"
-        "3. Kampuste deneyin"
+        "Boğaziçi Üniversitesi kampüsünde kişiselleştirilmiş "
+        "yürüyüş rotası önerisi.\n\n"
+        "**Ne yapacaksınız:**\n"
+        "1. Kısa bir kişilik anketi (2 dk)\n"
+        "2. Kişisel rota önerileri alın\n"
+        "3. Kampüste deneyin"
     )
 
     st.divider()
-    st.markdown("#### KVKK Aydinlatma Metni")
+    st.markdown("#### KVKK Aydınlatma Metni")
     st.markdown(
-        "Bu calismaya katilarak:\n"
-        "- Kisilik verilerinizin anonim olarak islenecegini\n"
-        "- GPS verilerinizin 50m hassasiyetle yuvarlanacagini\n"
-        "- Verilerinizin 6 ay sonra silinecegini\n"
-        "- Istediginiz zaman verilerinizin silinmesini talep edebileceginizi\n\n"
-        "kabul etmis olursunuz."
+        "Bu çalışmaya katılarak:\n"
+        "- Kişilik verilerinizin anonim olarak işleneceğini\n"
+        "- GPS verilerinizin 50m hassasiyetle yuvarlanacağını\n"
+        "- Verilerinizin 6 ay sonra silineceğini\n"
+        "- İstediğiniz zaman verilerinizin silinmesini talep edebileceğinizi\n\n"
+        "kabul etmiş olursunuz."
     )
 
     kvkk_consent = st.checkbox(
-        "KVKK Aydinlatma Metnini okudum ve kabul ediyorum",
+        "KVKK Aydınlatma Metnini okudum ve kabul ediyorum",
         key="kvkk_consent",
     )
 
-    if st.button("Baslayalim", type="primary", use_container_width=True):
+    if st.button("Başlayalım", type="primary", use_container_width=True):
         if not kvkk_consent:
-            st.error("Devam etmek icin KVKK metnini kabul etmeniz gerekiyor.")
+            st.error("Devam etmek için KVKK metnini kabul etmeniz gerekiyor.")
             return
         st.session_state["page"] = "survey"
         _log_event("onboarding_complete")
@@ -215,7 +237,7 @@ def page_welcome() -> None:
 
 
 def _log_event(event_type: str, metadata: dict | None = None) -> None:
-    """Oturum olayini Supabase'e kaydet (sessiz hata)."""
+    """Oturum olayını Supabase'e kaydet (sessiz hata)."""
     pid = st.session_state.get("participant_id")
     sid = st.session_state.get("session_id")
     page = st.session_state.get("page", "")
@@ -244,21 +266,21 @@ def _check_retention_milestone(
 
 
 def page_returning_user() -> None:
-    """Tekrar gelen kullanici sayfasi — yeni rota onerisi al."""
+    """Tekrar gelen kullanıcı sayfası — yeni rota önerisi al."""
     _show_progress(4)
     st.title("🧭 Rota")
-    st.subheader("Tekrar Hos Geldiniz!")
+    st.subheader("Tekrar Hoş Geldiniz!")
     archetype = st.session_state.get("archetype", "")
     st.markdown(f"Profiliniz: **{archetype}**")
 
-    if st.button("Yeni Rota Onerisi Al", type="primary", use_container_width=True):
+    if st.button("Yeni Rota Önerisi Al", type="primary", use_container_width=True):
         _log_event("retention_visit")
         st.session_state["page"] = "route_suggest"
         st.rerun()
 
 
 # ---------------------------------------------------------------------------
-# Yonlendirici
+# Yönlendirici
 # ---------------------------------------------------------------------------
 
 PAGES = {

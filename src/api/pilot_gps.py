@@ -18,13 +18,13 @@ _GPS_TRACKER_HTML = """
     <div id="status" style="
         padding: 8px; margin-bottom: 8px; border-radius: 4px;
         background: #e9ecef; text-align: center; font-size: 14px;
-    ">GPS hazirlanıyor...</div>
+    ">GPS hazırlanıyor...</div>
 
     <div id="stats" style="display:none; margin-bottom: 8px;">
         <div style="display:flex; justify-content:space-around; text-align:center;">
             <div>
                 <div style="font-size:20px; font-weight:bold;" id="duration">0:00</div>
-                <div style="font-size:11px; color:#666;">Sure</div>
+                <div style="font-size:11px; color:#666;">Süre</div>
             </div>
             <div>
                 <div style="font-size:20px; font-weight:bold;" id="points">0</div>
@@ -41,7 +41,7 @@ _GPS_TRACKER_HTML = """
         <button id="startBtn" onclick="startTracking()" style="
             flex:1; padding:10px; border:none; border-radius:6px;
             background:#28a745; color:white; font-size:14px; cursor:pointer;
-        ">Takibi Baslat</button>
+        ">Takibi Başlat</button>
         <button id="stopBtn" onclick="stopTracking()" style="
             flex:1; padding:10px; border:none; border-radius:6px;
             background:#dc3545; color:white; font-size:14px; cursor:pointer;
@@ -62,7 +62,7 @@ const BATCH_SIZE = 10;
 
 function startTracking() {
     if (!navigator.geolocation) {
-        setStatus('GPS bu tarayicida desteklenmiyor', '#f8d7da');
+        setStatus('GPS bu tarayıcıda desteklenmiyor', '#f8d7da');
         return;
     }
     startTime = Date.now();
@@ -122,7 +122,7 @@ async function flushPoints() {
     } catch(e) {
         // Re-queue on failure
         points = batch.concat(points);
-        setStatus('Gonderme hatasi, tekrar deneniyor...', '#fff3cd');
+        setStatus('Gönderme hatası, tekrar deneniyor...', '#fff3cd');
         setTimeout(() => {
             if (watchId) setStatus('Takip ediliyor...', '#d4edda');
         }, 2000);
@@ -147,11 +147,11 @@ function stopTracking() {
 
 function onError(err) {
     const msgs = {
-        1: 'GPS izni reddedildi. Tarayici ayarlarindan izin verin.',
-        2: 'GPS sinyali alinamiyor. Acik alanda deneyin.',
-        3: 'GPS zaman asimi. Tekrar deneyin.'
+        1: 'GPS izni reddedildi. Tarayıcı ayarlarından izin verin.',
+        2: 'GPS sinyali alınamıyor. Açık alanda deneyin.',
+        3: 'GPS zaman aşımı. Tekrar deneyin.'
     };
-    setStatus(msgs[err.code] || ('GPS hatasi: ' + err.message), '#f8d7da');
+    setStatus(msgs[err.code] || ('GPS hatası: ' + err.message), '#f8d7da');
 }
 
 function setStatus(text, bg) {

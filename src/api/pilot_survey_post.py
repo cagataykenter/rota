@@ -45,7 +45,7 @@ def page_post_survey() -> None:
 
     responses: dict = {}
 
-    st.markdown("### Sistem Kullanilabilirlik Olcegi")
+    st.markdown("### Sistem Kullanılabilirlik Ölçeği")
     _sus_options = list(range(1, 6))
     for i, item in enumerate(SUS_ITEMS):
         val = st.select_slider(
@@ -70,7 +70,7 @@ def page_post_survey() -> None:
     st.markdown("### Net Promoter Score")
     _nps_options = list(range(0, 11))
     nps = st.select_slider(
-        "Bu uygulamayi bir arkadasiniza onerme olasiligininiz nedir?",
+        "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir?",
         options=_nps_options,
         value=7,
     )
@@ -131,23 +131,23 @@ def _save_post_survey(
 
 
 def page_thank_you() -> None:
-    """Tesekkur sayfasi — ozet bilgilerle."""
-    st.title("Tesekkurler!")
+    """Teşekkür sayfası — özet bilgilerle."""
+    st.title("Teşekkürler!")
     st.balloons()
 
     sus = st.session_state.get("sus_score", 0)
-    st.metric("SUS Puani", f"{sus:.0f}/100")
+    st.metric("SUS Puanı", f"{sus:.0f}/100")
 
     n_routes = len(st.session_state.get("route_choices", []))
-    st.metric("Secilen Rota", str(n_routes))
+    st.metric("Seçilen Rota", str(n_routes))
 
     st.markdown("""
-    Katiliminiz icin tesekkur ederiz!
+    Katılımınız için teşekkür ederiz!
 
-    **Sonraki adimlar:**
+    **Sonraki adımlar:**
     - Verileriniz anonim olarak analiz edilecek
-    - Sonuclar tez calismasinda raporlanacak
-    - Bireysel veriler hicbir zaman paylasilmayacak (KVKK)
+    - Sonuçlar tez çalışmasında raporlanacak
+    - Bireysel veriler hiçbir zaman paylaşılmayacak (KVKK)
     """)
 
     st.divider()
@@ -160,15 +160,15 @@ def page_thank_you() -> None:
 
 
 def _render_data_deletion_section() -> None:
-    """KVKK uyumlu veri silme butonu ve onay akisi."""
+    """KVKK uyumlu veri silme butonu ve onay akışı."""
     st.markdown("#### Verilerimi Sil")
-    st.caption("KVKK kapsaminda verilerinizin silinmesini talep edebilirsiniz.")
+    st.caption("KVKK kapsamında verilerinizin silinmesini talep edebilirsiniz.")
 
     if st.button("Verilerimi Sil", key="delete_data"):
         st.session_state["confirm_delete"] = True
 
     if st.session_state.get("confirm_delete"):
-        st.warning("Bu islem geri alinamaz. Onayliyor musunuz?")
+        st.warning("Bu işlem geri alınamaz. Onaylıyor musunuz?")
         col1, col2 = st.columns(2)
         with col1:
             if st.button("Evet, Sil", key="confirm_yes"):
@@ -182,16 +182,16 @@ def _render_data_deletion_section() -> None:
                     if ok:
                         st.success("Verileriniz silindi.")
                     else:
-                        st.error("Silme islemi basarisiz.")
+                        st.error("Silme işlemi başarısız.")
                 st.session_state["confirm_delete"] = False
         with col2:
-            if st.button("Iptal", key="confirm_no"):
+            if st.button("İptal", key="confirm_no"):
                 st.session_state["confirm_delete"] = False
                 st.rerun()
 
 
 # ---------------------------------------------------------------------------
-# Yardimci Fonksiyonlar
+# Yardımcı Fonksiyonlar
 # ---------------------------------------------------------------------------
 
 

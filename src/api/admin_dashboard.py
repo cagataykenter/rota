@@ -20,7 +20,7 @@ from src.api.supabase_admin import (
 )
 
 st.set_page_config(
-    page_title="Rota Admin — Saha Calismasi",
+    page_title="Rota Admin — Saha Çalışması",
     page_icon="chart_with_upwards_trend",
     layout="wide",
 )
@@ -36,7 +36,7 @@ _TRAIT_LABELS: dict[str, str] = {
     "extraversion": "Extraversion", "agreeableness": "Agreeableness",
     "neuroticism": "Neuroticism", "sensation_seeking": "Sensation Seeking",
 }
-_NO_DATA = "Henuz veri yok."
+_NO_DATA = "Henüz veri yok."
 
 
 # ---------------------------------------------------------------------------
@@ -46,14 +46,14 @@ _NO_DATA = "Henuz veri yok."
 def _check_auth() -> bool:
     admin_pw = os.environ.get("ADMIN_PASSWORD", "")
     if not admin_pw:
-        st.warning("ADMIN_PASSWORD ortam degiskeni tanimlanmamis.")
+        st.warning("ADMIN_PASSWORD ortam değişkeni tanımlanmamış.")
         return False
-    entered = st.sidebar.text_input("Admin Sifre", type="password")
+    entered = st.sidebar.text_input("Admin Şifre", type="password")
     if not entered:
-        st.info("Devam etmek icin admin sifresini giriniz.")
+        st.info("Devam etmek için admin şifresini giriniz.")
         return False
     if entered != admin_pw:
-        st.error("Yanlis sifre.")
+        st.error("Yanlış şifre.")
         return False
     return True
 
@@ -64,7 +64,7 @@ def _check_auth() -> bool:
 
 def page_overview() -> None:
     """Page 1: Overview metrics."""
-    st.title("Genel Bakis")
+    st.title("Genel Bakış")
     overview = get_admin_overview()
     total = overview["total"]
 
@@ -97,7 +97,7 @@ def page_overview() -> None:
 
 def page_survey() -> None:
     """Page 2: Survey trait analysis."""
-    st.title("Anket Sonuclari")
+    st.title("Anket Sonuçları")
     rows = get_admin_survey_data()
     completed = [r for r in rows if r.get("survey_complete")]
 
@@ -196,7 +196,7 @@ def page_gps() -> None:
 
 def page_post_study() -> None:
     """Page 5: Post-study survey results."""
-    st.title("Calisma Sonrasi Anket")
+    st.title("Çalışma Sonrası Anket")
     rows = get_admin_post_survey_data()
 
     if not rows:
@@ -240,19 +240,19 @@ if not _check_auth():
     st.stop()
 
 page = st.sidebar.radio("Sayfa", [
-    "Genel Bakis",
-    "Anket Sonuclari",
+    "Genel Bakış",
+    "Anket Sonuçları",
     "Rota Aktivitesi",
     "GPS & Uyum",
-    "Calisma Sonrasi",
+    "Çalışma Sonrası",
 ])
 
 _PAGES: dict[str, object] = {
-    "Genel Bakis": page_overview,
-    "Anket Sonuclari": page_survey,
+    "Genel Bakış": page_overview,
+    "Anket Sonuçları": page_survey,
     "Rota Aktivitesi": page_routes,
     "GPS & Uyum": page_gps,
-    "Calisma Sonrasi": page_post_study,
+    "Çalışma Sonrası": page_post_study,
 }
 
 handler = _PAGES.get(page, page_overview)
