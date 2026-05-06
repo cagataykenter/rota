@@ -90,3 +90,6 @@ thesis/pdf/_*.md
 mdpdf.log
 thesis/pdf/reference.pptx
 Kampüs*.csv
+
+# MS Word lock files (created when a doc is open)
+~$*
