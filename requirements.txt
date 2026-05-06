@@ -1,0 +1,25 @@
+# Streamlit Cloud reads this file. Pinned to the versions verified to
+# work in the local venv (see pyproject.toml for the source of truth).
+# Heavy/non-pilot deps (osmnx, mesa, geopandas, rasterio, scipy, …) are
+# omitted — Streamlit Cloud only needs to serve the pilot, not run
+# simulations or analysis. Re-add them if a Streamlit page imports them.
+
+# Core app
+streamlit==1.54.0
+networkx==3.6.1
+pydeck==0.9.1
+plotly==6.6.0
+pandas==2.2.3
+numpy==2.0.2
+
+# Data / persistence
+supabase==2.28.0
+postgrest==2.28.0
+pydantic==2.12.5
+
+# Misc
+python-dotenv==1.2.2
+structlog==25.5.0
+rich==14.3.3
+
+# Local sources are loaded via the repo itself; nothing to install.

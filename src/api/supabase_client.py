@@ -143,9 +143,13 @@ def save_route_choice(
     route_name: str, path_nodes: list[int], total_length_m: float,
     total_walk_time_s: float, total_elevation_gain_m: float,
     steps_count: int, persona_cost: float, alignment_score: float,
-    routing_mode: str,
+    ab_condition: str, transport_mode: str,
 ) -> str | None:
-    """Insert route choice. Returns the new row ID or None."""
+    """Insert route choice. Returns the new row ID or None.
+
+    ab_condition: 'persona' or 'control' — which routing engine produced this.
+    transport_mode: 'walk_only' or 'multimodal' — what the user picked in the UI.
+    """
     return _safe_insert("field_route_choices", {
         "participant_id": participant_id, "origin_node": origin_node,
         "origin_name": origin_name, "destination_node": destination_node,
@@ -154,7 +158,8 @@ def save_route_choice(
         "total_length_m": total_length_m, "total_walk_time_s": total_walk_time_s,
         "total_elevation_gain_m": total_elevation_gain_m,
         "steps_count": steps_count, "persona_cost": persona_cost,
-        "alignment_score": alignment_score, "routing_mode": routing_mode,
+        "alignment_score": alignment_score,
+        "ab_condition": ab_condition, "transport_mode": transport_mode,
     }, "save_route_choice")
 
 

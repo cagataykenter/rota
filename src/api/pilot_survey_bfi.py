@@ -7,6 +7,7 @@ Tüm yanıtlar Supabase'e kaydedilir.
 
 from __future__ import annotations
 
+import logging
 import time
 
 import streamlit as st
@@ -18,6 +19,8 @@ from src.core.bfi2xs import (
     bfi2xs_to_persona,
     score_bfi2xs,
 )
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Sabitler
@@ -40,7 +43,11 @@ _TOTAL_ITEMS = len(BFI2XS_ITEMS) + len(BFI2XS_MOBILITY_ITEMS)  # 20
 
 
 def page_bfi2xs_survey() -> None:
-    """BFI-2-XS kişilik anketi sayfası (tekrar ziyaret)."""
+    """BFI-2-XS kişilik anketi sayfası (tekrar ziyaret).
+
+    No-default segmented control + completion gate, matching the TIPI
+    page. Default-to-3 was producing flat profiles in dry-runs.
+    """
     st.title("📋 Ek Kişilik Anketi (BFI-2-XS)")
 
     st.markdown(
@@ -53,41 +60,46 @@ def page_bfi2xs_survey() -> None:
 
     if not st.session_state.get("bfi_survey_start_time"):
         st.session_state["bfi_survey_start_time"] = time.time()
+        _emit_event("survey_started", {"instrument": "bfi2xs"})
 
-    progress = st.progress(0)
-    responses: list[int] = []
+    likert_options = [1, 2, 3, 4, 5]
+    responses: list[int | None] = []
 
-    # --- BFI-2-XS kişilik maddeleri (15 soru) ---
     st.markdown("### Kişilik Özellikleri (15 soru)")
-
     sorted_items = sorted(BFI2XS_ITEMS, key=lambda x: x.number)
     for idx, item in enumerate(sorted_items):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"{idx + 1}. {item.text_tr}",
-            options=list(BFI_LIKERT_LABELS.keys()),
-            format_func=lambda x: BFI_LIKERT_LABELS[x],
-            value=3,
+            options=likert_options,
+            default=None,
             key=f"bfi_{item.number}",
         )
         responses.append(val)
-        progress.progress((idx + 1) / _TOTAL_ITEMS)
 
-    # --- Mobilite maddeleri (5 soru) ---
     st.markdown("### Mobilite Tercihleri (5 soru)")
-
     for idx, item in enumerate(BFI2XS_MOBILITY_ITEMS):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"{16 + idx}. {item.text_tr}",
-            options=list(BFI_LIKERT_LABELS.keys()),
-            format_func=lambda x: BFI_LIKERT_LABELS[x],
-            value=3,
+            options=likert_options,
+            default=None,
             key=f"bfi_mob_{item.number}",
         )
         responses.append(val)
-        progress.progress((15 + idx + 1) / _TOTAL_ITEMS)
+
+    answered = sum(1 for r in responses if r is not None)
+    total = len(responses)
+    st.progress(answered / total)
+    st.caption(f"{answered} / {total} soru yanıtlandı")
 
     if st.button("Tamamla", type="primary", use_container_width=True):
-        _submit_bfi2xs(responses)
+        if answered < total:
+            missing = [str(i + 1) for i, r in enumerate(responses) if r is None]
+            st.error(
+                f"Lütfen tüm soruları yanıtlayın. "
+                f"Eksik: {', '.join(missing)}"
+            )
+            return
+        _submit_bfi2xs([int(r) for r in responses])  # type: ignore[arg-type]
 
 
 def _submit_bfi2xs(responses: list[int]) -> None:
@@ -96,20 +108,34 @@ def _submit_bfi2xs(responses: list[int]) -> None:
     result = bfi2xs_to_persona(survey)
     ocean = score_bfi2xs(tuple(responses[:15]))
 
-    # Oturum durumunu güncelle
     st.session_state["bfi2xs_complete"] = True
     st.session_state["bfi2xs_ocean"] = ocean
     st.session_state["bfi2xs_persona"] = result.persona
 
-    # Tamamlanma süresi
     start = st.session_state.get("bfi_survey_start_time", time.time())
     completion_s = time.time() - start
 
-    # Supabase'e kaydet
     _save_bfi2xs_to_supabase(responses, ocean, completion_s)
+    _emit_event("survey_completed", {
+        "instrument": "bfi2xs",
+        "completion_s": round(completion_s, 1),
+    })
 
     st.session_state["page"] = "bfi2xs_result"
     st.rerun()
+
+
+def _emit_event(event_type: str, metadata: dict | None = None) -> None:
+    """Best-effort event emit to session_events. Logs failures."""
+    pid = st.session_state.get("participant_id")
+    sid = st.session_state.get("session_id")
+    if not pid or not sid:
+        return
+    try:
+        from src.api.supabase_client import log_session_event
+        log_session_event(pid, sid, event_type, "bfi2xs_survey", metadata)
+    except Exception as e:
+        logger.warning("emit %s failed: %s", event_type, e)
 
 
 def _save_bfi2xs_to_supabase(
@@ -131,8 +157,8 @@ def _save_bfi2xs_to_supabase(
             ocean_scores=ocean_scores,
             completion_time_s=completion_s,
         )
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("save_bfi2xs_response failed for %s: %s", pid, e)
 
 
 # ---------------------------------------------------------------------------

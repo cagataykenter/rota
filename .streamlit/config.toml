@@ -1,0 +1,24 @@
+# Mobile-first config for the Rota pilot.
+# Streamlit Cloud reads this file at deploy time.
+
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = true
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+# Tuned to read well on a phone outdoors (Boğaziçi can be bright).
+base = "light"
+primaryColor = "#0EA5E9"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+font = "sans serif"
+
+[client]
+showSidebarNavigation = false
+toolbarMode = "minimal"

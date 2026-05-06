@@ -7,7 +7,7 @@ persona's delta-derived mode affinity scores.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from itertools import groupby
 
 import networkx as nx

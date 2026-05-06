@@ -2,9 +2,15 @@
 
 Run: uvicorn src.api.app:app --reload
 Docs: http://localhost:8000/docs
+
+Origins are restricted via ALLOWED_ORIGINS (comma-separated). For local
+development unset it (or set to "*") to allow any origin; in production
+set it to e.g. "https://rota.streamlit.app".
 """
 
 from __future__ import annotations
+
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,14 +24,16 @@ app = FastAPI(
         "Submit personality surveys, receive persona-weighted route suggestions "
         "for Bogazici University campus."
     ),
-    version="0.2.0",
+    version="0.2.1",
 )
 
+_allowed = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed,
     allow_methods=["POST", "GET", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "Authorization"],
+    max_age=3600,
 )
 
 app.include_router(survey.router)

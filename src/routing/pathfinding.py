@@ -7,6 +7,7 @@ are dynamically computed from a persona's mobility preferences.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import islice
 from typing import Any
 
 import networkx as nx
@@ -162,26 +163,40 @@ def find_top_k_paths(
     persona: PersonaProfile,
     k: int = 5,
     *,
+    weights: MobilityWeights | None = None,
     graph_stats: GraphStats | None = None,
+    candidate_pool: int | None = None,
 ) -> list[RouteResult]:
-    """Find top-K diverse persona-weighted paths.
+    """Find top-K diverse paths, ranked by the supplied weights.
 
-    Uses Yen's K-shortest paths algorithm with persona-dependent weights.
+    Uses Yen's K-shortest paths via NetworkX, but bounded by
+    ``candidate_pool`` so we don't enumerate exponentially many simple
+    paths on dense graphs.
 
     Args:
         graph: Campus graph.
         origin: Source node ID.
         destination: Target node ID.
-        persona: Big Five personality profile.
-        k: Number of paths to find.
-        graph_stats: Pre-computed graph stats.
+        persona: Personality profile (used to derive weights if not
+            supplied, and always used for alignment scoring).
+        k: Number of paths to return.
+        weights: Pre-computed mobility weights. If None, derived from
+            ``persona`` via the MNL formulation. Pass utilitarian weights
+            to get the control-condition routes.
+        graph_stats: Pre-computed graph normalization stats.
+        candidate_pool: Maximum number of simple paths to enumerate
+            before re-ranking. Defaults to ``max(k * 4, 12)``.
 
     Returns:
-        List of RouteResult sorted by ascending persona cost.
+        List of RouteResult sorted by ascending cost (under the chosen
+        weights), de-duplicated by node sequence.
     """
-    weights = derive_weights(persona)
+    if weights is None:
+        weights = derive_weights(persona)
     if graph_stats is None:
         graph_stats = compute_graph_stats(graph)
+    if candidate_pool is None:
+        candidate_pool = max(k * 4, 12)
 
     simple_graph = _simplify_for_routing(graph)
 
@@ -189,20 +204,26 @@ def find_top_k_paths(
         return persona_edge_weight(u, v, data, weights, graph_stats)
 
     try:
-        paths = list(nx.shortest_simple_paths(
+        path_iter = nx.shortest_simple_paths(
             simple_graph, origin, destination, weight=weight_fn,
-        ))
+        )
+        paths = list(islice(path_iter, candidate_pool))
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return []
 
-    results = []
-    for path in paths[:k]:
+    results: list[RouteResult] = []
+    seen: set[tuple[int, ...]] = set()
+    for path in paths:
+        key = tuple(path)
+        if key in seen:
+            continue
+        seen.add(key)
         result = _build_route_result(graph, path, persona, weights, graph_stats)
         if result is not None:
             results.append(result)
 
     results.sort(key=lambda r: r.persona_cost)
-    return results
+    return results[:k]
 
 
 # ---------------------------------------------------------------------------

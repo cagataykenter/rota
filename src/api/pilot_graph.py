@@ -15,13 +15,32 @@ import networkx as nx
 import streamlit as st
 
 from src.core.cost_function import compute_alignment_score
-from src.core.persona import PersonaProfile, derive_weights
+from src.core.persona import MobilityWeights, PersonaProfile, derive_weights
 from src.routing.pathfinding import (
     GraphStats,
     RouteResult,
     compute_graph_stats,
-    find_shortest_path,
+    find_top_k_paths,
 )
+
+# ---------------------------------------------------------------------------
+# A/B condition: utilitarian baseline weights (control group)
+# ---------------------------------------------------------------------------
+# The control condition models a non-personalized routing engine
+# (e.g. Google Maps default for pedestrian routing): time-dominant,
+# mild penalty for elevation and unlit edges. No persona influence.
+# Weights sum to 1.0 — see MobilityWeights.__post_init__ contract.
+UTILITARIAN_WEIGHTS = MobilityWeights(
+    w_time=0.55,
+    w_scenic=0.05,
+    w_elevation=0.15,
+    w_reliability=0.05,
+    w_carbon=0.02,
+    w_crowding=0.05,
+    w_weather=0.03,
+    w_lighting=0.10,
+)
+
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 BUILDINGS_GEOJSON = Path("data/campus/buildings.geojson")
@@ -266,40 +285,38 @@ def _close(a: list[float], b: list[float], tol: float = 1e-7) -> bool:
     return abs(a[0] - b[0]) < tol and abs(a[1] - b[1]) < tol
 
 
-def _diverse_shortest_paths(
+def _topk_for_condition(
     graph: nx.MultiDiGraph,
     origin: str,
     destination: str,
     persona: PersonaProfile,
     k: int,
     graph_stats: GraphStats,
+    *,
+    ab_group: str,
 ) -> list[RouteResult]:
-    """Ağırlık pertürbasyonu ile k farklı rota üret."""
-    seen_paths: set[tuple] = set()
-    results: list[RouteResult] = []
+    """Return k routes ranked under the A/B condition's weights.
 
-    variants = [
-        persona,
-        PersonaProfile(0.2, 0.9, 0.3, 0.3, 0.9, 0.1),
-        PersonaProfile(0.9, 0.2, 0.7, 0.5, 0.1, 0.9),
-        PersonaProfile(0.3, 0.7, 0.2, 0.6, 0.9, 0.1),
-        PersonaProfile(0.5, 0.5, 0.5, 0.9, 0.3, 0.3),
-    ]
+    Both branches use Yen's K-shortest-paths over the graph for true
+    topological diversity (the previous implementation just perturbed
+    weights and A* converged to the same path). The A/B contrast is
+    purely a swap of the cost weights used to *rank* the candidates:
 
-    for variant in variants[:k + 2]:
-        if len(results) >= k:
-            break
-        result = find_shortest_path(
-            graph, origin, destination, variant, graph_stats=graph_stats,
-        )
-        if result is None:
-            continue
-        path_key = tuple(result.path)
-        if path_key not in seen_paths:
-            seen_paths.add(path_key)
-            results.append(result)
+    - persona: weights derived from the user's persona via MNL
+    - control: fixed UTILITARIAN_WEIGHTS — time-dominant, no persona
 
-    return results
+    Alignment is always scored against the user's persona regardless of
+    which weights produced the ranking, so the metric is comparable
+    across groups.
+    """
+    weights = (
+        derive_weights(persona) if ab_group == "persona"
+        else UTILITARIAN_WEIGHTS
+    )
+    return find_top_k_paths(
+        graph, origin, destination, persona,
+        k=k, weights=weights, graph_stats=graph_stats,
+    )
 
 
 def compute_real_routes(
@@ -311,15 +328,23 @@ def compute_real_routes(
     ab_group: str,
     k: int = 3,
 ) -> list[dict]:
-    """Gösterim için gerçek kişilik ağırlıklı rotalar hesapla.
+    """Compute real persona- or utilitarian-weighted routes for the pilot.
 
-    Both A/B groups receive the SAME persona-weighted routes.
-    The only difference is the justification text shown to users:
-    - persona group: personality-specific justifications
-    - control group: generic justifications
+    A/B differentiation (Phase B fix, 2026-05-06):
+    - persona group: edge weights derived from the user's persona via the
+      MNL formulation; route #1 is the exact match, routes #2..k are
+      perturbations to surface alternative trade-offs.
+    - control group: edge weights are UTILITARIAN_WEIGHTS (time-dominant,
+      no persona influence). Diversity comes from minor weight rebalancing,
+      not from persona perturbation.
+
+    The justification text shown to users also differs by group, but the
+    routes themselves now genuinely differ — which is required to test
+    the thesis claim that persona-aware routing improves alignment.
     """
-    results = _diverse_shortest_paths(
+    results = _topk_for_condition(
         graph, origin, destination, persona, k, graph_stats,
+        ab_group=ab_group,
     )
 
     if not results:
@@ -339,6 +364,7 @@ def compute_real_routes(
         name = "Önerilen Rota" if single else _ROUTE_NAMES[i % len(_ROUTE_NAMES)]
         routes.append({
             "rank": i,
+            "ab_condition": ab_group,
             "name": name,
             "path": r.path,
             "coordinates": coords,

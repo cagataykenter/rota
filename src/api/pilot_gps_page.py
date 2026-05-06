@@ -6,6 +6,7 @@ GPS takip kontrollerini sağlar.
 
 from __future__ import annotations
 
+import logging
 import os
 
 import streamlit as st
@@ -13,6 +14,8 @@ import streamlit as st
 from src.api.pilot_gps import render_gps_tracker
 from src.api.pilot_graph import get_building_list, get_campus_graph
 from src.api.pilot_map import render_route_map
+
+logger = logging.getLogger(__name__)
 
 
 def page_gps_tracking() -> None:
@@ -52,10 +55,17 @@ def page_gps_tracking() -> None:
     if consent:
         _try_update_gps_consent(True)
         api_base = os.environ.get("API_BASE_URL", "http://localhost:8000")
+        gps_token = os.environ.get("GPS_AUTH_TOKEN", "")
+        if not gps_token:
+            st.warning(
+                "GPS endpoint not configured (GPS_AUTH_TOKEN unset). "
+                "Tracking will start but points will not be persisted."
+            )
         render_gps_tracker(
             participant_id=st.session_state["participant_id"],
             route_choice_id=st.session_state.get("route_choice_id"),
             api_base_url=api_base,
+            gps_token=gps_token,
         )
     else:
         st.info("GPS olmadan da devam edebilirsiniz. "
@@ -80,12 +90,12 @@ def page_gps_tracking() -> None:
 
 
 def _try_update_gps_consent(consent: bool) -> None:
-    """GPS onayını Supabase'de güncelle (sessiz hata)."""
+    """Update GPS consent in Supabase. Logs failures."""
     try:
         from src.api.supabase_client import update_participant_gps_consent
 
         pid = st.session_state.get("participant_id")
         if pid:
             update_participant_gps_consent(pid, consent=consent)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("update_participant_gps_consent failed: %s", e)

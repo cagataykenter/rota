@@ -58,6 +58,7 @@ let timerInterval = null;
 const PARTICIPANT_ID = "{{participant_id}}";
 const ROUTE_CHOICE_ID = "{{route_choice_id}}";
 const API_URL = "{{api_base_url}}/api/v1/gps/ingest";
+const GPS_TOKEN = "{{gps_token}}";
 const BATCH_SIZE = 10;
 
 function startTracking() {
@@ -112,7 +113,10 @@ async function flushPoints() {
     try {
         await fetch(API_URL, {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + GPS_TOKEN
+            },
             body: JSON.stringify({
                 participant_id: PARTICIPANT_ID,
                 route_choice_id: ROUTE_CHOICE_ID || null,
@@ -167,14 +171,46 @@ def render_gps_tracker(
     participant_id: str,
     route_choice_id: str | None,
     api_base_url: str,
+    *,
+    gps_token: str,
     height: int = 220,
 ) -> None:
-    """Render the GPS tracking HTML/JS component in Streamlit."""
-    html = _GPS_TRACKER_HTML.replace(
-        "{{participant_id}}", participant_id
-    ).replace(
-        "{{route_choice_id}}", route_choice_id or ""
-    ).replace(
-        "{{api_base_url}}", api_base_url
+    """Render the GPS tracking HTML/JS component in Streamlit.
+
+    The JS POSTs cloaked points to the FastAPI ``/api/v1/gps/ingest``
+    endpoint with a Bearer token. The token is shipped to the client as
+    a literal in the JS — that's acceptable here because every
+    participant uses the same token (it's a service-account secret, not
+    a per-user secret), and the endpoint additionally validates the
+    participant_id against Supabase. Rotate via Streamlit Cloud secrets.
+    """
+    if not participant_id:
+        raise ValueError("participant_id required for GPS tracker")
+    if not gps_token:
+        raise ValueError("gps_token required for GPS tracker")
+
+    html = (
+        _GPS_TRACKER_HTML
+        .replace("{{participant_id}}", _js_escape(participant_id))
+        .replace("{{route_choice_id}}", _js_escape(route_choice_id or ""))
+        .replace("{{api_base_url}}", _js_escape(api_base_url))
+        .replace("{{gps_token}}", _js_escape(gps_token))
     )
     components.html(html, height=height)
+
+
+def _js_escape(s: str) -> str:
+    """Minimal escape so a string can be embedded inside a JS string literal.
+
+    Defends against demo participant_ids like ``demo-{uuid}"; alert(1); //``
+    that would otherwise break out of the JS string.
+    """
+    return (
+        s.replace("\\", "\\\\")
+         .replace('"', '\\"')
+         .replace("'", "\\'")
+         .replace("\n", "\\n")
+         .replace("\r", "\\r")
+         .replace("<", "\\u003c")
+         .replace(">", "\\u003e")
+    )

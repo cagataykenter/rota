@@ -6,7 +6,11 @@ açık metin sorularını içerir. Tüm yanıtlar Supabase'e kaydedilir.
 
 from __future__ import annotations
 
+import logging
+
 import streamlit as st
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Çalışma Sonu Anket Verileri
@@ -39,40 +43,51 @@ CUSTOM_ITEMS = [
 
 
 def page_post_survey() -> None:
-    """Çalışma sonu anketi: SUS + memnuniyet + NPS + açık metin."""
+    """Çalışma sonu anketi: SUS + memnuniyet + NPS + açık metin.
+
+    SUS and satisfaction items use ``st.segmented_control`` with no
+    default to force explicit interaction; submit is gated on all 15
+    rating items being answered. NPS keeps a slider (default 5/10) to
+    avoid the awkward 11-segment layout on small screens — it's a
+    single, well-known item where mid-default is conventional.
+    """
     st.title("📝 Çalışma Sonu Anketi")
     st.markdown("Deneyiminizi değerlendirin. **~2 dakika.**")
+
+    if not st.session_state.get("post_survey_started"):
+        st.session_state["post_survey_started"] = True
+        _emit_event("post_survey_started")
 
     responses: dict = {}
 
     st.markdown("### Sistem Kullanılabilirlik Ölçeği")
-    _sus_options = list(range(1, 6))
+    st.caption("1 = Hiç katılmıyorum, 5 = Tamamen katılıyorum.")
+    _sus_options = [1, 2, 3, 4, 5]
     for i, item in enumerate(SUS_ITEMS):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"S{i + 1}. {item}",
             options=_sus_options,
-            value=3,
+            default=None,
             key=f"sus_{i}",
         )
         responses[f"sus_{i + 1}"] = val
 
     st.markdown("### Memnuniyet")
-    _custom_options = list(range(1, 8))
+    st.caption("1 = Hiç katılmıyorum, 7 = Tamamen katılıyorum.")
+    _custom_options = [1, 2, 3, 4, 5, 6, 7]
     for i, item in enumerate(CUSTOM_ITEMS):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"M{i + 1}. {item}",
             options=_custom_options,
-            value=4,
+            default=None,
             key=f"custom_{i}",
         )
         responses[f"custom_{i + 1}"] = val
 
     st.markdown("### Net Promoter Score")
-    _nps_options = list(range(0, 11))
-    nps = st.select_slider(
-        "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir?",
-        options=_nps_options,
-        value=7,
+    nps = st.slider(
+        "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir? (0 = hiç, 10 = kesinlikle)",
+        min_value=0, max_value=10, value=5, step=1,
     )
     responses["nps"] = nps
 
@@ -82,7 +97,20 @@ def page_post_survey() -> None:
     )
     responses["open_text"] = frustration
 
+    rating_keys = [f"sus_{i + 1}" for i in range(10)] + [f"custom_{i + 1}" for i in range(5)]
+    answered = sum(1 for k in rating_keys if responses.get(k) is not None)
+    total = len(rating_keys)
+    st.progress(answered / total)
+    st.caption(f"{answered} / {total} soru yanıtlandı")
+
     if st.button("Anketi Gönder", type="primary", use_container_width=True):
+        if answered < total:
+            st.error(
+                f"Lütfen tüm değerlendirme sorularını yanıtlayın "
+                f"({answered}/{total} tamamlandı)."
+            )
+            return
+
         sus_score = _compute_sus(responses)
         custom_mean = _compute_custom_mean(responses)
 
@@ -90,9 +118,27 @@ def page_post_survey() -> None:
         st.session_state["sus_score"] = sus_score
 
         _save_post_survey(responses, sus_score, custom_mean)
+        _emit_event("post_survey_completed", {
+            "sus_score": round(sus_score, 1),
+            "custom_mean": round(custom_mean, 2),
+            "nps": int(nps),
+        })
 
         st.session_state["page"] = "thank_you"
         st.rerun()
+
+
+def _emit_event(event_type: str, metadata: dict | None = None) -> None:
+    """Best-effort event emit to session_events. Logs failures."""
+    pid = st.session_state.get("participant_id")
+    sid = st.session_state.get("session_id")
+    if not pid or not sid:
+        return
+    try:
+        from src.api.supabase_client import log_session_event
+        log_session_event(pid, sid, event_type, "post_survey", metadata)
+    except Exception as e:
+        logger.warning("emit %s failed: %s", event_type, e)
 
 
 def _save_post_survey(
@@ -121,8 +167,8 @@ def _save_post_survey(
             open_text=responses.get("open_text", ""),
         )
         mark_post_survey_complete(pid)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("save_post_survey failed for %s: %s", pid, e)
 
 
 # ---------------------------------------------------------------------------

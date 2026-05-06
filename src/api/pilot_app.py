@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 
 import streamlit as st
+
+logger = logging.getLogger(__name__)
 
 _SUPABASE_CONFIGURED = bool(os.environ.get("SUPABASE_URL")) and bool(
     os.environ.get("SUPABASE_SERVICE_KEY")
@@ -30,6 +33,7 @@ from src.api.pilot_survey_bfi import (  # noqa: E402
     page_bfi2xs_result,
     page_bfi2xs_survey,
 )
+from src.api.version import get_app_version  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # İlerleme göstergesi
@@ -165,7 +169,8 @@ def _lookup_participant(code: str) -> dict | None:
     try:
         from src.api.supabase_client import lookup_participant
         return lookup_participant(code)
-    except Exception:
+    except Exception as e:
+        logger.warning("lookup_participant failed for code %s: %s", code, e)
         return None
 
 
@@ -237,7 +242,8 @@ def page_welcome() -> None:
 
 
 def _log_event(event_type: str, metadata: dict | None = None) -> None:
-    """Oturum olayını Supabase'e kaydet (sessiz hata)."""
+    """Persist a session event to Supabase. Logs failures (no user-facing toast)
+    so we don't interrupt the participant if telemetry breaks."""
     pid = st.session_state.get("participant_id")
     sid = st.session_state.get("session_id")
     page = st.session_state.get("page", "")
@@ -246,22 +252,27 @@ def _log_event(event_type: str, metadata: dict | None = None) -> None:
     try:
         from src.api.supabase_client import log_session_event
         log_session_event(pid, sid, event_type, page, metadata)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("log_session_event failed (%s): %s", event_type, e)
 
 
 def _check_retention_milestone(
     participant_id: str, created_at: str,
 ) -> str | None:
     """Check if this visit is a D1, D3, D7, or D14 milestone."""
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     try:
         created = datetime.fromisoformat(created_at)
-        days = (datetime.now() - created).days
+        # Supabase returns tz-aware ISO strings; compare in UTC to avoid
+        # naive-vs-aware TypeError that would crash every returning user.
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=UTC)
+        days = (datetime.now(UTC) - created).days
         milestones = {1: "D1", 3: "D3", 7: "D7", 14: "D14"}
         return milestones.get(days)
-    except Exception:
+    except Exception as e:
+        logger.warning("retention milestone check failed: %s", e)
         return None
 
 
@@ -293,6 +304,18 @@ PAGES = {
 }
 
 
+def _render_version_footer() -> None:
+    """Show a small build identifier so participant bug reports are
+    pinnable to a specific deploy.
+    """
+    version = get_app_version()
+    st.caption(
+        f"<div style='text-align:center; opacity:0.5; font-size:11px; "
+        f"margin-top:24px;'>Rota · build {version}</div>",
+        unsafe_allow_html=True,
+    )
+
+
 def main() -> None:
     page = st.session_state.get("page", "login")
     handler = PAGES.get(page, page_login)
@@ -305,6 +328,7 @@ def main() -> None:
         _show_progress(step)
 
     handler()
+    _render_version_footer()
 
 
 if __name__ == "__main__":

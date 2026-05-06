@@ -6,9 +6,12 @@ ve kişilik profili sonuç gösterimi.
 
 from __future__ import annotations
 
+import logging
 import time
 
 import streamlit as st
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # TIPI-TR Anket Verileri
@@ -51,48 +54,70 @@ LIKERT_LABELS = {
 
 
 def page_survey() -> None:
-    """TIPI-TR kişilik anketi sayfası."""
+    """TIPI-TR kişilik anketi sayfası.
+
+    Uses ``st.segmented_control`` with no default value so the user must
+    actively click each item — defaults-to-neutral was producing
+    suspiciously flat profiles in pilot dry-runs. Submit is gated on
+    every item being answered.
+    """
     st.title("📋 Kişilik Anketi")
 
-    # Başlangıç zamanını kaydet
+    # Başlangıç zamanını + survey_started event kaydet (one-shot)
     if not st.session_state.get("survey_start_time"):
         st.session_state["survey_start_time"] = time.time()
-
-    progress = st.progress(0)
-    responses = []
+        _emit_event("survey_started", {"instrument": "tipi_tr"})
 
     st.markdown("### TIPI-TR (10 soru)")
-    st.caption("Kendinizi nasıl görüyorsunuz?")
+    st.caption(
+        "Aşağıdaki ifadelerin sizi ne kadar tanımladığını seçin. "
+        "1 = Kesinlikle katılmıyorum, 7 = Kesinlikle katılıyorum."
+    )
+
+    likert_options = [1, 2, 3, 4, 5, 6, 7]
+    responses: list[int | None] = []
 
     for i, (text, _is_reverse) in enumerate(TIPI_TR_ITEMS_DATA):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"{i + 1}. {text}",
-            options=list(LIKERT_LABELS.keys()),
-            format_func=lambda x: LIKERT_LABELS[x],
-            value=4,
+            options=likert_options,
+            default=None,
             key=f"tipi_{i}",
         )
         responses.append(val)
-        progress.progress((i + 1) / 15)
 
     st.markdown("### Mobilite Tercihleri (5 soru)")
 
     for i, text in enumerate(MOBILITY_ITEMS_DATA):
-        val = st.select_slider(
+        val = st.segmented_control(
             f"{11 + i}. {text}",
-            options=list(LIKERT_LABELS.keys()),
-            format_func=lambda x: LIKERT_LABELS[x],
-            value=4,
+            options=likert_options,
+            default=None,
             key=f"mob_{i}",
         )
         responses.append(val)
-        progress.progress((10 + i + 1) / 15)
+
+    answered = sum(1 for r in responses if r is not None)
+    total = len(responses)
+    st.progress(answered / total)
+    st.caption(f"{answered} / {total} soru yanıtlandı")
 
     if st.button("Tamamla", type="primary", use_container_width=True):
+        if answered < total:
+            missing = [str(i + 1) for i, r in enumerate(responses) if r is None]
+            st.error(
+                f"Lütfen tüm soruları yanıtlayın. "
+                f"Eksik: {', '.join(missing)}"
+            )
+            return
+
+        # All answered — safe to cast to int
+        int_responses: list[int] = [int(r) for r in responses]  # type: ignore[arg-type]
+
         from src.core.classifier import PersonaClassifier
         from src.core.survey import SurveyResponse, survey_to_persona
 
-        sr = SurveyResponse(responses=responses)
+        sr = SurveyResponse(responses=int_responses)
         result = survey_to_persona(sr)
         classifier = PersonaClassifier.default()
         classification = classifier.classify(result.persona)
@@ -107,12 +132,29 @@ def page_survey() -> None:
         start = st.session_state.get("survey_start_time", time.time())
         completion_s = time.time() - start
 
-        # Supabase'e kaydet
         _save_survey_to_supabase(
-            responses, result, classification, completion_s,
+            int_responses, result, classification, completion_s,
         )
+        _emit_event("survey_completed", {
+            "instrument": "tipi_tr",
+            "completion_s": round(completion_s, 1),
+            "archetype": classification.archetype.name,
+        })
 
         st.rerun()
+
+
+def _emit_event(event_type: str, metadata: dict | None = None) -> None:
+    """Best-effort event emit to session_events. Logs failures."""
+    pid = st.session_state.get("participant_id")
+    sid = st.session_state.get("session_id")
+    if not pid or not sid:
+        return
+    try:
+        from src.api.supabase_client import log_session_event
+        log_session_event(pid, sid, event_type, "survey", metadata)
+    except Exception as e:
+        logger.warning("emit %s failed: %s", event_type, e)
 
 
 def _save_survey_to_supabase(
@@ -149,8 +191,8 @@ def _save_survey_to_supabase(
             archetype_name=classification.archetype.name,
             archetype_confidence=classification.confidence,
         )
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("save TIPI survey failed for %s: %s", pid, e)
 
 
 # ---------------------------------------------------------------------------

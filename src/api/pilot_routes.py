@@ -6,6 +6,8 @@ rota gösterimi sağlar. Yürüyüş ve çoklu ulaşım modlarını destekler.
 
 from __future__ import annotations
 
+import logging
+
 import streamlit as st
 
 from src.api.pilot_graph import (
@@ -15,6 +17,8 @@ from src.api.pilot_graph import (
 )
 from src.api.pilot_map import render_route_map
 from src.api.pilot_multimodal import compute_multimodal_routes
+
+logger = logging.getLogger(__name__)
 
 _MODE_ICONS: dict[str, str] = {
     "walk": "\U0001f6b6",
@@ -65,6 +69,13 @@ def page_route_suggest() -> None:
         persona = st.session_state.get("persona")
         ab_group = st.session_state.get("ab_group", "control")
 
+        _emit_event("route_search", {
+            "origin": origin["name"],
+            "destination": dest["name"],
+            "transport_mode": routing_mode,
+            "ab_condition": ab_group,
+        })
+
         with st.spinner("Rotalar hesaplanıyor..."):
             if routing_mode == "multimodal":
                 routes = compute_multimodal_routes(
@@ -88,6 +99,10 @@ def page_route_suggest() -> None:
 
         if not routes:
             st.error("Bu iki nokta arasında rota bulunamadı.")
+            _emit_event("route_search_no_path", {
+                "origin": origin["name"],
+                "destination": dest["name"],
+            })
             return
 
         st.session_state["computed_routes"] = routes
@@ -228,13 +243,18 @@ def _save_route_choice(
     *,
     multimodal: bool = False,
 ) -> None:
-    """Rota seçimini Supabase'e kaydet (sessiz hata)."""
+    """Persist the route choice to Supabase. Logs failures rather than
+    silently swallowing them — under the previous behavior every save was
+    failing silently because of a CHECK-constraint violation in the
+    routing_mode column (see migration 004)."""
     try:
         from src.api.supabase_client import save_route_choice
 
-        mode = st.session_state.get("routing_mode", "walk_only")
-        if multimodal:
-            mode = "multimodal"
+        transport_mode = (
+            "multimodal" if multimodal
+            else st.session_state.get("routing_mode", "walk_only")
+        )
+        ab_condition = st.session_state.get("ab_group", "control")
 
         row_id = save_route_choice(
             participant_id=st.session_state["participant_id"],
@@ -251,8 +271,22 @@ def _save_route_choice(
             steps_count=route.get("steps", 0),
             persona_cost=route["persona_cost"],
             alignment_score=route["alignment"],
-            routing_mode=mode,
+            ab_condition=ab_condition,
+            transport_mode=transport_mode,
         )
         st.session_state["route_choice_id"] = row_id
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("save_route_choice failed: %s", e, exc_info=False)
+
+
+def _emit_event(event_type: str, metadata: dict | None = None) -> None:
+    """Best-effort event emit to session_events. Logs failures."""
+    pid = st.session_state.get("participant_id")
+    sid = st.session_state.get("session_id")
+    if not pid or not sid:
+        return
+    try:
+        from src.api.supabase_client import log_session_event
+        log_session_event(pid, sid, event_type, "route_suggest", metadata)
+    except Exception as e:
+        logger.warning("emit %s failed: %s", event_type, e)

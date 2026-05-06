@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import time
@@ -30,7 +31,11 @@ _rate_limits: dict[str, dict[str, int | float]] = defaultdict(
 def _verify_bearer_token(
     authorization: str | None = Header(default=None),
 ) -> str:
-    """Validate Bearer token from Authorization header."""
+    """Validate Bearer token from Authorization header.
+
+    Uses ``hmac.compare_digest`` to defeat timing attacks; the previous
+    ``!=`` comparison leaks token length/contents under network timing.
+    """
     expected = os.environ.get("GPS_AUTH_TOKEN")
     if not expected:
         raise HTTPException(
@@ -40,7 +45,9 @@ def _verify_bearer_token(
     if not authorization:
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     parts = authorization.split(" ", maxsplit=1)
-    if len(parts) != 2 or parts[0] != "Bearer" or parts[1] != expected:
+    if len(parts) != 2 or parts[0] != "Bearer":
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    if not hmac.compare_digest(parts[1], expected):
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     return parts[1]
 
