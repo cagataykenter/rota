@@ -93,3 +93,4 @@ Kampüs*.csv
 
 # MS Word lock files (created when a doc is open)
 ~$*
+.vercel

@@ -18,9 +18,6 @@ import secrets
 import sys
 from pathlib import Path
 
-# Archetypes cycle for persona group targeting
-ARCHETYPES = ["Explorer", "Efficient", "Cautious", "Social", "Reserved"]
-
 
 def generate_code() -> str:
     """Generate a cryptographically random 6-char hex code."""
@@ -36,15 +33,14 @@ def build_insert_sql(participants: list[dict]) -> str:
     """Build Supabase INSERT SQL for all participants."""
     lines = [
         "INSERT INTO participants "
-        "(participant_code, pseudonym_id, ab_group, archetype_target)",
+        "(participant_code, pseudonym_id, ab_group)",
         "VALUES",
     ]
     value_rows = []
     for p in participants:
-        arch = f"'{p['archetype_target']}'" if p["archetype_target"] else "NULL"
         value_rows.append(
             f"  ('{p['participant_code']}', '{p['pseudonym_id']}', "
-            f"'{p['ab_group']}', {arch})"
+            f"'{p['ab_group']}')"
         )
     lines.append(",\n".join(value_rows) + ";")
     return "\n".join(lines)
@@ -71,14 +67,10 @@ def main() -> None:
     code_list = sorted(codes)
     for i, code in enumerate(code_list):
         ab_group = "persona" if i % 2 == 0 else "control"
-        archetype_target = (
-            ARCHETYPES[i // 2 % len(ARCHETYPES)] if ab_group == "persona" else None
-        )
         participants.append({
             "participant_code": code,
             "pseudonym_id": generate_pseudonym(code),
             "ab_group": ab_group,
-            "archetype_target": archetype_target,
         })
 
     # Summary
@@ -92,7 +84,7 @@ def main() -> None:
     # Write CSV
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["participant_code", "pseudonym_id", "ab_group", "archetype_target"]
+    fieldnames = ["participant_code", "pseudonym_id", "ab_group"]
     with open(output_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
@@ -108,10 +100,9 @@ def main() -> None:
     if args.dry_run:
         print("\n--- DRY RUN (first 10) ---")
         for p in participants[:10]:
-            arch = p["archetype_target"] or "-"
             print(
                 f"  {p['participant_code']}  {p['ab_group']:8s}  "
-                f"{arch:12s}  {p['pseudonym_id']}"
+                f"{p['pseudonym_id']}"
             )
         return
 
