@@ -88,6 +88,105 @@
 
 ---
 
+## Phase 2 Pilot Field-Readiness (2026-05-06 → 2026-05-08)
+
+### P0 Schema — routing_mode CHECK constraint mismatch
+**Discovered**: Phase B audit 2026-05-06
+**Current**: `field_route_choices.routing_mode` had CHECK `IN ('persona','baseline')` but pilot app sent `'walk_only'`/`'multimodal'`. Combined with `except Exception: pass` blocks, every route choice was silently failing.
+**Resolved**: Migration `004_route_choice_ab_split.sql` splits into `ab_condition` (persona|control) + `transport_mode` (walk_only|multimodal). Backfills both.
+**Status**: ✅ Resolved
+
+### P0 Methodology — A/B groups received identical routes
+**Discovered**: Phase B audit 2026-05-06
+**Current**: Both groups got persona-weighted routes; only justification text differed. Diversity loop ran A* against 5 hardcoded fake personas; A* converged to one path. The thesis's central claim was untestable from pilot data.
+**Resolved**: `find_top_k_paths` rewritten to use Yen's k-shortest with bounded `candidate_pool`, accepts a `weights` kwarg. Pilot's `_topk_for_condition` swaps `derive_weights(persona)` for persona group vs `UTILITARIAN_WEIGHTS` for control. Verified across 8 OD pairs: 8/8 returned different route sets between conditions, persona alignment ≥ control alignment. See ADR-007.
+**Status**: ✅ Resolved
+
+### P0 Data loss — 8 silent except blocks in pilot code
+**Discovered**: Phase B audit 2026-05-06
+**Current**: Every Supabase write (survey, route, post-survey, GPS consent, BFI, event log) caught all exceptions silently with `pass`. In a real field study, would lose data invisibly.
+**Resolved**: Replaced with `logger.warning(...)` in `pilot_app`, `pilot_routes`, `pilot_gps_page`, `pilot_survey_tipi`, `pilot_survey_post`, `pilot_survey_bfi`. Failures now visible in Streamlit Cloud logs.
+**Status**: ✅ Resolved
+
+### P0 Crash — tz-naive datetime in retention milestone check
+**Discovered**: Phase A audit 2026-05-06
+**Current**: `_check_retention_milestone` compared tz-naive `datetime.now()` against tz-aware ISO `created_at` from Supabase. Would `TypeError` for every returning user.
+**Resolved**: Reattach UTC tzinfo if missing; compare via `datetime.now(UTC)`.
+**Status**: ✅ Resolved
+
+### P0 Env — broken venv blocked any pilot work
+**Discovered**: Phase A audit 2026-05-06
+**Current**: `pydantic_core._pydantic_core` native binary missing; cryptography rust bindings broken. FastAPI + supabase-py both failed at import.
+**Resolved**: `ensurepip --upgrade`, force-reinstall `pydantic-core==2.41.5` and `cryptography`. 407 tests now collect and pass (was 393 + 14 uncollectable integration tests).
+**Status**: ✅ Resolved
+
+### P1 Security — bearer token compared with `!=`
+**Discovered**: Phase B audit 2026-05-06
+**Current**: `routers/gps._verify_bearer_token` did `parts[1] != expected` — timing-attack vulnerable.
+**Resolved**: Switched to `hmac.compare_digest`. Also added `_js_escape` for participant_id values flowing into the GPS tracker JS HTML.
+**Status**: ✅ Resolved
+
+### P1 Security — CORS wide-open and bearer never sent
+**Discovered**: Phase B audit 2026-05-06
+**Current**: FastAPI app had `allow_origins=["*"]`. GPS JS client never sent `Authorization` header — every prod request would 401.
+**Resolved**: `ALLOWED_ORIGINS` env var (Vercel + main app). JS now sends `Authorization: Bearer <token>` plumbed through from `GPS_AUTH_TOKEN`.
+**Status**: ✅ Resolved
+
+### P1 UX — Likert defaults at neutral produced flat profiles
+**Discovered**: Phase A dry-run 2026-05-06
+**Current**: TIPI / SUS / BFI used `select_slider(value=4)` — "submit without reading" produced O=4 C=4 ... flat OCEAN that looks valid but carries no signal.
+**Resolved**: Switched to `st.segmented_control(default=None)` with completion gate. NPS keeps slider (single, well-known item). See ADR-009.
+**Status**: ✅ Resolved
+
+### P1 Telemetry — no funnel events
+**Discovered**: Phase B audit 2026-05-06
+**Current**: Couldn't measure how many participants actually progress through each step (login → survey → route → GPS → post-survey).
+**Resolved**: Added `survey_started`, `survey_completed`, `post_survey_started`, `post_survey_completed`, `route_search`, `route_search_no_path` events to `session_events`.
+**Status**: ✅ Resolved
+
+### P1 Ops — no app version on running pages
+**Discovered**: Phase B audit 2026-05-06
+**Current**: When a participant emails about a bug, no way to know which deploy they were on.
+**Resolved**: New `src/api/version.py` resolves `ROTA_VERSION` env → git short HEAD → `'dev'`. Rendered as small footer on every page.
+**Status**: ✅ Resolved
+
+### P1 Script — generate_participant_codes referenced phantom column
+**Discovered**: 2026-05-07 first run against live Supabase
+**Current**: Script wrote `archetype_target` field, but `participants` schema (migration 002) never declared it. Insert failed with `PGRST204`.
+**Resolved**: Stripped `archetype_target` everywhere (dict, SQL builder, CSV header, dry-run output). Field was dead — archetypes are derived at survey time, not pre-assigned.
+**Status**: ✅ Resolved
+
+### P1 Deploy — Vercel routing returned 404 on every path
+**Discovered**: First production deploy 2026-05-07
+**Current**: Initial `vercel.json` mixed legacy `builds` with `rewrites` — every URL returned Vercel's `NOT_FOUND` page; the function was never invoked. `runtime: python3.12` was also invalid in `builds.config`.
+**Resolved**: Rewrote to v2 `routes` (catch-all → `api/index.py`), added `includeFiles: "src/**"` so the bundler picks up routers outside `api/`, bumped `maxLambdaSize` to 50 MB. `/health` and `/api/v1/gps/ingest` both verified live.
+**Status**: ✅ Resolved
+
+---
+
+### Carry-over open items after Phase 2 readiness
+
+### P2 Pilot — Yen's k-shortest compute cost
+**Discovered**: 2026-05-06
+**Current**: ~570 ms/route query on the 776-node graph. Acceptable for pilot scale. Streamlit Cloud cold starts add ~3 s on top.
+**Proposed**: Cache `find_top_k_paths` results per (origin, dest, ab_group) in Streamlit's `@st.cache_data` if pilot use exposes this as a UX bottleneck. Skip until measured.
+**Status**: 🟡 Monitor
+
+### P2 KVKK — automated 6-month deletion not wired
+**Discovered**: 2026-05-06
+**Current**: KVKK consent text promises 6-month deletion. Manual "delete my data" button works, but no scheduled job. Pilot end + 6 months = ~December 2026.
+**Proposed**: Either (a) Supabase pg_cron job before launch, or (b) calendar reminder for manual deletion sweep.
+**Evidence**: ADR-006, KVKK Article 6.
+**Status**: 🔴 Open
+
+### P2 Streamlit Cloud cold starts
+**Discovered**: 2026-05-06
+**Current**: Free tier idles after ~10 min; first request takes 3–5 s. May spook participants on the login page.
+**Proposed**: Either upgrade to always-on tier for pilot window, or set up a cron-pinger (every 5 min hits `/_stcore/health`).
+**Status**: 🟡 Monitor during pilot
+
+---
+
 ## Sprint 10 Learnings
 
 ### Thesis Documentation & Defense Preparation
