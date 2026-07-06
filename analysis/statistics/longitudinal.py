@@ -49,15 +49,18 @@ def load_events(log_dir: Path = DEFAULT_LOG_DIR) -> list[SessionEvent]:
     events: list[SessionEvent] = []
     with open(log_path, newline="") as f:
         for row in csv.DictReader(f):
-            events.append(SessionEvent(
-                session_id=row["session_id"],
-                participant_id=row["participant_id"],
-                event_type=row["event_type"],
-                timestamp=row["timestamp"],
-                page=row.get("page", ""),
-                metadata=row.get("metadata", ""),
-            ))
+            events.append(
+                SessionEvent(
+                    session_id=row["session_id"],
+                    participant_id=row["participant_id"],
+                    event_type=row["event_type"],
+                    timestamp=row["timestamp"],
+                    page=row.get("page", ""),
+                    metadata=row.get("metadata", ""),
+                )
+            )
     return events
+
 
 FIGURES_DIR = Path("analysis/figures")
 TABLES_DIR = Path("analysis/tables")
@@ -106,10 +109,7 @@ def analyze_retention(
 
     result: dict[str, float] = {}
     for window in windows:
-        retained = sum(
-            1 for days in participant_days.values()
-            if max(days) >= window
-        )
+        retained = sum(1 for days in participant_days.values() if max(days) >= window)
         result[f"D{window}"] = retained / total
 
     return result
@@ -172,13 +172,19 @@ def figure_retention_curve(
     days = list(windows)
     rates = [retention[f"D{d}"] for d in days]
 
-    ax.plot(days, rates, "o-", color=COLORS["retention"],
-            linewidth=2, markersize=10)
+    ax.plot(days, rates, "o-", color=COLORS["retention"], linewidth=2, markersize=10)
     ax.fill_between(days, rates, alpha=0.1, color=COLORS["retention"])
 
     for d, r in zip(days, rates, strict=False):
-        ax.annotate(f"{r:.0%}", (d, r), textcoords="offset points",
-                    xytext=(0, 12), ha="center", fontsize=11, fontweight="bold")
+        ax.annotate(
+            f"{r:.0%}",
+            (d, r),
+            textcoords="offset points",
+            xytext=(0, 12),
+            ha="center",
+            fontsize=11,
+            fontweight="bold",
+        )
 
     ax.set_xlabel("Days Since First Session", fontsize=12)
     ax.set_ylabel("Retention Rate", fontsize=12)
@@ -213,14 +219,18 @@ def figure_trait_stability(
 
     for bar in bars:
         height = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, height + 0.02,
-                f"{height:.2f}", ha="center", fontsize=10, fontweight="bold")
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            height + 0.02,
+            f"{height:.2f}",
+            ha="center",
+            fontsize=10,
+            fontweight="bold",
+        )
 
     # Reference lines
-    ax.axhline(y=0.75, color="green", linestyle="--", alpha=0.5,
-               label="Good (0.75)")
-    ax.axhline(y=0.50, color="orange", linestyle="--", alpha=0.5,
-               label="Moderate (0.50)")
+    ax.axhline(y=0.75, color="green", linestyle="--", alpha=0.5, label="Good (0.75)")
+    ax.axhline(y=0.50, color="orange", linestyle="--", alpha=0.5, label="Moderate (0.50)")
 
     ax.set_ylabel("ICC(2,1)", fontsize=12)
     ax.set_title("Trait Test-Retest Reliability", fontsize=14, fontweight="bold")

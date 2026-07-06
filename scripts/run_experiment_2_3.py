@@ -38,6 +38,7 @@ N_RUNS = 30
 # EXPERIMENT 2: Fleet Rebalancing
 # ===================================================================
 
+
 def run_experiment_2() -> tuple[list[FleetSimResult], list[FleetSimResult]]:
     """Run 30 runs each of demand-density vs persona-predictive."""
     logger.info("=== EXPERIMENT 2: Fleet Rebalancing ===")
@@ -49,13 +50,15 @@ def run_experiment_2() -> tuple[list[FleetSimResult], list[FleetSimResult]]:
         seed = 42 + run_id
 
         res_b = run_fleet_simulation(
-            rebalance_mode="demand_density", seed=seed,
+            rebalance_mode="demand_density",
+            seed=seed,
         )
         res_b.run_id = run_id
         baseline_results.append(res_b)
 
         res_p = run_fleet_simulation(
-            rebalance_mode="persona_predictive", seed=seed,
+            rebalance_mode="persona_predictive",
+            seed=seed,
         )
         res_p.run_id = run_id
         persona_results.append(res_p)
@@ -86,17 +89,21 @@ def analyze_experiment_2(
     ]:
         _t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
         n1, n2 = len(b_vals), len(p_vals)
-        pooled = np.sqrt(((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2))
+        pooled = np.sqrt(
+            ((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2)
+        )
         d = float((p_vals.mean() - b_vals.mean()) / pooled) if pooled > 0 else 0.0
-        rows.append({
-            "Metric": label,
-            "Demand-Density": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
-            "Persona-Predict": f"{p_vals.mean():.2f} +/- {p_vals.std():.2f}",
-            "Diff": f"{p_vals.mean() - b_vals.mean():+.2f}",
-            "p": f"{p:.6f}",
-            "d": f"{d:.3f}",
-            "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
-        })
+        rows.append(
+            {
+                "Metric": label,
+                "Demand-Density": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
+                "Persona-Predict": f"{p_vals.mean():.2f} +/- {p_vals.std():.2f}",
+                "Diff": f"{p_vals.mean() - b_vals.mean():+.2f}",
+                "p": f"{p:.6f}",
+                "d": f"{d:.3f}",
+                "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
+            }
+        )
 
     return pd.DataFrame(rows)
 
@@ -125,7 +132,9 @@ def figure_5_4_fleet_heatmap(
 
     fig.suptitle(
         "Fleet Idle Time by Campus Zone (30 runs avg)",
-        fontsize=14, fontweight="bold", y=1.02,
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "fig_5_4_fleet_idle_heatmap.png"
@@ -137,6 +146,7 @@ def figure_5_4_fleet_heatmap(
 # ===================================================================
 # EXPERIMENT 3: Behavioral Load Balancing
 # ===================================================================
+
 
 def run_experiment_3(n_runs: int = 30) -> tuple[list[dict], list[dict]]:
     """Simulate congestion event with standard vs behavioral LB."""
@@ -155,13 +165,21 @@ def run_experiment_3(n_runs: int = 30) -> tuple[list[dict], list[dict]]:
 
         # Baseline: all agents take shortest path to target
         b_congestion = _simulate_congestion_event(
-            n_agents, target_zone, agent_clusters, "standard", rng,
+            n_agents,
+            target_zone,
+            agent_clusters,
+            "standard",
+            rng,
         )
         baseline_results.append(b_congestion)
 
         # Behavioral: persona-based incentives
         p_congestion = _simulate_congestion_event(
-            n_agents, target_zone, agent_clusters, "behavioral", rng,
+            n_agents,
+            target_zone,
+            agent_clusters,
+            "behavioral",
+            rng,
         )
         behavioral_results.append(p_congestion)
 
@@ -205,7 +223,9 @@ def _simulate_congestion_event(
     congestion_ratios = arrival_bins / path_capacity
     peak_congestion = float(congestion_ratios.max())
     throughput = float(np.minimum(arrival_bins, path_capacity).sum())
-    avg_delay_s = float(np.maximum(0, arrival_bins - path_capacity).sum() * 60)  # 60s per excess agent
+    avg_delay_s = float(
+        np.maximum(0, arrival_bins - path_capacity).sum() * 60
+    )  # 60s per excess agent
 
     return {
         "mode": mode,
@@ -231,17 +251,21 @@ def analyze_experiment_3(
         p_vals = np.array([r[key] for r in behavioral])
         _t, p = stats.ttest_ind(b_vals, p_vals, equal_var=False)
         n1, n2 = len(b_vals), len(p_vals)
-        pooled = np.sqrt(((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2))
+        pooled = np.sqrt(
+            ((n1 - 1) * b_vals.var(ddof=1) + (n2 - 1) * p_vals.var(ddof=1)) / (n1 + n2 - 2)
+        )
         d = float((p_vals.mean() - b_vals.mean()) / pooled) if pooled > 0 else 0.0
-        rows.append({
-            "Metric": metric_name,
-            "Standard": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
-            "Behavioral": f"{p_vals.mean():.2f} +/- {p_vals.std():.2f}",
-            "Diff": f"{p_vals.mean() - b_vals.mean():+.2f}",
-            "p": f"{p:.6f}",
-            "d": f"{d:.3f}",
-            "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
-        })
+        rows.append(
+            {
+                "Metric": metric_name,
+                "Standard": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
+                "Behavioral": f"{p_vals.mean():.2f} +/- {p_vals.std():.2f}",
+                "Diff": f"{p_vals.mean() - b_vals.mean():+.2f}",
+                "p": f"{p:.6f}",
+                "d": f"{d:.3f}",
+                "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
+            }
+        )
 
     return pd.DataFrame(rows)
 
@@ -279,7 +303,8 @@ def figure_5_5_congestion(
     bp = ax.boxplot(
         [b_peaks, p_peaks],
         tick_labels=["Standard", "Behavioral"],
-        patch_artist=True, widths=0.5,
+        patch_artist=True,
+        widths=0.5,
         medianprops={"color": "black", "linewidth": 2},
     )
     for patch, color in zip(bp["boxes"], ["#3498db", "#e74c3c"], strict=False):
@@ -291,7 +316,9 @@ def figure_5_5_congestion(
 
     fig.suptitle(
         "Experiment 3: Standard vs Behavioral Load Balancing",
-        fontsize=14, fontweight="bold", y=1.02,
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "fig_5_5_congestion_comparison.png"
@@ -303,6 +330,7 @@ def figure_5_5_congestion(
 # ===================================================================
 # FEASIBILITY 6.3: Serendipity Engine
 # ===================================================================
+
 
 def run_serendipity_analysis() -> dict:
     """Post-hoc analysis of social matching from existing simulation data."""
@@ -366,8 +394,12 @@ def run_serendipity_analysis() -> dict:
         "serendipity_yield": serendipity_yield,
     }
 
-    logger.info("  Compatible pairs (cos>0.7): %d / %d (%.1f%%)",
-                n_compatible, n_pairs, results["compatibility_rate"])
+    logger.info(
+        "  Compatible pairs (cos>0.7): %d / %d (%.1f%%)",
+        n_compatible,
+        n_pairs,
+        results["compatibility_rate"],
+    )
     logger.info("  Natural matches (3-min window): %d", natural_matches)
     logger.info("  Nudge-converted (1-3 min shift): %d", nudge_matches)
     logger.info("  Serendipity yield: %.1f%%", serendipity_yield)
@@ -405,14 +437,23 @@ def figure_7_4_serendipity(results: dict) -> None:
     sizes = [results["natural_matches"], results["nudge_matches"], max(0, unmatched)]
     labels = ["Natural", "Nudge", "Unmatched"]
     colors_pie = ["#2ecc71", "#f39c12", "#e74c3c"]
-    ax.pie(sizes, labels=labels, colors=colors_pie, autopct="%1.1f%%",
-           startangle=90, textprops={"fontsize": 11})
-    ax.set_title(f"Serendipity Yield ({results['serendipity_yield']:.1f}%)",
-                 fontsize=13, fontweight="bold")
+    ax.pie(
+        sizes,
+        labels=labels,
+        colors=colors_pie,
+        autopct="%1.1f%%",
+        startangle=90,
+        textprops={"fontsize": 11},
+    )
+    ax.set_title(
+        f"Serendipity Yield ({results['serendipity_yield']:.1f}%)", fontsize=13, fontweight="bold"
+    )
 
     fig.suptitle(
         "Serendipity Engine: Social Matching Analysis",
-        fontsize=14, fontweight="bold", y=1.02,
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "fig_7_4_serendipity.png"
@@ -424,6 +465,7 @@ def figure_7_4_serendipity(results: dict) -> None:
 # ===================================================================
 # FEASIBILITY 6.4: M2M Vehicle Bidding
 # ===================================================================
+
 
 def run_m2m_bidding() -> dict[str, dict]:
     """Run M2M vehicle bidding simulation with 3 strategies."""
@@ -446,9 +488,12 @@ def run_m2m_bidding() -> dict[str, dict]:
 
         for strategy in strategies:
             result = _run_bidding_round(
-                user_locations, user_clusters,
-                vehicle_locations, vehicle_energy,
-                strategy, rng,
+                user_locations,
+                user_clusters,
+                vehicle_locations,
+                vehicle_energy,
+                strategy,
+                rng,
             )
             result["run_id"] = run_id
             all_results[strategy].append(result)
@@ -463,11 +508,14 @@ def run_m2m_bidding() -> dict[str, dict]:
             "alignment": np.mean([r["alignment"] for r in runs]),
             "fairness_gini": np.mean([r["fairness_gini"] for r in runs]),
         }
-        logger.info("  %s: wait=%.1fs, util=%.2f, align=%.3f, gini=%.3f",
-                     strategy, summary[strategy]["avg_wait_time"],
-                     summary[strategy]["utilization"],
-                     summary[strategy]["alignment"],
-                     summary[strategy]["fairness_gini"])
+        logger.info(
+            "  %s: wait=%.1fs, util=%.2f, align=%.3f, gini=%.3f",
+            strategy,
+            summary[strategy]["avg_wait_time"],
+            summary[strategy]["utilization"],
+            summary[strategy]["alignment"],
+            summary[strategy]["fairness_gini"],
+        )
 
     return summary
 
@@ -515,8 +563,9 @@ def _run_bidding_round(
         for u in range(n_users):
             available = [v for v in range(n_vehicles) if vehicle_load[v] < 5]
             if available:
-                bids = {v: 0.6 * (1 - dist[v, u] / 1500) + 0.4 * vehicle_energy[v]
-                        for v in available}
+                bids = {
+                    v: 0.6 * (1 - dist[v, u] / 1500) + 0.4 * vehicle_energy[v] for v in available
+                }
                 winner = max(bids, key=lambda v: bids[v])
                 assignments[u] = winner
                 vehicle_load[winner] += 1
@@ -552,7 +601,10 @@ def _run_bidding_round(
     if len(loads) > 0:
         sorted_loads = np.sort(loads)
         n = len(sorted_loads)
-        gini = float(np.sum((2 * np.arange(1, n + 1) - n - 1) * sorted_loads) / (n * sorted_loads.sum() + 1e-10))
+        gini = float(
+            np.sum((2 * np.arange(1, n + 1) - n - 1) * sorted_loads)
+            / (n * sorted_loads.sum() + 1e-10)
+        )
     else:
         gini = 0.0
 
@@ -576,8 +628,16 @@ def figure_7_5_bidding(summary: dict[str, dict]) -> None:
     fig, ax = plt.subplots(figsize=(8, 8), subplot_kw={"projection": "polar"})
     fig.patch.set_facecolor("white")
 
-    colors = {"centralized": "#3498db", "blind_bidding": "#f39c12", "psychometric_bidding": "#e74c3c"}
-    labels = {"centralized": "Centralized", "blind_bidding": "Blind Bidding", "psychometric_bidding": "Psychometric"}
+    colors = {
+        "centralized": "#3498db",
+        "blind_bidding": "#f39c12",
+        "psychometric_bidding": "#e74c3c",
+    }
+    labels = {
+        "centralized": "Centralized",
+        "blind_bidding": "Blind Bidding",
+        "psychometric_bidding": "Psychometric",
+    }
 
     max_wait = max(v["avg_wait_time"] for v in summary.values())
 
@@ -595,8 +655,7 @@ def figure_7_5_bidding(summary: dict[str, dict]) -> None:
     ax.set_xticks(angles[:-1])
     ax.set_xticklabels(categories, fontsize=11, fontweight="bold")
     ax.set_ylim(0, 1.1)
-    ax.set_title("M2M Vehicle Bidding: Strategy Comparison",
-                 fontsize=13, fontweight="bold", pad=25)
+    ax.set_title("M2M Vehicle Bidding: Strategy Comparison", fontsize=13, fontweight="bold", pad=25)
     ax.legend(loc="upper right", bbox_to_anchor=(1.3, 1.1), fontsize=10)
 
     plt.tight_layout()
@@ -610,19 +669,22 @@ def table_7_5_bidding(summary: dict[str, dict]) -> pd.DataFrame:
     """Table 7.5.1: Strategy comparison."""
     rows = []
     for strategy, data in summary.items():
-        rows.append({
-            "Strategy": strategy.replace("_", " ").title(),
-            "Avg Wait (s)": f"{data['avg_wait_time']:.1f}",
-            "Utilization": f"{data['utilization']:.2f}",
-            "Alignment": f"{data['alignment']:.3f}",
-            "Gini": f"{data['fairness_gini']:.3f}",
-        })
+        rows.append(
+            {
+                "Strategy": strategy.replace("_", " ").title(),
+                "Avg Wait (s)": f"{data['avg_wait_time']:.1f}",
+                "Utilization": f"{data['utilization']:.2f}",
+                "Alignment": f"{data['alignment']:.3f}",
+                "Gini": f"{data['fairness_gini']:.3f}",
+            }
+        )
     return pd.DataFrame(rows)
 
 
 # ===================================================================
 # MAIN
 # ===================================================================
+
 
 def main() -> None:
     print("=" * 70)

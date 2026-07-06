@@ -4,6 +4,7 @@ Displays live participant, survey, route, GPS, and post-study data.
 
 Run: streamlit run src/api/admin_dashboard.py
 """
+
 from __future__ import annotations
 
 import os
@@ -27,14 +28,20 @@ st.set_page_config(
 
 # Turkish norms for OCEAN (0-1 scale, from Atak 2013 TIPI-TR)
 _TURKISH_NORMS: dict[str, float] = {
-    "openness": 0.68, "conscientiousness": 0.66,
-    "extraversion": 0.56, "agreeableness": 0.60,
-    "neuroticism": 0.48, "sensation_seeking": 0.52,
+    "openness": 0.68,
+    "conscientiousness": 0.66,
+    "extraversion": 0.56,
+    "agreeableness": 0.60,
+    "neuroticism": 0.48,
+    "sensation_seeking": 0.52,
 }
 _TRAIT_LABELS: dict[str, str] = {
-    "openness": "Openness", "conscientiousness": "Conscientiousness",
-    "extraversion": "Extraversion", "agreeableness": "Agreeableness",
-    "neuroticism": "Neuroticism", "sensation_seeking": "Sensation Seeking",
+    "openness": "Openness",
+    "conscientiousness": "Conscientiousness",
+    "extraversion": "Extraversion",
+    "agreeableness": "Agreeableness",
+    "neuroticism": "Neuroticism",
+    "sensation_seeking": "Sensation Seeking",
 }
 _NO_DATA = "Henüz veri yok."
 
@@ -42,6 +49,7 @@ _NO_DATA = "Henüz veri yok."
 # ---------------------------------------------------------------------------
 # Auth gate
 # ---------------------------------------------------------------------------
+
 
 def _check_auth() -> bool:
     admin_pw = os.environ.get("ADMIN_PASSWORD", "")
@@ -62,6 +70,7 @@ def _check_auth() -> bool:
 # Pages
 # ---------------------------------------------------------------------------
 
+
 def page_overview() -> None:
     """Page 1: Overview metrics."""
     st.title("Genel Bakış")
@@ -80,17 +89,20 @@ def page_overview() -> None:
 
     st.divider()
     st.subheader("A/B Group Balance")
-    ab_df = pd.DataFrame({
-        "Group": ["Persona", "Control"],
-        "Count": [overview["persona_count"], overview["control_count"]],
-    })
+    ab_df = pd.DataFrame(
+        {
+            "Group": ["Persona", "Control"],
+            "Count": [overview["persona_count"], overview["control_count"]],
+        }
+    )
     st.bar_chart(ab_df.set_index("Group"))
 
     archetypes = overview["archetypes"]
     if archetypes:
         st.subheader("Archetype Distribution")
         arch_df = pd.DataFrame(
-            list(archetypes.items()), columns=["Archetype", "Count"],
+            list(archetypes.items()),
+            columns=["Archetype", "Count"],
         )
         st.bar_chart(arch_df.set_index("Archetype"))
 
@@ -112,9 +124,12 @@ def page_survey() -> None:
     means = {_TRAIT_LABELS[k]: df[k].mean() for k in trait_keys if k in df}
     norms = {_TRAIT_LABELS[k]: _TURKISH_NORMS[k] for k in trait_keys}
 
-    comp_df = pd.DataFrame({
-        "Sample Mean": means, "Turkish Norm": norms,
-    })
+    comp_df = pd.DataFrame(
+        {
+            "Sample Mean": means,
+            "Turkish Norm": norms,
+        }
+    )
     st.bar_chart(comp_df)
     st.caption(f"n = {len(completed)} participants with completed surveys.")
 
@@ -219,10 +234,12 @@ def page_post_study() -> None:
     promoters = int((nps >= 9).sum())
     passives = int(((nps >= 7) & (nps < 9)).sum())
     detractors = int((nps < 7).sum())
-    nps_df = pd.DataFrame({
-        "Category": ["Promoter (9-10)", "Passive (7-8)", "Detractor (0-6)"],
-        "Count": [promoters, passives, detractors],
-    })
+    nps_df = pd.DataFrame(
+        {
+            "Category": ["Promoter (9-10)", "Passive (7-8)", "Detractor (0-6)"],
+            "Count": [promoters, passives, detractors],
+        }
+    )
     st.bar_chart(nps_df.set_index("Category"))
 
     total_nps = len(nps) or 1
@@ -239,13 +256,16 @@ st.sidebar.title("Rota Admin Panel")
 if not _check_auth():
     st.stop()
 
-page = st.sidebar.radio("Sayfa", [
-    "Genel Bakış",
-    "Anket Sonuçları",
-    "Rota Aktivitesi",
-    "GPS & Uyum",
-    "Çalışma Sonrası",
-])
+page = st.sidebar.radio(
+    "Sayfa",
+    [
+        "Genel Bakış",
+        "Anket Sonuçları",
+        "Rota Aktivitesi",
+        "GPS & Uyum",
+        "Çalışma Sonrası",
+    ],
+)
 
 _PAGES: dict[str, object] = {
     "Genel Bakış": page_overview,

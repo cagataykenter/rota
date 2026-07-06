@@ -26,8 +26,11 @@ TABLES_DIR = PROJECT_ROOT / "analysis" / "tables"
 CONFIG_DIR = PROJECT_ROOT / "data" / "config"
 
 ARCHETYPES = [
-    "Efficient Commuter", "Explorer", "Anxious Walker",
-    "Social Navigator", "Eco-Conscious",
+    "Efficient Commuter",
+    "Explorer",
+    "Anxious Walker",
+    "Social Navigator",
+    "Eco-Conscious",
 ]
 
 
@@ -35,8 +38,9 @@ def load_field_satisfaction() -> pd.DataFrame:
     """Load field satisfaction by archetype."""
     parts = pd.read_csv(FIELD_DIR / "participants.csv")
     survey = pd.read_csv(FIELD_DIR / "post_survey.csv")
-    merged = survey.merge(parts[["participant_id", "ab_group", "archetype"]],
-                          on="participant_id", how="left")
+    merged = survey.merge(
+        parts[["participant_id", "ab_group", "archetype"]], on="participant_id", how="left"
+    )
     custom_cols = [f"custom_{i}" for i in range(1, 6)]
     merged["satisfaction"] = merged[custom_cols].mean(axis=1)
     return merged
@@ -63,9 +67,15 @@ def build_comparison_table(
 
         row: dict = {
             "Archetype": arch,
-            "Field Satisfaction (Persona)": f"{f_pers['satisfaction'].mean():.2f}" if len(f_pers) else "N/A",
-            "Field Satisfaction (Control)": f"{f_ctrl['satisfaction'].mean():.2f}" if len(f_ctrl) else "N/A",
-            "Field Diff": f"{f_pers['satisfaction'].mean() - f_ctrl['satisfaction'].mean():.2f}" if len(f_pers) and len(f_ctrl) else "N/A",
+            "Field Satisfaction (Persona)": f"{f_pers['satisfaction'].mean():.2f}"
+            if len(f_pers)
+            else "N/A",
+            "Field Satisfaction (Control)": f"{f_ctrl['satisfaction'].mean():.2f}"
+            if len(f_ctrl)
+            else "N/A",
+            "Field Diff": f"{f_pers['satisfaction'].mean() - f_ctrl['satisfaction'].mean():.2f}"
+            if len(f_pers) and len(f_ctrl)
+            else "N/A",
         }
 
         if sim is not None and "cluster_label" in sim.columns:
@@ -133,15 +143,19 @@ def figure_synthesis_heatmap(comparison: pd.DataFrame) -> None:
     ax.set_xlabel("Satisfaction Difference (Persona - Control)", fontsize=12)
     ax.set_title(
         "Field Satisfaction Advantage by Archetype",
-        fontsize=14, fontweight="bold",
+        fontsize=14,
+        fontweight="bold",
     )
     ax.axvline(0, color="black", linewidth=0.8)
     ax.grid(True, alpha=0.2, axis="x")
 
     for bar, val in zip(bars, diffs, strict=False):
         ax.text(
-            bar.get_width() + 0.02, bar.get_y() + bar.get_height() / 2,
-            f"{val:+.2f}", va="center", fontsize=10,
+            bar.get_width() + 0.02,
+            bar.get_y() + bar.get_height() / 2,
+            f"{val:+.2f}",
+            va="center",
+            fontsize=10,
         )
 
     plt.tight_layout()
@@ -171,7 +185,8 @@ def figure_calibration_bars(calibration: dict) -> None:
     ax.set_ylabel("Alignment Score", fontsize=12)
     ax.set_title(
         "Pre- vs Post-Calibration Alignment by Archetype",
-        fontsize=14, fontweight="bold",
+        fontsize=14,
+        fontweight="bold",
     )
     ax.legend(fontsize=11)
     ax.grid(True, alpha=0.2, axis="y")
@@ -212,11 +227,11 @@ def main() -> None:
     print("\n[4/4] Computing calibration improvement...")
     calibration = compute_calibration_improvement(adjustments)
     for arch, vals in calibration.items():
-        print(f"  {arch}: {vals['pre_calibration']:.4f} -> {vals['post_calibration']:.4f} ({vals['improvement_pct']:+.2f}%)")
+        print(
+            f"  {arch}: {vals['pre_calibration']:.4f} -> {vals['post_calibration']:.4f} ({vals['improvement_pct']:+.2f}%)"
+        )
 
-    cal_df = pd.DataFrame([
-        {"Archetype": a, **v} for a, v in calibration.items()
-    ])
+    cal_df = pd.DataFrame([{"Archetype": a, **v} for a, v in calibration.items()])
     cal_df.to_csv(TABLES_DIR / "table_9_2_calibration.csv", index=False)
     figure_calibration_bars(calibration)
 

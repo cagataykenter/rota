@@ -25,6 +25,7 @@ st.set_page_config(
 # Data loading
 # ---------------------------------------------------------------------------
 
+
 @st.cache_resource
 def load_graph():
     """Load campus graph (cached)."""
@@ -48,6 +49,7 @@ def load_simulation_results():
         return None
 
     import pandas as pd
+
     return pd.read_csv(csv_files[0])
 
 
@@ -70,11 +72,13 @@ if graph is not None:
     # Extract node positions
     nodes_data = []
     for n, d in graph.nodes(data=True):
-        nodes_data.append({
-            "lon": float(d["x"]),
-            "lat": float(d["y"]),
-            "node_id": n,
-        })
+        nodes_data.append(
+            {
+                "lon": float(d["x"]),
+                "lat": float(d["y"]),
+                "node_id": n,
+            }
+        )
 
     # Extract edges as line segments
     edges_data = []
@@ -82,19 +86,21 @@ if graph is not None:
         u_data = graph.nodes[u]
         v_data = graph.nodes[v]
         scenic = d.get("scenic_score", 0.3)
-        edges_data.append({
-            "path": [
-                [float(u_data["x"]), float(u_data["y"])],
-                [float(v_data["x"]), float(v_data["y"])],
-            ],
-            "scenic": scenic,
-            "color": [
-                int(50 + 200 * (1 - scenic)),  # R
-                int(50 + 200 * scenic),          # G
-                100,                              # B
-                120,                              # A
-            ],
-        })
+        edges_data.append(
+            {
+                "path": [
+                    [float(u_data["x"]), float(u_data["y"])],
+                    [float(v_data["x"]), float(v_data["y"])],
+                ],
+                "scenic": scenic,
+                "color": [
+                    int(50 + 200 * (1 - scenic)),  # R
+                    int(50 + 200 * scenic),  # G
+                    100,  # B
+                    120,  # A
+                ],
+            }
+        )
 
     # Map layers
     node_layer = pdk.Layer(
@@ -127,11 +133,13 @@ if graph is not None:
     col1, col2 = st.columns([3, 1])
 
     with col1:
-        st.pydeck_chart(pdk.Deck(
-            layers=[edge_layer, node_layer],
-            initial_view_state=view,
-            map_style="mapbox://styles/mapbox/dark-v10",
-        ))
+        st.pydeck_chart(
+            pdk.Deck(
+                layers=[edge_layer, node_layer],
+                initial_view_state=view,
+                map_style="mapbox://styles/mapbox/dark-v10",
+            )
+        )
 
     with col2:
         st.metric("Nodes", graph.number_of_nodes())
@@ -139,7 +147,7 @@ if graph is not None:
         stairways = sum(1 for _, _, d in graph.edges(data=True) if d.get("is_steps"))
         st.metric("Stairways", stairways)
         total_len = sum(d.get("length", 0) for _, _, d in graph.edges(data=True))
-        st.metric("Total Length", f"{total_len/1000:.1f} km")
+        st.metric("Total Length", f"{total_len / 1000:.1f} km")
 
 else:
     st.warning("Campus graph not found. Run `scripts/download_campus_graph.py` first.")

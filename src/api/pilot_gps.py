@@ -190,8 +190,7 @@ def render_gps_tracker(
         raise ValueError("gps_token required for GPS tracker")
 
     html = (
-        _GPS_TRACKER_HTML
-        .replace("{{participant_id}}", _js_escape(participant_id))
+        _GPS_TRACKER_HTML.replace("{{participant_id}}", _js_escape(participant_id))
         .replace("{{route_choice_id}}", _js_escape(route_choice_id or ""))
         .replace("{{api_base_url}}", _js_escape(api_base_url))
         .replace("{{gps_token}}", _js_escape(gps_token))
@@ -207,10 +206,10 @@ def _js_escape(s: str) -> str:
     """
     return (
         s.replace("\\", "\\\\")
-         .replace('"', '\\"')
-         .replace("'", "\\'")
-         .replace("\n", "\\n")
-         .replace("\r", "\\r")
-         .replace("<", "\\u003c")
-         .replace(">", "\\u003e")
+        .replace('"', '\\"')
+        .replace("'", "\\'")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
     )

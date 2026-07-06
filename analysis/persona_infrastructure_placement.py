@@ -73,7 +73,9 @@ def compute_persona_demand(
 
 
 def run_placement_optimization(
-    graph, infra: dict, personas: list[PersonaProfile],
+    graph,
+    infra: dict,
+    personas: list[PersonaProfile],
 ) -> dict:
     """Run 3-scenario comparison: current vs uniform vs persona-demand."""
     n_zones = len(CAMPUS_ZONES)
@@ -91,7 +93,9 @@ def run_placement_optimization(
         # Scenario 1: Uniform demand (baseline)
         uniform_opt = InfrastructureOptimizer(graph)
         uniform_result = uniform_opt.optimize_facilities(
-            existing, n_facilities, mode,
+            existing,
+            n_facilities,
+            mode,
         )
 
         # Scenario 2: Persona-weighted demand
@@ -99,23 +103,23 @@ def run_placement_optimization(
         # Pad to match zone count
         if len(persona_weights) < n_zones:
             persona_weights = np.pad(
-                persona_weights, (0, n_zones - len(persona_weights)),
+                persona_weights,
+                (0, n_zones - len(persona_weights)),
             )
         persona_opt = InfrastructureOptimizer(
-            graph, demand_weights=persona_weights,
+            graph,
+            demand_weights=persona_weights,
         )
         persona_result = persona_opt.optimize_facilities(
-            existing, n_facilities, mode,
+            existing,
+            n_facilities,
+            mode,
         )
 
         results[mode] = {
             "current": [_placement_to_dict(p) for p in uniform_result.current],
-            "uniform_optimized": [
-                _placement_to_dict(p) for p in uniform_result.optimized
-            ],
-            "persona_optimized": [
-                _placement_to_dict(p) for p in persona_result.optimized
-            ],
+            "uniform_optimized": [_placement_to_dict(p) for p in uniform_result.optimized],
+            "persona_optimized": [_placement_to_dict(p) for p in persona_result.optimized],
             "current_coverage": uniform_result.current_coverage,
             "uniform_coverage": uniform_result.optimized_coverage,
             "persona_coverage": persona_result.optimized_coverage,
@@ -147,7 +151,10 @@ def _placement_to_dict(p: FacilityPlacement) -> dict:
 
 
 def fig_placement_map(
-    graph, results: dict, mode: str, infra: dict,
+    graph,
+    results: dict,
+    mode: str,
+    infra: dict,
 ) -> None:
     """Map showing current, uniform-optimized, persona-optimized."""
     fig, axes = plt.subplots(1, 3, figsize=(20, 8))
@@ -166,29 +173,42 @@ def fig_placement_map(
             ax.plot(
                 [ud.get("x", 0), vd.get("x", 0)],
                 [ud.get("y", 0), vd.get("y", 0)],
-                color="#E0E0E0", linewidth=0.3, alpha=0.5,
+                color="#E0E0E0",
+                linewidth=0.3,
+                alpha=0.5,
             )
 
         # Draw campus zones
         for zone in CAMPUS_ZONES:
-            ax.plot(zone.lon, zone.lat, "o", color="#9E9E9E",
-                    markersize=4, alpha=0.5)
+            ax.plot(zone.lon, zone.lat, "o", color="#9E9E9E", markersize=4, alpha=0.5)
 
         # Draw facilities
         placements = results[mode][key]
         for p in placements:
-            ax.plot(p["lon"], p["lat"], "D", color=color,
-                    markersize=10, markeredgecolor="white",
-                    markeredgewidth=1.5, zorder=5)
+            ax.plot(
+                p["lon"],
+                p["lat"],
+                "D",
+                color=color,
+                markersize=10,
+                markeredgecolor="white",
+                markeredgewidth=1.5,
+                zorder=5,
+            )
             # Draw 200m coverage radius (approximate)
             circle = plt.Circle(
-                (p["lon"], p["lat"]), 0.002,  # ~200m in degrees
-                fill=False, color=color, linewidth=1, alpha=0.4,
+                (p["lon"], p["lat"]),
+                0.002,  # ~200m in degrees
+                fill=False,
+                color=color,
+                linewidth=1,
+                alpha=0.4,
             )
             ax.add_patch(circle)
 
-        cov = results[mode].get(f"{key.split('_')[0]}_coverage",
-                                results[mode].get("current_coverage", 0))
+        cov = results[mode].get(
+            f"{key.split('_')[0]}_coverage", results[mode].get("current_coverage", 0)
+        )
         if key == "current":
             cov = results[mode]["current_coverage"]
         elif key == "uniform_optimized":
@@ -216,7 +236,8 @@ def fig_placement_map(
         f"Persona-Weighted Optimization\n"
         f"(Circles = 200m coverage radius, "
         f"Boğaziçi-calibrated personas, n=2000)",
-        fontsize=13, fontweight="bold",
+        fontsize=13,
+        fontweight="bold",
     )
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     path = OUTPUT_DIR / f"fig_infra_placement_{mode}.png"
@@ -255,8 +276,15 @@ def fig_demand_heatmap(
 
     for i in range(len(archetypes)):
         for j in range(len(modes_display)):
-            ax.text(j, i, f"{matrix[i, j]:.2f}", ha="center", va="center",
-                    fontsize=10, color="white" if matrix[i, j] > 0.25 else "black")
+            ax.text(
+                j,
+                i,
+                f"{matrix[i, j]:.2f}",
+                ha="center",
+                va="center",
+                fontsize=10,
+                color="white" if matrix[i, j] > 0.25 else "black",
+            )
 
     ax.set_xticks(range(len(modes_display)))
     ax.set_xticklabels([m.capitalize() for m in modes_display], fontsize=11)
@@ -267,9 +295,9 @@ def fig_demand_heatmap(
     cbar.set_label("Mode Preference (0-1)")
 
     ax.set_title(
-        "Mode Preference by Persona Archetype\n"
-        "(Boğaziçi-calibrated, n=2000 — WHO uses WHAT)",
-        fontsize=12, fontweight="bold",
+        "Mode Preference by Persona Archetype\n(Boğaziçi-calibrated, n=2000 — WHO uses WHAT)",
+        fontsize=12,
+        fontweight="bold",
     )
     plt.tight_layout()
     path = OUTPUT_DIR / "fig_infra_archetype_mode_demand.png"
@@ -291,19 +319,20 @@ def fig_coverage_comparison(results: dict) -> None:
     persona = [results[m]["persona_coverage"] for m in modes]
 
     fig, ax = plt.subplots(figsize=(9, 5))
-    ax.bar(x - width, current, width, label="Current", color="#F44336",
-           edgecolor="white")
-    ax.bar(x, uniform, width, label="Uniform-Demand Optimized",
-           color="#2196F3", edgecolor="white")
-    ax.bar(x + width, persona, width, label="Persona-Demand Optimized",
-           color="#4CAF50", edgecolor="white")
+    ax.bar(x - width, current, width, label="Current", color="#F44336", edgecolor="white")
+    ax.bar(x, uniform, width, label="Uniform-Demand Optimized", color="#2196F3", edgecolor="white")
+    ax.bar(
+        x + width,
+        persona,
+        width,
+        label="Persona-Demand Optimized",
+        color="#4CAF50",
+        edgecolor="white",
+    )
 
     for i in range(len(modes)):
-        for j, (vals, offset) in enumerate(
-            [(current, -width), (uniform, 0), (persona, width)]
-        ):
-            ax.text(i + offset, vals[i] + 0.01, f"{vals[i]:.3f}",
-                    ha="center", fontsize=9)
+        for j, (vals, offset) in enumerate([(current, -width), (uniform, 0), (persona, width)]):
+            ax.text(i + offset, vals[i] + 0.01, f"{vals[i]:.3f}", ha="center", fontsize=9)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
@@ -332,10 +361,14 @@ def generate_placement_report(results: dict) -> str:
     """Generate placement recommendation report with coordinates."""
     lines = []
     lines.append("# Persona-Driven Infrastructure Placement Recommendations\n")
-    lines.append("Based on Boğaziçi-calibrated personality distribution "
-                 "(n=26 Phase 1 → 2,000 synthetic agents)\n")
-    lines.append("Population: 46% Social Navigator, 42% Explorer, "
-                 "8% Efficient Commuter, 4% Eco-Conscious, 0% Anxious Walker\n")
+    lines.append(
+        "Based on Boğaziçi-calibrated personality distribution "
+        "(n=26 Phase 1 → 2,000 synthetic agents)\n"
+    )
+    lines.append(
+        "Population: 46% Social Navigator, 42% Explorer, "
+        "8% Efficient Commuter, 4% Eco-Conscious, 0% Anxious Walker\n"
+    )
     lines.append("---\n")
 
     for mode, label in [
@@ -356,8 +389,7 @@ def generate_placement_report(results: dict) -> str:
         lines.append("|---|------|-----|-----|-------------|")
         for i, p in enumerate(r["current"], 1):
             lines.append(
-                f"| {i} | {p['name']} | {p['lat']:.6f} | "
-                f"{p['lon']:.6f} | {p['demand_score']:.4f} |"
+                f"| {i} | {p['name']} | {p['lat']:.6f} | {p['lon']:.6f} | {p['demand_score']:.4f} |"
             )
 
         lines.append("\n### Persona-Optimized Locations\n")
@@ -419,7 +451,10 @@ def main() -> None:
     print("Generating Boğaziçi-calibrated personas (n=2000)...")
     rng = np.random.default_rng(42)
     personas = generate_synthetic_personas(
-        2000, rng=rng, means=BOGAZICI_MEANS, stds=BOGAZICI_STDS,
+        2000,
+        rng=rng,
+        means=BOGAZICI_MEANS,
+        stds=BOGAZICI_STDS,
     )
 
     print("\nRunning 3-scenario placement optimization...")
@@ -451,8 +486,9 @@ def main() -> None:
         r = results[mode]
         print(f"\n{mode.upper()} ({len(r['persona_optimized'])} facilities):")
         for p in r["persona_optimized"]:
-            print(f"  ({p['lat']:.5f}, {p['lon']:.5f}) — {p['name']} "
-                  f"[demand={p['demand_score']:.3f}]")
+            print(
+                f"  ({p['lat']:.5f}, {p['lon']:.5f}) — {p['name']} [demand={p['demand_score']:.3f}]"
+            )
     print("=" * 65)
 
 

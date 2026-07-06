@@ -32,15 +32,13 @@ def generate_pseudonym(code: str) -> str:
 def build_insert_sql(participants: list[dict]) -> str:
     """Build Supabase INSERT SQL for all participants."""
     lines = [
-        "INSERT INTO participants "
-        "(participant_code, pseudonym_id, ab_group)",
+        "INSERT INTO participants (participant_code, pseudonym_id, ab_group)",
         "VALUES",
     ]
     value_rows = []
     for p in participants:
         value_rows.append(
-            f"  ('{p['participant_code']}', '{p['pseudonym_id']}', "
-            f"'{p['ab_group']}')"
+            f"  ('{p['participant_code']}', '{p['pseudonym_id']}', '{p['ab_group']}')"
         )
     lines.append(",\n".join(value_rows) + ";")
     return "\n".join(lines)
@@ -67,19 +65,18 @@ def main() -> None:
     code_list = sorted(codes)
     for i, code in enumerate(code_list):
         ab_group = "persona" if i % 2 == 0 else "control"
-        participants.append({
-            "participant_code": code,
-            "pseudonym_id": generate_pseudonym(code),
-            "ab_group": ab_group,
-        })
+        participants.append(
+            {
+                "participant_code": code,
+                "pseudonym_id": generate_pseudonym(code),
+                "ab_group": ab_group,
+            }
+        )
 
     # Summary
     persona_n = sum(1 for p in participants if p["ab_group"] == "persona")
     control_n = sum(1 for p in participants if p["ab_group"] == "control")
-    print(
-        f"Generated {len(participants)} codes: "
-        f"{persona_n} persona, {control_n} control"
-    )
+    print(f"Generated {len(participants)} codes: {persona_n} persona, {control_n} control")
 
     # Write CSV
     output_path = Path(args.output)
@@ -100,10 +97,7 @@ def main() -> None:
     if args.dry_run:
         print("\n--- DRY RUN (first 10) ---")
         for p in participants[:10]:
-            print(
-                f"  {p['participant_code']}  {p['ab_group']:8s}  "
-                f"{p['pseudonym_id']}"
-            )
+            print(f"  {p['participant_code']}  {p['ab_group']:8s}  {p['pseudonym_id']}")
         return
 
     # Insert into Supabase

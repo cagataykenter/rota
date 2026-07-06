@@ -36,6 +36,7 @@ full_responses = st.tuples(*[likert] * TOTAL_ITEM_COUNT)
 # Reverse scoring
 # ---------------------------------------------------------------------------
 
+
 class TestReverseScore:
     def test_reverse_min_gives_max(self) -> None:
         assert _reverse_score(LIKERT_MIN) == LIKERT_MAX
@@ -55,6 +56,7 @@ class TestReverseScore:
 # ---------------------------------------------------------------------------
 # SurveyResponse validation
 # ---------------------------------------------------------------------------
+
 
 class TestSurveyResponse:
     def test_valid_response(self) -> None:
@@ -94,6 +96,7 @@ class TestSurveyResponse:
 # ---------------------------------------------------------------------------
 # TIPI-TR scoring
 # ---------------------------------------------------------------------------
+
 
 class TestScoreTIPITR:
     def test_all_midpoint_gives_half(self) -> None:
@@ -149,8 +152,11 @@ class TestScoreTIPITR:
     def test_returns_all_five_traits(self) -> None:
         scores = score_tipi_tr(tuple([4] * TIPI_ITEM_COUNT))
         expected_keys = {
-            "openness", "conscientiousness", "extraversion",
-            "agreeableness", "neuroticism",
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism",
         }
         assert set(scores.keys()) == expected_keys
 
@@ -179,6 +185,7 @@ class TestScoreTIPITR:
 # ---------------------------------------------------------------------------
 # Mobility item scoring
 # ---------------------------------------------------------------------------
+
 
 class TestScoreMobilityItems:
     def test_all_midpoint(self) -> None:
@@ -220,6 +227,7 @@ class TestScoreMobilityItems:
 # ---------------------------------------------------------------------------
 # Full pipeline: survey → persona → weights
 # ---------------------------------------------------------------------------
+
 
 class TestSurveyToPersona:
     def test_midpoint_survey(self) -> None:
@@ -265,15 +273,19 @@ class TestSurveyToPersona:
 
     @given(full_responses)
     @settings(max_examples=50)
-    def test_pipeline_always_produces_valid_output(
-        self, resp: tuple[int, ...]
-    ) -> None:
+    def test_pipeline_always_produces_valid_output(self, resp: tuple[int, ...]) -> None:
         survey = SurveyResponse(resp)
         result = survey_to_persona(survey)
 
         # Persona traits in [0, 1]
-        for trait in ["openness", "conscientiousness", "extraversion",
-                      "agreeableness", "neuroticism", "sensation_seeking"]:
+        for trait in [
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism",
+            "sensation_seeking",
+        ]:
             val = getattr(result.persona, trait)
             assert 0.0 <= val <= 1.0, f"{trait} = {val}"
 

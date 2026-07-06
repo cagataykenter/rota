@@ -35,8 +35,12 @@ CSV_PATH = PROJECT_ROOT / (
 OUTPUT_DIR = PROJECT_ROOT / "analysis" / "figures"
 TRAITS = ["O", "C", "E", "A", "N", "SS"]
 TRAIT_NAMES = [
-    "Openness", "Conscientiousness", "Extraversion",
-    "Agreeableness", "Neuroticism", "Sensation Seeking",
+    "Openness",
+    "Conscientiousness",
+    "Extraversion",
+    "Agreeableness",
+    "Neuroticism",
+    "Sensation Seeking",
 ]
 
 
@@ -66,9 +70,13 @@ def load_real_data(path: Path) -> dict:
             "scooter": int(row[21]),
         }
 
-        participants.append({
-            **ocean, "SS": ss, "modes": modes,
-        })
+        participants.append(
+            {
+                **ocean,
+                "SS": ss,
+                "modes": modes,
+            }
+        )
 
     return {"participants": participants, "n": len(participants)}
 
@@ -92,11 +100,16 @@ def load_synthetic_data(n: int = 2000, seed: int = 42) -> dict:
 
     participants = []
     for p in personas:
-        participants.append({
-            "O": p.openness, "C": p.conscientiousness,
-            "E": p.extraversion, "A": p.agreeableness,
-            "N": p.neuroticism, "SS": p.sensation_seeking,
-        })
+        participants.append(
+            {
+                "O": p.openness,
+                "C": p.conscientiousness,
+                "E": p.extraversion,
+                "A": p.agreeableness,
+                "N": p.neuroticism,
+                "SS": p.sensation_seeking,
+            }
+        )
     return {"participants": participants, "n": len(participants)}
 
 
@@ -118,7 +131,9 @@ def fig_trait_distributions(real: dict, synth: dict) -> None:
 
         parts = ax.violinplot(
             [real_vals, synth_vals],
-            positions=[0, 1], showmeans=True, showmedians=True,
+            positions=[0, 1],
+            showmeans=True,
+            showmedians=True,
             widths=0.7,
         )
         parts["bodies"][0].set_facecolor("#FF7043")
@@ -126,8 +141,13 @@ def fig_trait_distributions(real: dict, synth: dict) -> None:
         parts["bodies"][1].set_facecolor("#42A5F5")
         parts["bodies"][1].set_alpha(0.7)
 
-        ax.axhline(norm_mean, color="#4CAF50", linestyle="--",
-                   linewidth=1.5, label=f"Norm ({norm_mean:.2f})")
+        ax.axhline(
+            norm_mean,
+            color="#4CAF50",
+            linestyle="--",
+            linewidth=1.5,
+            label=f"Norm ({norm_mean:.2f})",
+        )
 
         ax.set_xticks([0, 1])
         ax.set_xticklabels(["Real\n(n=26)", "Synthetic\n(n=2000)"])
@@ -138,7 +158,8 @@ def fig_trait_distributions(real: dict, synth: dict) -> None:
 
     plt.suptitle(
         "Trait Distributions: Real Phase 1 vs Synthetic Personas vs Turkish Norms",
-        fontsize=13, fontweight="bold",
+        fontsize=13,
+        fontweight="bold",
     )
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     path = OUTPUT_DIR / "fig_real_vs_synthetic_traits.png"
@@ -160,9 +181,12 @@ def fig_archetype_comparison(real: dict, synth: dict) -> None:
         counts: dict[str, int] = {}
         for p in data["participants"]:
             persona = PersonaProfile(
-                openness=p["O"], conscientiousness=p["C"],
-                extraversion=p["E"], agreeableness=p["A"],
-                neuroticism=p["N"], sensation_seeking=p["SS"],
+                openness=p["O"],
+                conscientiousness=p["C"],
+                extraversion=p["E"],
+                agreeableness=p["A"],
+                neuroticism=p["N"],
+                sensation_seeking=p["SS"],
             )
             result = classifier.classify(persona)
             name = result.archetype.name
@@ -173,9 +197,7 @@ def fig_archetype_comparison(real: dict, synth: dict) -> None:
     real_dist = classify_all(real)
     synth_dist = classify_all(synth)
 
-    all_archetypes = sorted(
-        set(list(real_dist.keys()) + list(synth_dist.keys()))
-    )
+    all_archetypes = sorted(set(list(real_dist.keys()) + list(synth_dist.keys())))
     short_names = [a.replace("The ", "") for a in all_archetypes]
 
     x = np.arange(len(all_archetypes))
@@ -186,18 +208,26 @@ def fig_archetype_comparison(real: dict, synth: dict) -> None:
     real_vals = [real_dist.get(a, 0) for a in all_archetypes]
     synth_vals = [synth_dist.get(a, 0) for a in all_archetypes]
 
-    bars1 = ax.bar(x - width / 2, real_vals, width, label="Real (n=26)",
-                   color="#FF7043", edgecolor="white")
-    bars2 = ax.bar(x + width / 2, synth_vals, width, label="Synthetic (n=2000)",
-                   color="#42A5F5", edgecolor="white")
+    bars1 = ax.bar(
+        x - width / 2, real_vals, width, label="Real (n=26)", color="#FF7043", edgecolor="white"
+    )
+    bars2 = ax.bar(
+        x + width / 2,
+        synth_vals,
+        width,
+        label="Synthetic (n=2000)",
+        color="#42A5F5",
+        edgecolor="white",
+    )
 
     # Annotate percentages
     for bar_group in [bars1, bars2]:
         for bar in bar_group:
             h = bar.get_height()
             if h > 0.01:
-                ax.text(bar.get_x() + bar.get_width() / 2, h + 0.01,
-                        f"{h:.0%}", ha="center", fontsize=9)
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2, h + 0.01, f"{h:.0%}", ha="center", fontsize=9
+                )
 
     ax.set_xticks(x)
     ax.set_xticklabels(short_names, rotation=15, ha="right")
@@ -234,8 +264,7 @@ def fig_mode_preferences(real: dict) -> None:
 
     fig, ax = plt.subplots(figsize=(7, 5))
     x = np.arange(len(modes))
-    ax.bar(x, means, yerr=stds, capsize=5, color=colors,
-           edgecolor="white", width=0.5)
+    ax.bar(x, means, yerr=stds, capsize=5, color=colors, edgecolor="white", width=0.5)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("Preference (1-7 Likert)")
@@ -268,12 +297,23 @@ def fig_trait_means_comparison(real: dict, synth: dict) -> None:
     x = np.arange(len(TRAITS))
     width = 0.25
 
-    ax.bar(x - width, real_means, width, label="Real Phase 1 (n=26)",
-           color="#FF7043", edgecolor="white")
-    ax.bar(x, synth_means, width, label="Synthetic (n=2000)",
-           color="#42A5F5", edgecolor="white")
-    ax.bar(x + width, norm_means, width, label="Turkish Norms (Atak 2013)",
-           color="#4CAF50", edgecolor="white")
+    ax.bar(
+        x - width,
+        real_means,
+        width,
+        label="Real Phase 1 (n=26)",
+        color="#FF7043",
+        edgecolor="white",
+    )
+    ax.bar(x, synth_means, width, label="Synthetic (n=2000)", color="#42A5F5", edgecolor="white")
+    ax.bar(
+        x + width,
+        norm_means,
+        width,
+        label="Turkish Norms (Atak 2013)",
+        color="#4CAF50",
+        edgecolor="white",
+    )
 
     ax.set_xticks(x)
     ax.set_xticklabels(TRAIT_NAMES, rotation=20, ha="right")
@@ -301,8 +341,7 @@ def print_statistical_comparison(real: dict, synth: dict) -> None:
     print("REAL vs SYNTHETIC STATISTICAL COMPARISON")
     print("=" * 70)
     print(f"  Real: n={real['n']}  |  Synthetic: n={synth['n']}")
-    print(f"{'Trait':<22s} {'Real':>7s} {'Synth':>7s} {'Norm':>7s} "
-          f"{'R-S d':>7s} {'R-N d':>7s}")
+    print(f"{'Trait':<22s} {'Real':>7s} {'Synth':>7s} {'Norm':>7s} {'R-S d':>7s} {'R-N d':>7s}")
     print("-" * 70)
 
     for i, (trait, name) in enumerate(zip(TRAITS, TRAIT_NAMES)):
@@ -316,7 +355,7 @@ def print_statistical_comparison(real: dict, synth: dict) -> None:
 
         # Cohen's d: real vs norm
         norm_s = float(TURKISH_NORMS_STDS[i])
-        pooled_n = np.sqrt((r_vals.std() ** 2 + norm_s ** 2) / 2)
+        pooled_n = np.sqrt((r_vals.std() ** 2 + norm_s**2) / 2)
         d_rn = (r_vals.mean() - norm_m) / pooled_n if pooled_n > 0 else 0
 
         print(

@@ -24,10 +24,12 @@ class TestSimulationPipeline:
     def test_end_to_end_small_run(self, campus_graph) -> None:
         """Verify a complete simulation run with real graph."""
         personas = generate_synthetic_personas(
-            20, rng=np.random.default_rng(42),
+            20,
+            rng=np.random.default_rng(42),
         )
         model = CampusModel(
-            campus_graph, personas,
+            campus_graph,
+            personas,
             trips_per_agent=3,
             use_persona_routing=True,
             seed=42,
@@ -43,25 +45,31 @@ class TestSimulationPipeline:
         assert results["avg_alignment"] > 0
 
     def test_baseline_vs_persona_produces_different_alignment(
-        self, campus_graph,
+        self,
+        campus_graph,
     ) -> None:
         """Persona routing should produce different alignment than baseline."""
         personas = generate_synthetic_personas(
-            50, rng=np.random.default_rng(42),
+            50,
+            rng=np.random.default_rng(42),
         )
 
         # Baseline
         base = CampusModel(
-            campus_graph, personas,
-            use_persona_routing=False, seed=42,
+            campus_graph,
+            personas,
+            use_persona_routing=False,
+            seed=42,
         )
         base.run_day()
         base_align = base.get_results_summary()["avg_alignment"]
 
         # Persona-aware
         pers = CampusModel(
-            campus_graph, personas,
-            use_persona_routing=True, seed=42,
+            campus_graph,
+            personas,
+            use_persona_routing=True,
+            seed=42,
         )
         pers.run_day()
         pers_align = pers.get_results_summary()["avg_alignment"]
@@ -72,17 +80,22 @@ class TestSimulationPipeline:
     def test_reproducibility_with_seed(self, campus_graph) -> None:
         """Same seed should produce identical results."""
         personas = generate_synthetic_personas(
-            10, rng=np.random.default_rng(42),
+            10,
+            rng=np.random.default_rng(42),
         )
 
         model1 = CampusModel(
-            campus_graph, personas, seed=123,
+            campus_graph,
+            personas,
+            seed=123,
         )
         model1.run_day()
         r1 = model1.get_results_summary()
 
         model2 = CampusModel(
-            campus_graph, personas, seed=123,
+            campus_graph,
+            personas,
+            seed=123,
         )
         model2.run_day()
         r2 = model2.get_results_summary()

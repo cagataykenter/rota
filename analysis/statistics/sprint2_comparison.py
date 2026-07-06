@@ -42,12 +42,20 @@ def add_cluster_labels(agents: pd.DataFrame) -> pd.DataFrame:
     from sklearn.cluster import KMeans
 
     trait_cols = [
-        "persona_o", "persona_c", "persona_e",
-        "persona_a", "persona_n", "persona_ss",
+        "persona_o",
+        "persona_c",
+        "persona_e",
+        "persona_a",
+        "persona_n",
+        "persona_ss",
     ]
     persona_trait_cols = [
-        "openness", "conscientiousness", "extraversion",
-        "agreeableness", "neuroticism", "sensation_seeking",
+        "openness",
+        "conscientiousness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism",
+        "sensation_seeking",
     ]
 
     # Use the KMeans from the persona file to predict clusters
@@ -88,15 +96,17 @@ def run_statistical_tests(
         baseline_runs["avg_walk_time_s"],
         persona_runs["avg_walk_time_s"],
     )
-    results.append({
-        "Metric": "Avg Walk Time (s)",
-        "Baseline Mean": f"{baseline_runs['avg_walk_time_s'].mean():.1f}",
-        "Persona Mean": f"{persona_runs['avg_walk_time_s'].mean():.1f}",
-        "t-statistic": f"{t_stat:.3f}",
-        "p-value": f"{p_val:.4f}",
-        "Cohen's d": f"{d:.3f}",
-        "Significant": "Yes" if p_val < 0.05 else "No",
-    })
+    results.append(
+        {
+            "Metric": "Avg Walk Time (s)",
+            "Baseline Mean": f"{baseline_runs['avg_walk_time_s'].mean():.1f}",
+            "Persona Mean": f"{persona_runs['avg_walk_time_s'].mean():.1f}",
+            "t-statistic": f"{t_stat:.3f}",
+            "p-value": f"{p_val:.4f}",
+            "Cohen's d": f"{d:.3f}",
+            "Significant": "Yes" if p_val < 0.05 else "No",
+        }
+    )
 
     # 2. Alignment score: run-level means
     t_stat, p_val = stats.ttest_ind(
@@ -107,15 +117,17 @@ def run_statistical_tests(
         baseline_runs["avg_alignment"],
         persona_runs["avg_alignment"],
     )
-    results.append({
-        "Metric": "Avg Alignment Score",
-        "Baseline Mean": f"{baseline_runs['avg_alignment'].mean():.4f}",
-        "Persona Mean": f"{persona_runs['avg_alignment'].mean():.4f}",
-        "t-statistic": f"{t_stat:.3f}",
-        "p-value": f"{p_val:.4f}",
-        "Cohen's d": f"{d:.3f}",
-        "Significant": "Yes" if p_val < 0.05 else "No",
-    })
+    results.append(
+        {
+            "Metric": "Avg Alignment Score",
+            "Baseline Mean": f"{baseline_runs['avg_alignment'].mean():.4f}",
+            "Persona Mean": f"{persona_runs['avg_alignment'].mean():.4f}",
+            "t-statistic": f"{t_stat:.3f}",
+            "p-value": f"{p_val:.4f}",
+            "Cohen's d": f"{d:.3f}",
+            "Significant": "Yes" if p_val < 0.05 else "No",
+        }
+    )
 
     # 3. Agent-level alignment: pooled across all runs
     t_stat, p_val = stats.ttest_ind(
@@ -126,15 +138,17 @@ def run_statistical_tests(
         baseline_agents["avg_alignment"],
         persona_agents["avg_alignment"],
     )
-    results.append({
-        "Metric": "Agent Alignment (pooled)",
-        "Baseline Mean": f"{baseline_agents['avg_alignment'].mean():.4f}",
-        "Persona Mean": f"{persona_agents['avg_alignment'].mean():.4f}",
-        "t-statistic": f"{t_stat:.3f}",
-        "p-value": f"{p_val:.6f}",
-        "Cohen's d": f"{d:.3f}",
-        "Significant": "Yes" if p_val < 0.05 else "No",
-    })
+    results.append(
+        {
+            "Metric": "Agent Alignment (pooled)",
+            "Baseline Mean": f"{baseline_agents['avg_alignment'].mean():.4f}",
+            "Persona Mean": f"{persona_agents['avg_alignment'].mean():.4f}",
+            "t-statistic": f"{t_stat:.3f}",
+            "p-value": f"{p_val:.6f}",
+            "Cohen's d": f"{d:.3f}",
+            "Significant": "Yes" if p_val < 0.05 else "No",
+        }
+    )
 
     # 4. Distance comparison
     t_stat, p_val = stats.ttest_ind(
@@ -145,21 +159,23 @@ def run_statistical_tests(
         baseline_runs["avg_distance_m"],
         persona_runs["avg_distance_m"],
     )
-    results.append({
-        "Metric": "Avg Distance (m)",
-        "Baseline Mean": f"{baseline_runs['avg_distance_m'].mean():.1f}",
-        "Persona Mean": f"{persona_runs['avg_distance_m'].mean():.1f}",
-        "t-statistic": f"{t_stat:.3f}",
-        "p-value": f"{p_val:.4f}",
-        "Cohen's d": f"{d:.3f}",
-        "Significant": "Yes" if p_val < 0.05 else "No",
-    })
+    results.append(
+        {
+            "Metric": "Avg Distance (m)",
+            "Baseline Mean": f"{baseline_runs['avg_distance_m'].mean():.1f}",
+            "Persona Mean": f"{persona_runs['avg_distance_m'].mean():.1f}",
+            "t-statistic": f"{t_stat:.3f}",
+            "p-value": f"{p_val:.4f}",
+            "Cohen's d": f"{d:.3f}",
+            "Significant": "Yes" if p_val < 0.05 else "No",
+        }
+    )
 
     # 5. Per-cluster alignment improvement (persona only)
     if "cluster_label" in persona_agents.columns:
         for cluster in sorted(persona_agents["cluster_label"].dropna().unique()):
-            base_mask = (baseline_agents["cluster_label"] == cluster)
-            pers_mask = (persona_agents["cluster_label"] == cluster)
+            base_mask = baseline_agents["cluster_label"] == cluster
+            pers_mask = persona_agents["cluster_label"] == cluster
             if base_mask.sum() > 0 and pers_mask.sum() > 0:
                 t_stat, p_val = stats.ttest_ind(
                     baseline_agents.loc[base_mask, "avg_alignment"],
@@ -169,15 +185,17 @@ def run_statistical_tests(
                     baseline_agents.loc[base_mask, "avg_alignment"],
                     persona_agents.loc[pers_mask, "avg_alignment"],
                 )
-                results.append({
-                    "Metric": f"Alignment ({cluster})",
-                    "Baseline Mean": f"{baseline_agents.loc[base_mask, 'avg_alignment'].mean():.4f}",
-                    "Persona Mean": f"{persona_agents.loc[pers_mask, 'avg_alignment'].mean():.4f}",
-                    "t-statistic": f"{t_stat:.3f}",
-                    "p-value": f"{p_val:.6f}",
-                    "Cohen's d": f"{d:.3f}",
-                    "Significant": "Yes" if p_val < 0.05 else "No",
-                })
+                results.append(
+                    {
+                        "Metric": f"Alignment ({cluster})",
+                        "Baseline Mean": f"{baseline_agents.loc[base_mask, 'avg_alignment'].mean():.4f}",
+                        "Persona Mean": f"{persona_agents.loc[pers_mask, 'avg_alignment'].mean():.4f}",
+                        "t-statistic": f"{t_stat:.3f}",
+                        "p-value": f"{p_val:.6f}",
+                        "Cohen's d": f"{d:.3f}",
+                        "Significant": "Yes" if p_val < 0.05 else "No",
+                    }
+                )
 
     return pd.DataFrame(results)
 
@@ -206,10 +224,12 @@ def plot_alignment_by_cluster(agents: pd.DataFrame) -> None:
         data = [sub[sub["cluster_label"] == c]["avg_alignment"] for c in clusters]
 
         bp = ax.boxplot(
-            data, tick_labels=clusters, patch_artist=True,
+            data,
+            tick_labels=clusters,
+            patch_artist=True,
             medianprops={"color": "black", "linewidth": 2},
         )
-        for patch, color in zip(bp["boxes"], CLUSTER_COLORS[:len(clusters)], strict=False):
+        for patch, color in zip(bp["boxes"], CLUSTER_COLORS[: len(clusters)], strict=False):
             patch.set_facecolor(color)
             patch.set_alpha(0.6)
 
@@ -220,7 +240,8 @@ def plot_alignment_by_cluster(agents: pd.DataFrame) -> None:
 
     fig.suptitle(
         "Route-Persona Alignment by Cluster Type",
-        fontsize=15, fontweight="bold",
+        fontsize=15,
+        fontweight="bold",
     )
     plt.tight_layout()
     out = FIGURES_DIR / "alignment_by_cluster.png"
@@ -241,10 +262,22 @@ def plot_walk_time_comparison(summaries: pd.DataFrame) -> None:
 
     # Left: walk time distributions
     ax = axes[0]
-    ax.hist(baseline["avg_walk_time_s"], bins=15, alpha=0.6,
-            color="#3498db", label="Baseline", edgecolor="white")
-    ax.hist(persona["avg_walk_time_s"], bins=15, alpha=0.6,
-            color="#e74c3c", label="Persona", edgecolor="white")
+    ax.hist(
+        baseline["avg_walk_time_s"],
+        bins=15,
+        alpha=0.6,
+        color="#3498db",
+        label="Baseline",
+        edgecolor="white",
+    )
+    ax.hist(
+        persona["avg_walk_time_s"],
+        bins=15,
+        alpha=0.6,
+        color="#e74c3c",
+        label="Persona",
+        edgecolor="white",
+    )
     ax.set_xlabel("Average Walk Time (s)", fontsize=12)
     ax.set_ylabel("Frequency", fontsize=12)
     ax.set_title("Walk Time Distribution", fontsize=13, fontweight="bold")
@@ -253,10 +286,22 @@ def plot_walk_time_comparison(summaries: pd.DataFrame) -> None:
 
     # Right: alignment distributions
     ax = axes[1]
-    ax.hist(baseline["avg_alignment"], bins=15, alpha=0.6,
-            color="#3498db", label="Baseline", edgecolor="white")
-    ax.hist(persona["avg_alignment"], bins=15, alpha=0.6,
-            color="#e74c3c", label="Persona", edgecolor="white")
+    ax.hist(
+        baseline["avg_alignment"],
+        bins=15,
+        alpha=0.6,
+        color="#3498db",
+        label="Baseline",
+        edgecolor="white",
+    )
+    ax.hist(
+        persona["avg_alignment"],
+        bins=15,
+        alpha=0.6,
+        color="#e74c3c",
+        label="Persona",
+        edgecolor="white",
+    )
     ax.set_xlabel("Average Alignment Score", fontsize=12)
     ax.set_ylabel("Frequency", fontsize=12)
     ax.set_title("Alignment Score Distribution", fontsize=13, fontweight="bold")
@@ -265,7 +310,8 @@ def plot_walk_time_comparison(summaries: pd.DataFrame) -> None:
 
     fig.suptitle(
         "Baseline vs Persona-Aware Routing (30 Simulation Runs)",
-        fontsize=15, fontweight="bold",
+        fontsize=15,
+        fontweight="bold",
     )
     plt.tight_layout()
     out = FIGURES_DIR / "baseline_vs_persona_comparison.png"

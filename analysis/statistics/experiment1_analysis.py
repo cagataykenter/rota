@@ -43,23 +43,30 @@ CLUSTER_NAMES_SHORT = [
 ]
 TRAIT_LABELS = ["O", "C", "E", "A", "N", "SS"]
 TRAIT_FULL = [
-    "Openness", "Conscientiousness", "Extraversion",
-    "Agreeableness", "Neuroticism", "Sensation Seeking",
+    "Openness",
+    "Conscientiousness",
+    "Extraversion",
+    "Agreeableness",
+    "Neuroticism",
+    "Sensation Seeking",
 ]
 
 # Archetype centroids from classifier.py
-CENTROIDS = np.array([
-    [0.35, 0.80, 0.45, 0.55, 0.50, 0.30],  # Efficient Commuter
-    [0.80, 0.40, 0.60, 0.50, 0.35, 0.80],  # Explorer
-    [0.40, 0.55, 0.30, 0.55, 0.80, 0.20],  # Anxious Walker
-    [0.55, 0.50, 0.80, 0.75, 0.35, 0.55],  # Social Navigator
-    [0.60, 0.60, 0.50, 0.80, 0.40, 0.40],  # Eco-Conscious
-])
+CENTROIDS = np.array(
+    [
+        [0.35, 0.80, 0.45, 0.55, 0.50, 0.30],  # Efficient Commuter
+        [0.80, 0.40, 0.60, 0.50, 0.35, 0.80],  # Explorer
+        [0.40, 0.55, 0.30, 0.55, 0.80, 0.20],  # Anxious Walker
+        [0.55, 0.50, 0.80, 0.75, 0.35, 0.55],  # Social Navigator
+        [0.60, 0.60, 0.50, 0.80, 0.40, 0.40],  # Eco-Conscious
+    ]
+)
 
 
 # ---------------------------------------------------------------------------
 # Data loading
 # ---------------------------------------------------------------------------
+
 
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load run summaries and agent results."""
@@ -77,12 +84,20 @@ def assign_clusters(agents: pd.DataFrame) -> pd.DataFrame:
     """
     personas = pd.read_csv("data/campus/synthetic_personas.csv")
     trait_cols_ref = [
-        "openness", "conscientiousness", "extraversion",
-        "agreeableness", "neuroticism", "sensation_seeking",
+        "openness",
+        "conscientiousness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism",
+        "sensation_seeking",
     ]
     trait_cols_agent = [
-        "persona_o", "persona_c", "persona_e",
-        "persona_a", "persona_n", "persona_ss",
+        "persona_o",
+        "persona_c",
+        "persona_e",
+        "persona_a",
+        "persona_n",
+        "persona_ss",
     ]
 
     # Fit KMeans on reference personas
@@ -104,13 +119,14 @@ def assign_clusters(agents: pd.DataFrame) -> pd.DataFrame:
     agents.loc[persona_mask, "cluster_label"] = [label_map[c] for c in cluster_ids]
 
     # Propagate to baseline agents via (run_id, agent_id) match
-    persona_clusters = (
-        agents[persona_mask][["run_id", "agent_id", "cluster", "cluster_label"]]
-        .rename(columns={"cluster": "_cluster", "cluster_label": "_label"})
-    )
+    persona_clusters = agents[persona_mask][
+        ["run_id", "agent_id", "cluster", "cluster_label"]
+    ].rename(columns={"cluster": "_cluster", "cluster_label": "_label"})
     baseline_mask = agents["condition"] == "baseline"
     merged = agents[baseline_mask].merge(
-        persona_clusters, on=["run_id", "agent_id"], how="left",
+        persona_clusters,
+        on=["run_id", "agent_id"],
+        how="left",
     )
     agents.loc[baseline_mask, "cluster"] = merged["_cluster"].values
     agents.loc[baseline_mask, "cluster_label"] = merged["_label"].values
@@ -121,6 +137,7 @@ def assign_clusters(agents: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Statistics
 # ---------------------------------------------------------------------------
+
 
 def cohens_d(a: np.ndarray, b: np.ndarray) -> float:
     """Pooled-variance Cohen's d."""
@@ -156,34 +173,38 @@ def run_analysis(
         b_vals = pe[col].values
         t, p = stats.ttest_ind(a_vals, b_vals, equal_var=False)
         d = cohens_d(a_vals, b_vals)
-        rows.append({
-            "Metric": label,
-            "Level": "Run (n=30)",
-            "Baseline": f"{a_vals.mean():.2f} +/- {a_vals.std():.2f}",
-            "Persona": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
-            "Diff": f"{b_vals.mean() - a_vals.mean():+.2f}",
-            "t": f"{t:.3f}",
-            "p": f"{p:.6f}",
-            "d": f"{d:.3f}",
-            "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
-        })
+        rows.append(
+            {
+                "Metric": label,
+                "Level": "Run (n=30)",
+                "Baseline": f"{a_vals.mean():.2f} +/- {a_vals.std():.2f}",
+                "Persona": f"{b_vals.mean():.2f} +/- {b_vals.std():.2f}",
+                "Diff": f"{b_vals.mean() - a_vals.mean():+.2f}",
+                "t": f"{t:.3f}",
+                "p": f"{p:.6f}",
+                "d": f"{d:.3f}",
+                "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
+            }
+        )
 
     # --- Agent-level pooled alignment ---
     a_pool = base_agents["avg_alignment"].values
     b_pool = pers_agents["avg_alignment"].values
     t, p = stats.ttest_ind(a_pool, b_pool, equal_var=False)
     d = cohens_d(a_pool, b_pool)
-    rows.append({
-        "Metric": "Agent Alignment (pooled)",
-        "Level": f"Agent (n={len(a_pool):,})",
-        "Baseline": f"{a_pool.mean():.4f} +/- {a_pool.std():.4f}",
-        "Persona": f"{b_pool.mean():.4f} +/- {b_pool.std():.4f}",
-        "Diff": f"{b_pool.mean() - a_pool.mean():+.4f}",
-        "t": f"{t:.3f}",
-        "p": f"{p:.6f}",
-        "d": f"{d:.3f}",
-        "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
-    })
+    rows.append(
+        {
+            "Metric": "Agent Alignment (pooled)",
+            "Level": f"Agent (n={len(a_pool):,})",
+            "Baseline": f"{a_pool.mean():.4f} +/- {a_pool.std():.4f}",
+            "Persona": f"{b_pool.mean():.4f} +/- {b_pool.std():.4f}",
+            "Diff": f"{b_pool.mean() - a_pool.mean():+.4f}",
+            "t": f"{t:.3f}",
+            "p": f"{p:.6f}",
+            "d": f"{d:.3f}",
+            "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
+        }
+    )
 
     # --- Per-cluster alignment ---
     for cluster in sorted(pers_agents["cluster_label"].dropna().unique()):
@@ -192,17 +213,19 @@ def run_analysis(
         if len(ba_c) > 0 and len(pe_c) > 0:
             t, p = stats.ttest_ind(ba_c, pe_c, equal_var=False)
             d = cohens_d(ba_c, pe_c)
-            rows.append({
-                "Metric": f"  {cluster}",
-                "Level": f"Agent (n={len(ba_c):,})",
-                "Baseline": f"{ba_c.mean():.4f}",
-                "Persona": f"{pe_c.mean():.4f}",
-                "Diff": f"{pe_c.mean() - ba_c.mean():+.4f}",
-                "t": f"{t:.3f}",
-                "p": f"{p:.6f}",
-                "d": f"{d:.3f}",
-                "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
-            })
+            rows.append(
+                {
+                    "Metric": f"  {cluster}",
+                    "Level": f"Agent (n={len(ba_c):,})",
+                    "Baseline": f"{ba_c.mean():.4f}",
+                    "Persona": f"{pe_c.mean():.4f}",
+                    "Diff": f"{pe_c.mean() - ba_c.mean():+.4f}",
+                    "t": f"{t:.3f}",
+                    "p": f"{p:.6f}",
+                    "d": f"{d:.3f}",
+                    "Sig": "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns",
+                }
+            )
 
     return pd.DataFrame(rows)
 
@@ -232,6 +255,7 @@ def test_hypotheses(summaries: pd.DataFrame) -> dict[str, bool]:
 # Figures
 # ---------------------------------------------------------------------------
 
+
 def figure_5_1_radar(save: bool = True) -> None:
     """Figure 5.1: Persona cluster radar chart (5 archetypes, 6 traits)."""
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -256,7 +280,9 @@ def figure_5_1_radar(save: bool = True) -> None:
     ax.set_yticklabels(["0.2", "0.4", "0.6", "0.8"], fontsize=9, color="gray")
     ax.set_title(
         "Persona Archetype Profiles (OCEAN + Sensation Seeking)",
-        fontsize=13, fontweight="bold", pad=25,
+        fontsize=13,
+        fontweight="bold",
+        pad=25,
     )
     ax.legend(loc="upper right", bbox_to_anchor=(1.35, 1.1), fontsize=10)
 
@@ -298,16 +324,28 @@ def figure_5_2_alignment_bars(agents: pd.DataFrame, save: bool = True) -> None:
     fig.patch.set_facecolor("white")
 
     ax.bar(
-        x - width / 2, base_means, width,
-        yerr=base_sems, capsize=4,
-        label="Baseline", color=COLORS["baseline"], alpha=0.85,
-        edgecolor="white", linewidth=0.5,
+        x - width / 2,
+        base_means,
+        width,
+        yerr=base_sems,
+        capsize=4,
+        label="Baseline",
+        color=COLORS["baseline"],
+        alpha=0.85,
+        edgecolor="white",
+        linewidth=0.5,
     )
     ax.bar(
-        x + width / 2, pers_means, width,
-        yerr=pers_sems, capsize=4,
-        label="Persona-Weighted", color=COLORS["persona"], alpha=0.85,
-        edgecolor="white", linewidth=0.5,
+        x + width / 2,
+        pers_means,
+        width,
+        yerr=pers_sems,
+        capsize=4,
+        label="Persona-Weighted",
+        color=COLORS["persona"],
+        alpha=0.85,
+        edgecolor="white",
+        linewidth=0.5,
     )
 
     # Improvement annotations
@@ -318,7 +356,10 @@ def figure_5_2_alignment_bars(agents: pd.DataFrame, save: bool = True) -> None:
         ax.annotate(
             f"+{pct:.2f}%",
             (x[i], y_pos),
-            ha="center", fontsize=9, fontweight="bold", color="#2c3e50",
+            ha="center",
+            fontsize=9,
+            fontweight="bold",
+            color="#2c3e50",
         )
 
     short_labels = [c.replace("The ", "") for c in clusters]
@@ -327,7 +368,8 @@ def figure_5_2_alignment_bars(agents: pd.DataFrame, save: bool = True) -> None:
     ax.set_ylabel("Mean Alignment Score", fontsize=12)
     ax.set_title(
         "Route-Persona Alignment by Archetype (Baseline vs Persona)",
-        fontsize=14, fontweight="bold",
+        fontsize=14,
+        fontweight="bold",
     )
     ax.legend(fontsize=11)
     ax.grid(True, alpha=0.2, axis="y")
@@ -406,7 +448,9 @@ def figure_5_3_boxplot(summaries: pd.DataFrame, save: bool = True) -> None:
 
     fig.suptitle(
         "Experiment 1: Baseline vs Persona-Weighted Routing",
-        fontsize=15, fontweight="bold", y=1.02,
+        fontsize=15,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     if save:
@@ -419,6 +463,7 @@ def figure_5_3_boxplot(summaries: pd.DataFrame, save: bool = True) -> None:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     print("=" * 70)
@@ -451,8 +496,12 @@ def main() -> None:
     # Hypothesis testing
     print("\n  HYPOTHESIS TESTS:")
     hyp = test_hypotheses(summaries)
-    print(f"    H1: Alignment improvement >= 25%: {hyp['alignment_improvement_pct']:+.2f}% -> {'PASS' if hyp['alignment_target_met'] else 'FAIL'}")
-    print(f"    H2: Time increase <= 15%: {hyp['time_increase_pct']:+.2f}% -> {'PASS' if hyp['time_target_met'] else 'FAIL'}")
+    print(
+        f"    H1: Alignment improvement >= 25%: {hyp['alignment_improvement_pct']:+.2f}% -> {'PASS' if hyp['alignment_target_met'] else 'FAIL'}"
+    )
+    print(
+        f"    H2: Time increase <= 15%: {hyp['time_increase_pct']:+.2f}% -> {'PASS' if hyp['time_target_met'] else 'FAIL'}"
+    )
     print("\n    Note: Without elevation data, alignment improvement is modest.")
     print("    The SRTM N41E029 DEM will increase persona differentiation.")
 

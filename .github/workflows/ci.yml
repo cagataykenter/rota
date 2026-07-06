@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [main]
 
+# Cancel superseded runs on the same ref
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    name: lint + tests (py3.12)
+  quality:
+    name: lint + format + tests (py3.12)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +31,9 @@ jobs:
 
       - name: Ruff (lint)
         run: uv run ruff check .
+
+      - name: Ruff (format check)
+        run: uv run ruff format --check .
 
       - name: Pytest (unit + property-based; integration/slow excluded)
         run: uv run pytest -m "not integration and not slow" -q

@@ -25,14 +25,14 @@ class RouteAttributes:
     All values are in [0, 1]. Inversions applied in as_cost_vector().
     """
 
-    travel_time: float       # T(r): normalized travel time
-    scenic_score: float      # S(r): scenic quality (1 = very scenic)
-    elevation_gain: float    # E(r): normalized elevation gain
-    reliability: float       # R(r): schedule reliability (1 = very reliable)
-    carbon_emission: float   # K(r): normalized carbon emission
-    crowding_level: float    # W(r): crowding level (1 = very crowded)
+    travel_time: float  # T(r): normalized travel time
+    scenic_score: float  # S(r): scenic quality (1 = very scenic)
+    elevation_gain: float  # E(r): normalized elevation gain
+    reliability: float  # R(r): schedule reliability (1 = very reliable)
+    carbon_emission: float  # K(r): normalized carbon emission
+    crowding_level: float  # W(r): crowding level (1 = very crowded)
     weather_exposure: float  # X(r): weather exposure (1 = fully exposed)
-    safety_lighting: float   # L(r): lighting quality (1 = well-lit)
+    safety_lighting: float  # L(r): lighting quality (1 = well-lit)
 
     def __post_init__(self) -> None:
         for field_name in self.__dataclass_fields__:
@@ -48,16 +48,18 @@ class RouteAttributes:
         Direct (high = bad → high cost): time, elevation, carbon, crowding, weather.
         Order matches MobilityWeights.as_array().
         """
-        return np.array([
-            self.travel_time,
-            1.0 - self.scenic_score,
-            self.elevation_gain,
-            1.0 - self.reliability,
-            self.carbon_emission,
-            self.crowding_level,
-            self.weather_exposure,
-            1.0 - self.safety_lighting,
-        ])
+        return np.array(
+            [
+                self.travel_time,
+                1.0 - self.scenic_score,
+                self.elevation_gain,
+                1.0 - self.reliability,
+                self.carbon_emission,
+                self.crowding_level,
+                self.weather_exposure,
+                1.0 - self.safety_lighting,
+            ]
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,10 +162,10 @@ class MultiModalRouteAttributes:
     safety_lighting: float
 
     # Multi-modal extensions
-    monetary_cost: float      # normalized [0,1]
-    wait_time: float          # normalized [0,1]
-    transfer_count: int       # number of mode switches
-    co2_total_g: float        # absolute grams CO2
+    monetary_cost: float  # normalized [0,1]
+    wait_time: float  # normalized [0,1]
+    transfer_count: int  # number of mode switches
+    co2_total_g: float  # absolute grams CO2
     modes_used: tuple[str, ...]  # sequence of modes in trip
 
     def base_attributes(self) -> RouteAttributes:
@@ -189,8 +191,7 @@ def rank_routes(
     """Rank multiple routes by persona-weighted cost (ascending)."""
     weights = derive_weights(persona, config=config)
     costs = [
-        (i, compute_route_cost(route, persona, weights=weights))
-        for i, route in enumerate(routes)
+        (i, compute_route_cost(route, persona, weights=weights)) for i, route in enumerate(routes)
     ]
     costs.sort(key=lambda x: x[1].total)
     return costs

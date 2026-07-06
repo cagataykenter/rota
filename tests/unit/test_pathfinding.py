@@ -13,6 +13,7 @@ from src.routing.pathfinding import (
 
 # --- GraphStats tests ---
 
+
 class TestGraphStats:
     def test_compute_from_graph(self, campus_test_graph) -> None:
         stats = compute_graph_stats(campus_test_graph)
@@ -29,6 +30,7 @@ class TestGraphStats:
 
 
 # --- Shortest path tests ---
+
 
 class TestFindShortestPath:
     def test_finds_path(self, campus_test_graph, balanced_persona) -> None:
@@ -75,7 +77,10 @@ class TestFindShortestPath:
         assert 0.0 <= attrs.safety_lighting <= 1.0
 
     def test_anxious_takes_faster_route(
-        self, campus_test_graph, anxious_persona, adventurous_persona,
+        self,
+        campus_test_graph,
+        anxious_persona,
+        adventurous_persona,
     ) -> None:
         anxious_result = find_shortest_path(campus_test_graph, 1, 4, anxious_persona)
         adventurous_result = find_shortest_path(campus_test_graph, 1, 4, adventurous_persona)
@@ -86,6 +91,7 @@ class TestFindShortestPath:
 
 
 # --- Top-K paths tests ---
+
 
 class TestFindTopKPaths:
     def test_finds_multiple_paths(self, campus_test_graph, balanced_persona) -> None:
@@ -109,7 +115,10 @@ class TestFindTopKPaths:
         assert len(results) == 1
 
     def test_different_personas_different_rankings(
-        self, campus_test_graph, anxious_persona, adventurous_persona,
+        self,
+        campus_test_graph,
+        anxious_persona,
+        adventurous_persona,
     ) -> None:
         anxious_results = find_top_k_paths(campus_test_graph, 1, 4, anxious_persona, k=3)
         adventurous_results = find_top_k_paths(campus_test_graph, 1, 4, adventurous_persona, k=3)

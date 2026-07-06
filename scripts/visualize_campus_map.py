@@ -53,24 +53,25 @@ def main() -> None:
     folium.TileLayer("CartoDB positron", name="Light (CartoDB)").add_to(m)
     folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        attr="Esri", name="Satellite",
+        attr="Esri",
+        name="Satellite",
     ).add_to(m)
 
     # --- Highway type styling ---
     hw_style = {
-        "footway":        ("#2ecc71", 3, 0.8),
-        "steps":          ("#e74c3c", 5, 0.95),
-        "path":           ("#27ae60", 3, 0.8),
-        "pedestrian":     ("#16a085", 3, 0.8),
-        "residential":    ("#7f8c8d", 2, 0.5),
-        "service":        ("#95a5a6", 1.5, 0.4),
-        "tertiary":       ("#f39c12", 2, 0.6),
-        "secondary":      ("#e67e22", 2.5, 0.6),
-        "primary":        ("#d35400", 3, 0.6),
-        "primary_link":   ("#d35400", 2, 0.5),
+        "footway": ("#2ecc71", 3, 0.8),
+        "steps": ("#e74c3c", 5, 0.95),
+        "path": ("#27ae60", 3, 0.8),
+        "pedestrian": ("#16a085", 3, 0.8),
+        "residential": ("#7f8c8d", 2, 0.5),
+        "service": ("#95a5a6", 1.5, 0.4),
+        "tertiary": ("#f39c12", 2, 0.6),
+        "secondary": ("#e67e22", 2.5, 0.6),
+        "primary": ("#d35400", 3, 0.6),
+        "primary_link": ("#d35400", 2, 0.5),
         "secondary_link": ("#e67e22", 2, 0.5),
-        "living_street":  ("#3498db", 2, 0.7),
-        "unclassified":   ("#bdc3c7", 1.5, 0.4),
+        "living_street": ("#3498db", 2, 0.7),
+        "unclassified": ("#bdc3c7", 1.5, 0.4),
     }
 
     # --- Feature groups ---
@@ -116,7 +117,10 @@ def main() -> None:
         tooltip = name if name else hw
 
         line = folium.PolyLine(
-            coords, color=color, weight=weight, opacity=opacity,
+            coords,
+            color=color,
+            weight=weight,
+            opacity=opacity,
             popup=folium.Popup(popup_html, max_width=220),
             tooltip=tooltip,
         )
@@ -136,9 +140,10 @@ def main() -> None:
                 [mid_lat, mid_lon],
                 icon=folium.DivIcon(
                     html=f'<div style="font-size:9px; color:#333; white-space:nowrap; '
-                         f'background:rgba(255,255,255,0.7); padding:1px 3px; '
-                         f'border-radius:2px; pointer-events:none;">{name}</div>',
-                    icon_size=(0, 0), icon_anchor=(0, 0),
+                    f"background:rgba(255,255,255,0.7); padding:1px 3px; "
+                    f'border-radius:2px; pointer-events:none;">{name}</div>',
+                    icon_size=(0, 0),
+                    icon_anchor=(0, 0),
                 ),
             ).add_to(fg_road_names)
             road_names_placed.add(name)
@@ -189,7 +194,9 @@ def main() -> None:
                 folium.GeoJson(
                     {"type": "Feature", "geometry": geo_json, "properties": {}},
                     style_function=lambda _, c=color: {
-                        "fillColor": c, "color": "#555", "weight": 0.8,
+                        "fillColor": c,
+                        "color": "#555",
+                        "weight": 0.8,
                         "fillOpacity": 0.5,
                     },
                     popup=folium.Popup(popup_html, max_width=250),
@@ -206,11 +213,12 @@ def main() -> None:
                         [centroid.y, centroid.x],
                         icon=folium.DivIcon(
                             html=f'<div style="font-size:10px; font-weight:bold; color:#2c3e50; '
-                                 f'white-space:nowrap; background:rgba(255,255,255,0.85); '
-                                 f'padding:2px 5px; border-radius:3px; border:1px solid {color}; '
-                                 f'pointer-events:none; transform:translate(-50%,-50%);">'
-                                 f'{display}</div>',
-                            icon_size=(0, 0), icon_anchor=(0, 0),
+                            f"white-space:nowrap; background:rgba(255,255,255,0.85); "
+                            f"padding:2px 5px; border-radius:3px; border:1px solid {color}; "
+                            f'pointer-events:none; transform:translate(-50%,-50%);">'
+                            f"{display}</div>",
+                            icon_size=(0, 0),
+                            icon_anchor=(0, 0),
                         ),
                     ).add_to(fg_named_buildings)
             except Exception:

@@ -20,14 +20,22 @@ from src.routing.pathfinding import RouteResult
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_simple_graph() -> nx.MultiDiGraph:
     """Create a small connected graph for model testing."""
     G = nx.MultiDiGraph()
     coords = [
-        (29.050, 41.084), (29.049, 41.084), (29.044, 41.087),
-        (29.045, 41.087), (29.051, 41.089), (29.042, 41.086),
-        (29.043, 41.088), (29.047, 41.085), (29.051, 41.083),
-        (29.050, 41.079), (29.042, 41.090),
+        (29.050, 41.084),
+        (29.049, 41.084),
+        (29.044, 41.087),
+        (29.045, 41.087),
+        (29.051, 41.089),
+        (29.042, 41.086),
+        (29.043, 41.088),
+        (29.047, 41.085),
+        (29.051, 41.083),
+        (29.050, 41.079),
+        (29.042, 41.090),
     ]
     for i, (x, y) in enumerate(coords):
         G.add_node(i, x=x, y=y, elevation=10.0)
@@ -36,9 +44,16 @@ def _make_simple_graph() -> nx.MultiDiGraph:
         for j in range(len(coords)):
             if i != j:
                 G.add_edge(
-                    i, j, key=0, length=200.0, walk_time_s=160.0,
-                    grade=0.05, highway="footway", scenic_score=0.5,
-                    crowding_level=0.3, weather_exposure=0.9,
+                    i,
+                    j,
+                    key=0,
+                    length=200.0,
+                    walk_time_s=160.0,
+                    grade=0.05,
+                    highway="footway",
+                    scenic_score=0.5,
+                    crowding_level=0.3,
+                    weather_exposure=0.9,
                     safety_lighting=0.5,
                 )
     G.graph["crs"] = "EPSG:4326"
@@ -46,7 +61,8 @@ def _make_simple_graph() -> nx.MultiDiGraph:
 
 
 def _make_route_result(
-    path: list[int] | None = None, cost: float = 0.5,
+    path: list[int] | None = None,
+    cost: float = 0.5,
 ) -> RouteResult:
     """Create a minimal RouteResult for testing."""
     from src.core.cost_function import RouteAttributes
@@ -59,9 +75,14 @@ def _make_route_result(
         avg_scenic_score=0.5,
         steps_count=0,
         attributes=RouteAttributes(
-            travel_time=0.5, scenic_score=0.5, elevation_gain=0.3,
-            reliability=0.8, carbon_emission=0.2, crowding_level=0.3,
-            weather_exposure=0.9, safety_lighting=0.5,
+            travel_time=0.5,
+            scenic_score=0.5,
+            elevation_gain=0.3,
+            reliability=0.8,
+            carbon_emission=0.2,
+            crowding_level=0.3,
+            weather_exposure=0.9,
+            safety_lighting=0.5,
         ),
         persona_cost=cost,
     )
@@ -70,6 +91,7 @@ def _make_route_result(
 # ---------------------------------------------------------------------------
 # _apply_reranking
 # ---------------------------------------------------------------------------
+
 
 class TestApplyReranking:
     def test_returns_highest_scored_route(self) -> None:
@@ -105,6 +127,7 @@ class TestApplyReranking:
 # _avg_alignment
 # ---------------------------------------------------------------------------
 
+
 class TestAvgAlignment:
     def test_returns_zero_when_no_scores(self) -> None:
         model = MagicMock()
@@ -127,6 +150,7 @@ class TestAvgAlignment:
 # ---------------------------------------------------------------------------
 # LLMCampusModel creation (use_llm=False to avoid OpenAI)
 # ---------------------------------------------------------------------------
+
 
 class TestLLMCampusModelCreation:
     def test_creates_correct_number_of_agents(self) -> None:
@@ -155,6 +179,7 @@ class TestLLMCampusModelCreation:
 # ---------------------------------------------------------------------------
 # LLMCampusModel stepping (no LLM)
 # ---------------------------------------------------------------------------
+
 
 class TestLLMCampusModelStep:
     def test_step_increments_minute(self) -> None:
@@ -195,6 +220,7 @@ class TestLLMCampusModelStep:
 # LLMCampusModel with mocked LLM
 # ---------------------------------------------------------------------------
 
+
 class TestLLMCampusModelWithMockedLLM:
     def test_call_llm_sync_increments_counter(self) -> None:
         G = _make_simple_graph()
@@ -212,14 +238,20 @@ class TestLLMCampusModelWithMockedLLM:
         mock_reranker.rerank = AsyncMock(return_value=mock_result)
 
         model = LLMCampusModel(
-            G, personas, use_llm=True, seed=42, reranker=mock_reranker,
+            G,
+            personas,
+            use_llm=True,
+            seed=42,
+            reranker=mock_reranker,
         )
         routes = [_make_route_result()]
         persona = personas[0]
         archetype = MagicMock()
         context = RoutingContext(
-            weather="sunny", temperature_c=25.0,
-            time_of_day="10:00", is_dark=False,
+            weather="sunny",
+            temperature_c=25.0,
+            time_of_day="10:00",
+            is_dark=False,
         )
         result = model.call_llm_sync(routes, persona, archetype, context)
         assert model.llm_calls == 1
@@ -232,14 +264,20 @@ class TestLLMCampusModelWithMockedLLM:
         mock_reranker.rerank = AsyncMock(side_effect=RuntimeError("API down"))
 
         model = LLMCampusModel(
-            G, personas, use_llm=True, seed=42, reranker=mock_reranker,
+            G,
+            personas,
+            use_llm=True,
+            seed=42,
+            reranker=mock_reranker,
         )
         routes = [_make_route_result()]
         persona = personas[0]
         archetype = MagicMock()
         context = RoutingContext(
-            weather="rainy", temperature_c=10.0,
-            time_of_day="20:00", is_dark=True,
+            weather="rainy",
+            temperature_c=10.0,
+            time_of_day="20:00",
+            is_dark=True,
         )
         result = model.call_llm_sync(routes, persona, archetype, context)
         assert model.llm_calls == 1
@@ -250,6 +288,7 @@ class TestLLMCampusModelWithMockedLLM:
 # Results summary
 # ---------------------------------------------------------------------------
 
+
 class TestGetResultsSummary:
     def test_summary_fields_present(self) -> None:
         G = _make_simple_graph()
@@ -258,10 +297,16 @@ class TestGetResultsSummary:
         model.run_day()
         summary = model.get_results_summary()
         expected_keys = {
-            "n_agents", "total_trips", "completed_trips",
-            "avg_walk_time_s", "std_walk_time_s",
-            "avg_alignment", "std_alignment",
-            "llm_calls", "cache_hit_rate", "cache_size",
+            "n_agents",
+            "total_trips",
+            "completed_trips",
+            "avg_walk_time_s",
+            "std_walk_time_s",
+            "avg_alignment",
+            "std_alignment",
+            "llm_calls",
+            "cache_hit_rate",
+            "cache_size",
         }
         assert expected_keys.issubset(summary.keys())
 

@@ -153,20 +153,28 @@ def classify_edges(graph: nx.MultiDiGraph) -> list[EdgeClassification]:
             scooter_reason = f"sustained grade {grade:.1f}% > 10% ({length:.0f}m)"
 
         # Shuttle suitability
-        road_types = {"primary", "secondary", "tertiary", "residential",
-                      "service", "unclassified"}
+        road_types = {"primary", "secondary", "tertiary", "residential", "service", "unclassified"}
         shuttle_ok = highway in road_types and not is_stairs and grade <= 8.0
 
         # Car suitability
         car_ok = highway in road_types and not is_stairs
 
-        results.append(EdgeClassification(
-            u=u, v=v, length_m=length, grade_pct=grade,
-            is_stairs=is_stairs, highway_type=highway,
-            bike_suitable=bike_ok, scooter_suitable=scooter_ok,
-            shuttle_suitable=shuttle_ok, car_suitable=car_ok,
-            bike_reason=bike_reason, scooter_reason=scooter_reason,
-        ))
+        results.append(
+            EdgeClassification(
+                u=u,
+                v=v,
+                length_m=length,
+                grade_pct=grade,
+                is_stairs=is_stairs,
+                highway_type=highway,
+                bike_suitable=bike_ok,
+                scooter_suitable=scooter_ok,
+                shuttle_suitable=shuttle_ok,
+                car_suitable=car_ok,
+                bike_reason=bike_reason,
+                scooter_reason=scooter_reason,
+            )
+        )
 
     return results
 
@@ -234,13 +242,17 @@ def fig_suitability_map(
             ax.plot(
                 [u_data.get("x", 0), v_data.get("x", 0)],
                 [u_data.get("y", 0), v_data.get("y", 0)],
-                color="#BDBDBD", linewidth=0.5, alpha=0.5,
+                color="#BDBDBD",
+                linewidth=0.5,
+                alpha=0.5,
             )
 
     # Plot suitable edges (colored)
     colors = {
-        "bicycle": "#2196F3", "scooter": "#FF9800",
-        "shuttle": "#9C27B0", "car": "#F44336",
+        "bicycle": "#2196F3",
+        "scooter": "#FF9800",
+        "shuttle": "#9C27B0",
+        "car": "#F44336",
     }
     for e in classifications:
         if getattr(e, field):
@@ -249,7 +261,9 @@ def fig_suitability_map(
             ax.plot(
                 [u_data.get("x", 0), v_data.get("x", 0)],
                 [u_data.get("y", 0), v_data.get("y", 0)],
-                color=colors.get(mode, "#4CAF50"), linewidth=1.2, alpha=0.8,
+                color=colors.get(mode, "#4CAF50"),
+                linewidth=1.2,
+                alpha=0.8,
             )
 
     # Sub-campus labels (from harita.bogazici.edu.tr /noktalar)
@@ -261,10 +275,13 @@ def fig_suitability_map(
     ]
     for name, lat, lon in subcampuses:
         ax.annotate(
-            name, (lon, lat), fontsize=9, fontweight="bold",
-            color="#212121", ha="center",
-            bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#616161",
-                      alpha=0.9, linewidth=1),
+            name,
+            (lon, lat),
+            fontsize=9,
+            fontweight="bold",
+            color="#212121",
+            ha="center",
+            bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#616161", alpha=0.9, linewidth=1),
             zorder=15,
         )
 
@@ -295,8 +312,12 @@ def fig_suitability_map(
     for name, lat, lon in buildings:
         ax.plot(lon, lat, "s", color="#424242", markersize=3, zorder=12)
         ax.annotate(
-            name, (lon, lat), fontsize=5.5, color="#424242",
-            xytext=(3, 3), textcoords="offset points",
+            name,
+            (lon, lat),
+            fontsize=5.5,
+            color="#424242",
+            xytext=(3, 3),
+            textcoords="offset points",
             zorder=13,
         )
 
@@ -333,22 +354,39 @@ def _plot_infra_points(ax, infra: dict, mode: str) -> None:
         for route in infra[key]:
             lats = [s["lat"] for s in route["stops"]]
             lons = [s["lon"] for s in route["stops"]]
-            ax.plot(lons, lats, "D-", color="#9C27B0", markersize=6,
-                    linewidth=2, alpha=0.8, label=route["name"])
+            ax.plot(
+                lons,
+                lats,
+                "D-",
+                color="#9C27B0",
+                markersize=6,
+                linewidth=2,
+                alpha=0.8,
+                label=route["name"],
+            )
             for stop in route["stops"]:
-                ax.annotate(stop["name"], (stop["lon"], stop["lat"]),
-                           fontsize=6, alpha=0.7)
+                ax.annotate(stop["name"], (stop["lon"], stop["lat"]), fontsize=6, alpha=0.7)
         ax.legend(fontsize=8)
     else:
-        markers = {"bike_stations": "^", "scooter_docks": "s",
-                   "parking_lots": "P"}
+        markers = {"bike_stations": "^", "scooter_docks": "s", "parking_lots": "P"}
         for point in infra[key]:
-            ax.plot(point["lon"], point["lat"],
-                    markers.get(key, "o"), color="red", markersize=8,
-                    markeredgecolor="white", markeredgewidth=1.5)
-            ax.annotate(point["name"], (point["lon"], point["lat"]),
-                       fontsize=6, alpha=0.7, xytext=(3, 3),
-                       textcoords="offset points")
+            ax.plot(
+                point["lon"],
+                point["lat"],
+                markers.get(key, "o"),
+                color="red",
+                markersize=8,
+                markeredgecolor="white",
+                markeredgewidth=1.5,
+            )
+            ax.annotate(
+                point["name"],
+                (point["lon"], point["lat"]),
+                fontsize=6,
+                alpha=0.7,
+                xytext=(3, 3),
+                textcoords="offset points",
+            )
 
 
 def fig_suitability_summary(summary: dict) -> None:
@@ -364,10 +402,24 @@ def fig_suitability_summary(summary: dict) -> None:
     width = 0.35
 
     fig, ax = plt.subplots(figsize=(9, 5))
-    ax.bar(x - width / 2, edge_pcts, width, label="By edge count",
-           color=colors, alpha=0.7, edgecolor="white")
-    ax.bar(x + width / 2, length_pcts, width, label="By network length",
-           color=colors, alpha=1.0, edgecolor="white")
+    ax.bar(
+        x - width / 2,
+        edge_pcts,
+        width,
+        label="By edge count",
+        color=colors,
+        alpha=0.7,
+        edgecolor="white",
+    )
+    ax.bar(
+        x + width / 2,
+        length_pcts,
+        width,
+        label="By network length",
+        color=colors,
+        alpha=1.0,
+        edgecolor="white",
+    )
 
     for i, (ep, lp) in enumerate(zip(edge_pcts, length_pcts)):
         ax.text(i - width / 2, ep + 1, f"{ep:.0f}%", ha="center", fontsize=9)
@@ -400,14 +452,14 @@ def fig_grade_distribution(classifications: list[EdgeClassification]) -> None:
     ax.hist(grades, bins=30, color="#78909C", edgecolor="white", alpha=0.8)
 
     # Mode thresholds
-    ax.axvline(5.0, color="#2196F3", linestyle="--", linewidth=2,
-               label="Bicycle max sustained (5%)")
-    ax.axvline(8.0, color="#2196F3", linestyle=":", linewidth=2,
-               label="Bicycle max short (8%)")
-    ax.axvline(10.0, color="#FF9800", linestyle="--", linewidth=2,
-               label="Scooter max sustained (10%)")
-    ax.axvline(15.0, color="#FF9800", linestyle=":", linewidth=2,
-               label="Scooter max short (15%)")
+    ax.axvline(
+        5.0, color="#2196F3", linestyle="--", linewidth=2, label="Bicycle max sustained (5%)"
+    )
+    ax.axvline(8.0, color="#2196F3", linestyle=":", linewidth=2, label="Bicycle max short (8%)")
+    ax.axvline(
+        10.0, color="#FF9800", linestyle="--", linewidth=2, label="Scooter max sustained (10%)"
+    )
+    ax.axvline(15.0, color="#FF9800", linestyle=":", linewidth=2, label="Scooter max short (15%)")
 
     ax.set_xlabel("Edge Grade (%)")
     ax.set_ylabel("Number of Edges")
@@ -458,10 +510,8 @@ def generate_design_report(
 
     # Suitability summary
     report.append("\n## 2. Network Suitability Analysis\n")
-    report.append("| Mode | Suitable Edges | Total | % Edges | "
-                  "Suitable Length (m) | % Length |")
-    report.append("|------|---------------|-------|---------|"
-                  "-------------------|---------|")
+    report.append("| Mode | Suitable Edges | Total | % Edges | Suitable Length (m) | % Length |")
+    report.append("|------|---------------|-------|---------|-------------------|---------|")
     for mode in ["bicycle", "scooter", "shuttle", "car"]:
         s = summary[mode]
         report.append(
@@ -504,54 +554,71 @@ def _generate_recommendations(summary: dict, opt_results: dict) -> str:
 
     bike_pct = summary["bicycle"]["suitable_pct"]
     lines.append("### Bicycle Infrastructure")
-    lines.append(f"- **Network coverage:** Only {bike_pct:.0f}% of campus "
-                 f"edges are suitable for cycling")
-    lines.append("- **Primary constraint:** Steep grades (>5% sustained, "
-                 ">8% short) and 84 stairway segments")
-    lines.append("- **Recommendation:** Concentrate bike lanes on flat "
-                 "corridors (South Campus waterfront, North Campus plateau)")
-    lines.append("- **NOT recommended:** Hillside connectors between "
-                 "South and North campuses")
-    lines.append("- **Design standard:** AASHTO Class II bike lane, "
-                 "1.5m min width, max 5% sustained grade\n")
+    lines.append(
+        f"- **Network coverage:** Only {bike_pct:.0f}% of campus edges are suitable for cycling"
+    )
+    lines.append(
+        "- **Primary constraint:** Steep grades (>5% sustained, >8% short) and 84 stairway segments"
+    )
+    lines.append(
+        "- **Recommendation:** Concentrate bike lanes on flat "
+        "corridors (South Campus waterfront, North Campus plateau)"
+    )
+    lines.append("- **NOT recommended:** Hillside connectors between South and North campuses")
+    lines.append(
+        "- **Design standard:** AASHTO Class II bike lane, 1.5m min width, max 5% sustained grade\n"
+    )
 
     scooter_pct = summary["scooter"]["suitable_pct"]
     lines.append("### E-Scooter Infrastructure")
-    lines.append(f"- **Network coverage:** {scooter_pct:.0f}% of campus "
-                 f"edges are suitable (electric motors handle grades)")
+    lines.append(
+        f"- **Network coverage:** {scooter_pct:.0f}% of campus "
+        f"edges are suitable (electric motors handle grades)"
+    )
     lines.append("- **Dock placement:** 300m spacing per NACTO guidelines")
-    lines.append("- **Recommendation:** Scooter docks at every major "
-                 "building cluster + hillside connectors")
-    lines.append("- **Priority zones:** South Gate, Engineering, "
-                 "Cafeteria, North Gate (high-traffic connectors)")
-    lines.append("- **Design standard:** Level docking area 2x3m, "
-                 "charging station, 200m max walking distance\n")
+    lines.append(
+        "- **Recommendation:** Scooter docks at every major building cluster + hillside connectors"
+    )
+    lines.append(
+        "- **Priority zones:** South Gate, Engineering, "
+        "Cafeteria, North Gate (high-traffic connectors)"
+    )
+    lines.append(
+        "- **Design standard:** Level docking area 2x3m, "
+        "charging station, 200m max walking distance\n"
+    )
 
     shuttle_pct = summary["shuttle"]["suitable_pct"]
     lines.append("### Shuttle System")
-    lines.append(f"- **Road network:** {shuttle_pct:.0f}% of edges are "
-                 f"road-type suitable for shuttle")
-    lines.append("- **Current:** 2 routes (South-North Ring, "
-                 "Hisar Connector)")
-    lines.append("- **Recommendation:** Maintain current routing; "
-                 "add sheltered waiting areas at stops")
-    lines.append("- **Design standard:** 12m turning radius, "
-                 "ADA-accessible stops, 15-min frequency\n")
+    lines.append(
+        f"- **Road network:** {shuttle_pct:.0f}% of edges are road-type suitable for shuttle"
+    )
+    lines.append("- **Current:** 2 routes (South-North Ring, Hisar Connector)")
+    lines.append(
+        "- **Recommendation:** Maintain current routing; add sheltered waiting areas at stops"
+    )
+    lines.append(
+        "- **Design standard:** 12m turning radius, ADA-accessible stops, 15-min frequency\n"
+    )
 
     lines.append("### Pedestrian Improvements")
-    lines.append("- **Lighting priority:** Edges with safety_lighting "
-                 "< 0.3 on corridors used by Anxious Walker archetype")
-    lines.append("- **Stairway upgrades:** Handrails on all 84 stairway "
-                 "segments per TSE standards")
-    lines.append("- **Recommendation:** Install lighting sensors on "
-                 "5 lowest-lit corridors between academic buildings\n")
+    lines.append(
+        "- **Lighting priority:** Edges with safety_lighting "
+        "< 0.3 on corridors used by Anxious Walker archetype"
+    )
+    lines.append("- **Stairway upgrades:** Handrails on all 84 stairway segments per TSE standards")
+    lines.append(
+        "- **Recommendation:** Install lighting sensors on "
+        "5 lowest-lit corridors between academic buildings\n"
+    )
 
     lines.append("### Parking")
     lines.append("- **Current:** 4 lots (320 total capacity)")
-    lines.append("- **Recommendation:** Maintain current capacity; "
-                 "prioritize entrance-adjacent lots for high-N users")
-    lines.append("- **Design standard:** 2.5m x 5.0m stalls, "
-                 "6.0m aisles, 5% ADA spaces")
+    lines.append(
+        "- **Recommendation:** Maintain current capacity; "
+        "prioritize entrance-adjacent lots for high-N users"
+    )
+    lines.append("- **Design standard:** 2.5m x 5.0m stalls, 6.0m aisles, 5% ADA spaces")
 
     return "\n".join(lines)
 
@@ -568,8 +635,7 @@ def main() -> None:
     print("Loading campus graph...")
     graph = load_campus_graph(GRAPH_PATH)
     infra = load_infrastructure()
-    print(f"  {graph.number_of_nodes()} nodes, "
-          f"{graph.number_of_edges()} edges")
+    print(f"  {graph.number_of_nodes()} nodes, {graph.number_of_edges()} edges")
 
     print("\nClassifying edges by mode suitability...")
     classifications = classify_edges(graph)
@@ -577,15 +643,16 @@ def main() -> None:
 
     for mode in ["bicycle", "scooter", "shuttle", "car"]:
         s = summary[mode]
-        print(f"  {mode:10s}: {s['suitable_pct']:5.1f}% edges, "
-              f"{s['suitable_length_pct']:5.1f}% length suitable")
+        print(
+            f"  {mode:10s}: {s['suitable_pct']:5.1f}% edges, "
+            f"{s['suitable_length_pct']:5.1f}% length suitable"
+        )
 
     print("\nRunning infrastructure optimization...")
     optimizer = InfrastructureOptimizer(graph)
 
     opt_results = {}
-    bike_r = optimizer.optimize_bike_stations(
-        infra.get("bike_stations", []))
+    bike_r = optimizer.optimize_bike_stations(infra.get("bike_stations", []))
     opt_results["bicycle"] = {
         "current_coverage": bike_r.current_coverage,
         "optimized_coverage": bike_r.optimized_coverage,
@@ -593,8 +660,7 @@ def main() -> None:
     }
     print(f"  Bicycle: {bike_r.improvement_pct:+.1f}% coverage gain")
 
-    scooter_r = optimizer.optimize_scooter_docks(
-        infra.get("scooter_docks", []))
+    scooter_r = optimizer.optimize_scooter_docks(infra.get("scooter_docks", []))
     opt_results["scooter"] = {
         "current_coverage": scooter_r.current_coverage,
         "optimized_coverage": scooter_r.optimized_coverage,
@@ -602,8 +668,7 @@ def main() -> None:
     }
     print(f"  Scooter: {scooter_r.improvement_pct:+.1f}% coverage gain")
 
-    parking_r = optimizer.optimize_parking(
-        infra.get("parking_lots", []))
+    parking_r = optimizer.optimize_parking(infra.get("parking_lots", []))
     opt_results["parking"] = {
         "current_coverage": parking_r.current_coverage,
         "optimized_coverage": parking_r.optimized_coverage,
@@ -611,8 +676,7 @@ def main() -> None:
     }
     print(f"  Parking: {parking_r.improvement_pct:+.1f}% coverage gain")
 
-    shuttle_eval = optimizer.evaluate_shuttle_coverage(
-        infra.get("shuttle_routes", []))
+    shuttle_eval = optimizer.evaluate_shuttle_coverage(infra.get("shuttle_routes", []))
     opt_results["shuttle"] = {
         "current_coverage": shuttle_eval.get("coverage_pct", 0),
         "optimized_coverage": shuttle_eval.get("coverage_pct", 0),
@@ -625,12 +689,21 @@ def main() -> None:
     fig_grade_distribution(classifications)
 
     for mode, field, title in [
-        ("bicycle", "bike_suitable",
-         "Bicycle Network Suitability\n(Blue = suitable, Gray = too steep/stairs)"),
-        ("scooter", "scooter_suitable",
-         "E-Scooter Network Suitability\n(Orange = suitable, Gray = stairs)"),
-        ("shuttle", "shuttle_suitable",
-         "Shuttle Route Suitability\n(Purple = road-type, Gray = pedestrian-only)"),
+        (
+            "bicycle",
+            "bike_suitable",
+            "Bicycle Network Suitability\n(Blue = suitable, Gray = too steep/stairs)",
+        ),
+        (
+            "scooter",
+            "scooter_suitable",
+            "E-Scooter Network Suitability\n(Orange = suitable, Gray = stairs)",
+        ),
+        (
+            "shuttle",
+            "shuttle_suitable",
+            "Shuttle Route Suitability\n(Purple = road-type, Gray = pedestrian-only)",
+        ),
     ]:
         fig_suitability_map(graph, classifications, mode, field, title)
 

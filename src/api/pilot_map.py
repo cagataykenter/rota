@@ -19,22 +19,22 @@ MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
 
 # Route colors (vivid on dark background)
 ROUTE_COLORS = [
-    [0, 200, 255, 240],    # cyan — best match
-    [0, 255, 150, 220],    # green — scenic
-    [255, 180, 0, 220],    # amber — alternative
+    [0, 200, 255, 240],  # cyan — best match
+    [0, 255, 150, 220],  # green — scenic
+    [255, 180, 0, 220],  # amber — alternative
     [200, 100, 255, 200],  # purple
-    [255, 80, 80, 200],    # red
+    [255, 80, 80, 200],  # red
 ]
 
 # Edge colors by type (dark mode)
-EDGE_COLOR_WALK = [80, 180, 120, 60]        # teal, subtle on dark
-EDGE_COLOR_STEPS = [255, 80, 80, 140]       # red for stairs
-EDGE_COLOR_HIGHLIGHT = [0, 220, 255, 255]   # cyan for selected route
+EDGE_COLOR_WALK = [80, 180, 120, 60]  # teal, subtle on dark
+EDGE_COLOR_STEPS = [255, 80, 80, 140]  # red for stairs
+EDGE_COLOR_HIGHLIGHT = [0, 220, 255, 255]  # cyan for selected route
 
 # Node colors (dark mode)
-NODE_COLOR_BUILDING = [255, 200, 50, 220]   # bright amber for buildings
-NODE_COLOR_DEFAULT = [140, 180, 160, 50]    # faint teal for junctions
-NODE_COLOR_USER = [255, 60, 60, 245]        # bright red for user location
+NODE_COLOR_BUILDING = [255, 200, 50, 220]  # bright amber for buildings
+NODE_COLOR_DEFAULT = [140, 180, 160, 50]  # faint teal for junctions
+NODE_COLOR_USER = [255, 60, 60, 245]  # bright red for user location
 
 
 def _build_campus_edge_data(
@@ -54,13 +54,15 @@ def _build_campus_edge_data(
         v_data = graph.nodes[v]
         is_steps = data.get("is_steps", False)
 
-        edges.append({
-            "path": [
-                [float(u_data["x"]), float(u_data["y"])],
-                [float(v_data["x"]), float(v_data["y"])],
-            ],
-            "color": EDGE_COLOR_STEPS if is_steps else EDGE_COLOR_WALK,
-        })
+        edges.append(
+            {
+                "path": [
+                    [float(u_data["x"]), float(u_data["y"])],
+                    [float(v_data["x"]), float(v_data["y"])],
+                ],
+                "color": EDGE_COLOR_STEPS if is_steps else EDGE_COLOR_WALK,
+            }
+        )
 
     return edges
 
@@ -74,17 +76,21 @@ def _build_campus_node_data(
 
     building_points = []
     for b in buildings:
-        building_points.append({
-            "position": [b["lon"], b["lat"]],
-            "name": b["name"],
-        })
+        building_points.append(
+            {
+                "position": [b["lon"], b["lat"]],
+                "name": b["name"],
+            }
+        )
 
     junction_points = []
     for n, data in graph.nodes(data=True):
         if n not in building_set:
-            junction_points.append({
-                "position": [float(data["x"]), float(data["y"])],
-            })
+            junction_points.append(
+                {
+                    "position": [float(data["x"]), float(data["y"])],
+                }
+            )
 
     return building_points, junction_points
 
@@ -110,51 +116,56 @@ def render_route_map(
     # Layer 1: Campus graph edges (subtle background network)
     if graph is not None:
         edge_data = _build_campus_edge_data(graph)
-        layers.append(pdk.Layer(
-            "PathLayer",
-            data=edge_data,
-            get_path="path",
-            get_color="color",
-            get_width=1.5,
-            width_min_pixels=1,
-        ))
+        layers.append(
+            pdk.Layer(
+                "PathLayer",
+                data=edge_data,
+                get_path="path",
+                get_color="color",
+                get_width=1.5,
+                width_min_pixels=1,
+            )
+        )
 
         # Layer 2: Junction nodes (tiny dots)
         _, junction_data = _build_campus_node_data(graph, buildings)
-        layers.append(pdk.Layer(
-            "ScatterplotLayer",
-            data=junction_data,
-            get_position="position",
-            get_radius=4,
-            get_fill_color=NODE_COLOR_DEFAULT,
-        ))
+        layers.append(
+            pdk.Layer(
+                "ScatterplotLayer",
+                data=junction_data,
+                get_position="position",
+                get_radius=4,
+                get_fill_color=NODE_COLOR_DEFAULT,
+            )
+        )
 
     # Layer 3: Building markers (larger, amber)
-    building_data = [
-        {"position": [b["lon"], b["lat"]], "name": b["name"]}
-        for b in buildings
-    ]
-    layers.append(pdk.Layer(
-        "ScatterplotLayer",
-        data=building_data,
-        get_position="position",
-        get_radius=18,
-        get_fill_color=NODE_COLOR_BUILDING,
-        pickable=True,
-    ))
+    building_data = [{"position": [b["lon"], b["lat"]], "name": b["name"]} for b in buildings]
+    layers.append(
+        pdk.Layer(
+            "ScatterplotLayer",
+            data=building_data,
+            get_position="position",
+            get_radius=18,
+            get_fill_color=NODE_COLOR_BUILDING,
+            pickable=True,
+        )
+    )
 
     # Layer 4: Building labels
-    layers.append(pdk.Layer(
-        "TextLayer",
-        data=building_data,
-        get_position="position",
-        get_text="name",
-        get_size=12,
-        get_color=[240, 240, 240, 230],
-        get_alignment_baseline="'bottom'",
-        get_pixel_offset=[0, -22],
-        font_family="'Arial', sans-serif",
-    ))
+    layers.append(
+        pdk.Layer(
+            "TextLayer",
+            data=building_data,
+            get_position="position",
+            get_text="name",
+            get_size=12,
+            get_color=[240, 240, 240, 230],
+            get_alignment_baseline="'bottom'",
+            get_pixel_offset=[0, -22],
+            font_family="'Arial', sans-serif",
+        )
+    )
 
     # Layer 5: Route paths (highlighted)
     for i, route in enumerate(routes):
@@ -162,27 +173,31 @@ def render_route_map(
         width = 6 if is_selected else 3.5
         color = ROUTE_COLORS[i % len(ROUTE_COLORS)]
 
-        layers.append(pdk.Layer(
-            "PathLayer",
-            data=[{"path": route["coordinates"], "name": route["name"]}],
-            get_path="path",
-            get_width=width,
-            get_color=color,
-            width_min_pixels=2,
-            pickable=True,
-            joint_rounded=True,
-            cap_rounded=True,
-        ))
+        layers.append(
+            pdk.Layer(
+                "PathLayer",
+                data=[{"path": route["coordinates"], "name": route["name"]}],
+                get_path="path",
+                get_width=width,
+                get_color=color,
+                width_min_pixels=2,
+                pickable=True,
+                joint_rounded=True,
+                cap_rounded=True,
+            )
+        )
 
     # Layer 6: User location
     if user_location:
-        layers.append(pdk.Layer(
-            "ScatterplotLayer",
-            data=[{"position": [user_location[1], user_location[0]]}],
-            get_position="position",
-            get_radius=10,
-            get_fill_color=NODE_COLOR_USER,
-        ))
+        layers.append(
+            pdk.Layer(
+                "ScatterplotLayer",
+                data=[{"position": [user_location[1], user_location[0]]}],
+                get_position="position",
+                get_radius=10,
+                get_fill_color=NODE_COLOR_USER,
+            )
+        )
 
     view_state = pdk.ViewState(
         latitude=CAMPUS_CENTER["lat"],

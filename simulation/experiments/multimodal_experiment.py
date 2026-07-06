@@ -69,8 +69,7 @@ def run_experiment(config: ExperimentConfig | None = None) -> dict:
         config = ExperimentConfig()
 
     rng = np.random.default_rng(config.seed)
-    print(f"Multi-modal experiment: {config.n_agents} agents, "
-          f"{config.trips_per_agent} trips each")
+    print(f"Multi-modal experiment: {config.n_agents} agents, {config.trips_per_agent} trips each")
 
     # Load graph and infrastructure
     print("Loading campus graph...")
@@ -81,9 +80,11 @@ def run_experiment(config: ExperimentConfig | None = None) -> dict:
     print("Building multi-modal graph...")
     mm_graph = build_multimodal_graph(walk_graph, infrastructure)
     mm_stats = get_multimodal_graph_stats(mm_graph)
-    print(f"  Multi-modal graph: {mm_stats['total_nodes']} nodes, "
-          f"{mm_stats['total_edges']} edges, "
-          f"{mm_stats['transfer_edges']} transfers")
+    print(
+        f"  Multi-modal graph: {mm_stats['total_nodes']} nodes, "
+        f"{mm_stats['total_edges']} edges, "
+        f"{mm_stats['transfer_edges']} transfers"
+    )
 
     # Generate agents
     print("Generating personas...")
@@ -91,19 +92,28 @@ def run_experiment(config: ExperimentConfig | None = None) -> dict:
 
     # Get OD pairs from campus zones
     from src.agents.demand import CAMPUS_ZONES, snap_zone_to_node
+
     zone_nodes = [snap_zone_to_node(z, walk_graph) for z in CAMPUS_ZONES]
 
     # Scenario A: Walk-only
     print("\n--- Scenario A: Walk-Only ---")
     result_a = _run_walk_only(
-        walk_graph, graph_stats, personas, zone_nodes,
-        config, rng,
+        walk_graph,
+        graph_stats,
+        personas,
+        zone_nodes,
+        config,
+        rng,
     )
 
     # Scenario B: Multi-modal (current infrastructure)
     print("\n--- Scenario B: Multi-Modal (Current) ---")
     result_b = _run_multimodal(
-        mm_graph, personas, zone_nodes, config, rng,
+        mm_graph,
+        personas,
+        zone_nodes,
+        config,
+        rng,
     )
 
     # Scenario C: Multi-modal (optimized infrastructure)
@@ -114,7 +124,11 @@ def run_experiment(config: ExperimentConfig | None = None) -> dict:
     # modifying infrastructure — for now, use same graph but
     # report optimization recommendations
     result_c = _run_multimodal(
-        mm_graph, personas, zone_nodes, config, rng,
+        mm_graph,
+        personas,
+        zone_nodes,
+        config,
+        rng,
         scenario_name="C: Multi-Modal (Optimized)",
     )
 
@@ -154,10 +168,15 @@ def _run_walk_only(
         for _ in range(config.trips_per_agent):
             o, d = _random_od(zone_nodes, rng)
             r = find_shortest_path(
-                graph, o, d, persona, graph_stats=graph_stats,
+                graph,
+                o,
+                d,
+                persona,
+                graph_stats=graph_stats,
             )
             if r:
                 from src.core.cost_function import compute_alignment_score
+
                 alignment = compute_alignment_score(r.attributes, persona)
                 alignments.append(alignment)
                 times.append(r.total_walk_time_s)
@@ -202,8 +221,12 @@ def _run_multimodal(
         for _ in range(config.trips_per_agent):
             o, d = _random_od(zone_nodes, rng)
             routes = find_multimodal_routes(
-                mm_graph, o, d, persona,
-                mode_prefs=mode_prefs, k=1,
+                mm_graph,
+                o,
+                d,
+                persona,
+                mode_prefs=mode_prefs,
+                k=1,
             )
             if routes:
                 r = routes[0]
@@ -282,7 +305,8 @@ def _run_optimization(
 
 
 def _random_od(
-    zone_nodes: list, rng: np.random.Generator,
+    zone_nodes: list,
+    rng: np.random.Generator,
 ) -> tuple:
     """Pick a random origin-destination pair."""
     while True:
@@ -300,10 +324,14 @@ def _print_summary(a: ScenarioResult, b: ScenarioResult, c: ScenarioResult) -> N
     print(f"{'Metric':<25} {'Walk-Only':>12} {'MM-Current':>12} {'MM-Optimized':>12}")
     print("-" * 65)
     print(f"{'Trips':<25} {a.n_trips:>12} {b.n_trips:>12} {c.n_trips:>12}")
-    print(f"{'Avg Alignment':<25} {a.avg_alignment:>12.3f} {b.avg_alignment:>12.3f} {c.avg_alignment:>12.3f}")
+    print(
+        f"{'Avg Alignment':<25} {a.avg_alignment:>12.3f} {b.avg_alignment:>12.3f} {c.avg_alignment:>12.3f}"
+    )
     print(f"{'Avg Time (s)':<25} {a.avg_time_s:>12.1f} {b.avg_time_s:>12.1f} {c.avg_time_s:>12.1f}")
     print(f"{'Avg CO2 (g)':<25} {a.avg_co2_g:>12.1f} {b.avg_co2_g:>12.1f} {c.avg_co2_g:>12.1f}")
-    print(f"{'Avg Transfers':<25} {a.avg_transfers:>12.1f} {b.avg_transfers:>12.1f} {c.avg_transfers:>12.1f}")
+    print(
+        f"{'Avg Transfers':<25} {a.avg_transfers:>12.1f} {b.avg_transfers:>12.1f} {c.avg_transfers:>12.1f}"
+    )
     print("=" * 65)
 
 

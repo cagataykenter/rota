@@ -94,10 +94,7 @@ def page_bfi2xs_survey() -> None:
     if st.button("Tamamla", type="primary", use_container_width=True):
         if answered < total:
             missing = [str(i + 1) for i, r in enumerate(responses) if r is None]
-            st.error(
-                f"Lütfen tüm soruları yanıtlayın. "
-                f"Eksik: {', '.join(missing)}"
-            )
+            st.error(f"Lütfen tüm soruları yanıtlayın. Eksik: {', '.join(missing)}")
             return
         _submit_bfi2xs([int(r) for r in responses])  # type: ignore[arg-type]
 
@@ -116,10 +113,13 @@ def _submit_bfi2xs(responses: list[int]) -> None:
     completion_s = time.time() - start
 
     _save_bfi2xs_to_supabase(responses, ocean, completion_s)
-    _emit_event("survey_completed", {
-        "instrument": "bfi2xs",
-        "completion_s": round(completion_s, 1),
-    })
+    _emit_event(
+        "survey_completed",
+        {
+            "instrument": "bfi2xs",
+            "completion_s": round(completion_s, 1),
+        },
+    )
 
     st.session_state["page"] = "bfi2xs_result"
     st.rerun()
@@ -133,6 +133,7 @@ def _emit_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, "bfi2xs_survey", metadata)
     except Exception as e:
         logger.warning("emit %s failed: %s", event_type, e)

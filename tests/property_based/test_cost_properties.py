@@ -45,6 +45,7 @@ route_strategy = st.builds(
 
 # --- Weight invariants ---
 
+
 class TestWeightProperties:
     @given(persona=persona_strategy)
     @settings(max_examples=200)
@@ -68,10 +69,13 @@ class TestWeightProperties:
 
 # --- Cost function invariants ---
 
+
 class TestCostProperties:
     @given(route=route_strategy, persona=persona_strategy)
     @settings(max_examples=200)
-    def test_cost_always_non_negative(self, route: RouteAttributes, persona: PersonaProfile) -> None:
+    def test_cost_always_non_negative(
+        self, route: RouteAttributes, persona: PersonaProfile
+    ) -> None:
         cost = compute_route_cost(route, persona)
         assert cost.total >= -1e-10  # small tolerance for floating point
 
@@ -105,6 +109,7 @@ class TestCostProperties:
 
 # --- Alignment score invariants ---
 
+
 class TestAlignmentProperties:
     @given(route=route_strategy, persona=persona_strategy)
     @settings(max_examples=200)
@@ -115,6 +120,7 @@ class TestAlignmentProperties:
 
 # --- Normalization invariants ---
 
+
 class TestNormalizeProperties:
     @given(
         value=st.floats(min_value=-1000, max_value=1000, allow_nan=False, allow_infinity=False),
@@ -122,7 +128,9 @@ class TestNormalizeProperties:
         max_val=st.floats(min_value=0.01, max_value=500, allow_nan=False, allow_infinity=False),
     )
     @settings(max_examples=200)
-    def test_normalize_always_in_unit_range(self, value: float, min_val: float, max_val: float) -> None:
+    def test_normalize_always_in_unit_range(
+        self, value: float, min_val: float, max_val: float
+    ) -> None:
         if min_val >= max_val:
             return  # skip degenerate cases
         result = normalize_attribute(value, min_val, max_val)

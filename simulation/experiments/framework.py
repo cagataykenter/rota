@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 # Experiment config
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class ExperimentCondition:
     """A single experimental condition."""
@@ -51,9 +52,7 @@ class ExperimentConfig:
     def from_yaml(cls, path: str | Path) -> ExperimentConfig:
         """Load experiment config from YAML file."""
         data = yaml.safe_load(Path(path).read_text())
-        conditions = [
-            ExperimentCondition(**cond) for cond in data.get("conditions", [])
-        ]
+        conditions = [ExperimentCondition(**cond) for cond in data.get("conditions", [])]
         return cls(
             name=data["name"],
             description=data.get("description", ""),
@@ -89,6 +88,7 @@ class ExperimentConfig:
 # Run result
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class RunResult:
     """Result from a single simulation run."""
@@ -114,6 +114,7 @@ class RunResult:
 # Experiment runner
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class ExperimentRunner:
     """Runs experiments from config and collects results."""
@@ -131,8 +132,10 @@ class ExperimentRunner:
         total = len(self.config.conditions) * self.config.n_runs
         logger.info(
             "Starting experiment '%s': %d conditions × %d runs = %d total",
-            self.config.name, len(self.config.conditions),
-            self.config.n_runs, total,
+            self.config.name,
+            len(self.config.conditions),
+            self.config.n_runs,
+            total,
         )
 
         for cond in self.config.conditions:
@@ -144,7 +147,9 @@ class ExperimentRunner:
                 if (run_id + 1) % 10 == 0:
                     logger.info(
                         "  %s: %d/%d runs complete",
-                        cond.name, run_id + 1, self.config.n_runs,
+                        cond.name,
+                        run_id + 1,
+                        self.config.n_runs,
                     )
 
         return self.results
@@ -166,15 +171,19 @@ class ExperimentRunner:
             from simulation.models.multimodal_campus_model import (
                 MultiModalCampusModel,
             )
+
             model = MultiModalCampusModel(
-                graph, personas,
+                graph,
+                personas,
                 trips_per_agent=cond.trips_per_agent,
                 seed=seed,
             )
         elif cond.use_llm:
             from simulation.models.llm_campus_model import LLMCampusModel
+
             model = LLMCampusModel(
-                graph, personas,
+                graph,
+                personas,
                 trips_per_agent=cond.trips_per_agent,
                 use_llm=True,
                 top_k=cond.top_k,
@@ -183,9 +192,11 @@ class ExperimentRunner:
             )
         else:
             from simulation.models.campus_model import CampusModel
+
             use_persona = cond.routing_mode == "persona"
             model = CampusModel(
-                graph, personas,
+                graph,
+                personas,
                 trips_per_agent=cond.trips_per_agent,
                 use_persona_routing=use_persona,
                 seed=seed,
@@ -229,31 +240,40 @@ class ExperimentRunner:
 
         path = Path(path)
         fieldnames = [
-            "condition", "run_id", "seed",
-            "avg_walk_time_s", "std_walk_time_s",
-            "avg_alignment", "std_alignment",
-            "completed_trips", "total_trips",
-            "elapsed_s", "llm_calls", "cache_hit_rate",
+            "condition",
+            "run_id",
+            "seed",
+            "avg_walk_time_s",
+            "std_walk_time_s",
+            "avg_alignment",
+            "std_alignment",
+            "completed_trips",
+            "total_trips",
+            "elapsed_s",
+            "llm_calls",
+            "cache_hit_rate",
         ]
 
         with open(path, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             for r in self.results:
-                writer.writerow({
-                    "condition": r.condition,
-                    "run_id": r.run_id,
-                    "seed": r.seed,
-                    "avg_walk_time_s": round(r.avg_walk_time_s, 2),
-                    "std_walk_time_s": round(r.std_walk_time_s, 2),
-                    "avg_alignment": round(r.avg_alignment, 6),
-                    "std_alignment": round(r.std_alignment, 6),
-                    "completed_trips": r.completed_trips,
-                    "total_trips": r.total_trips,
-                    "elapsed_s": round(r.elapsed_s, 2),
-                    "llm_calls": r.llm_calls,
-                    "cache_hit_rate": round(r.cache_hit_rate, 4),
-                })
+                writer.writerow(
+                    {
+                        "condition": r.condition,
+                        "run_id": r.run_id,
+                        "seed": r.seed,
+                        "avg_walk_time_s": round(r.avg_walk_time_s, 2),
+                        "std_walk_time_s": round(r.std_walk_time_s, 2),
+                        "avg_alignment": round(r.avg_alignment, 6),
+                        "std_alignment": round(r.std_alignment, 6),
+                        "completed_trips": r.completed_trips,
+                        "total_trips": r.total_trips,
+                        "elapsed_s": round(r.elapsed_s, 2),
+                        "llm_calls": r.llm_calls,
+                        "cache_hit_rate": round(r.cache_hit_rate, 4),
+                    }
+                )
 
         logger.info("Results saved to %s", path)
         return path
@@ -262,6 +282,7 @@ class ExperimentRunner:
 # ---------------------------------------------------------------------------
 # Statistical testing
 # ---------------------------------------------------------------------------
+
 
 def compare_conditions(
     results: list[RunResult],

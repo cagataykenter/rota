@@ -3,6 +3,7 @@
 Compares graph nodes/edges to known geographic landmarks verifiable
 on Google Maps / OpenStreetMap to ensure spatial accuracy.
 """
+
 from __future__ import annotations
 
 import math
@@ -22,8 +23,8 @@ OUTPUT_FIG = PROJECT_ROOT / "analysis" / "figures" / "fig_graph_alignment_valida
 EARTH_RADIUS_M = 6_371_000  # metres
 
 # Thresholds for verdict
-THRESHOLD_OK_M = 100.0       # < 100m → OK
-THRESHOLD_OFFSET_M = 300.0   # 100-300m → OFFSET, > 300m → MISSING
+THRESHOLD_OK_M = 100.0  # < 100m → OK
+THRESHOLD_OFFSET_M = 300.0  # 100-300m → OFFSET, > 300m → MISSING
 
 # Road-check corridor half-width in metres
 ROAD_CORRIDOR_M = 80.0
@@ -66,6 +67,7 @@ ROAD_CHECKS: list[RoadCheck] = [
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Return distance in metres between two WGS-84 points."""
@@ -141,6 +143,7 @@ def check_road_presence(
 # Plotting
 # ---------------------------------------------------------------------------
 
+
 def plot_validation(
     graph: nx.Graph,
     ref_results: list[dict],
@@ -170,28 +173,43 @@ def plot_validation(
         colour = verdict_colors[r["verdict"]]
         # Expected position (star)
         ax.scatter(
-            r["expected_lon"], r["expected_lat"],
-            marker="*", s=200, c=colour, edgecolors="black",
-            linewidths=0.5, zorder=4,
+            r["expected_lon"],
+            r["expected_lat"],
+            marker="*",
+            s=200,
+            c=colour,
+            edgecolors="black",
+            linewidths=0.5,
+            zorder=4,
         )
         # Nearest node (circle)
         ax.scatter(
-            r["nearest_lon"], r["nearest_lat"],
-            marker="o", s=60, c=colour, edgecolors="black",
-            linewidths=0.5, zorder=4,
+            r["nearest_lon"],
+            r["nearest_lat"],
+            marker="o",
+            s=60,
+            c=colour,
+            edgecolors="black",
+            linewidths=0.5,
+            zorder=4,
         )
         # Line connecting them
         ax.plot(
             [r["expected_lon"], r["nearest_lon"]],
             [r["expected_lat"], r["nearest_lat"]],
-            color=colour, linewidth=1.2, linestyle="--", zorder=3,
+            color=colour,
+            linewidth=1.2,
+            linestyle="--",
+            zorder=3,
         )
         # Label
         ax.annotate(
             f"{r['name']}\n{r['distance_m']:.0f}m ({r['verdict']})",
             xy=(r["expected_lon"], r["expected_lat"]),
-            xytext=(8, 8), textcoords="offset points",
-            fontsize=7, fontweight="bold",
+            xytext=(8, 8),
+            textcoords="offset points",
+            fontsize=7,
+            fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.3", fc="white", alpha=0.85),
             zorder=5,
         )
@@ -201,15 +219,22 @@ def plot_validation(
         marker = "^" if rc["found"] else "x"
         colour = "#2ecc71" if rc["found"] else "#e74c3c"
         ax.scatter(
-            rc["sample_lon"], rc["sample_lat"],
-            marker=marker, s=120, c=colour, edgecolors="black",
-            linewidths=0.7, zorder=4,
+            rc["sample_lon"],
+            rc["sample_lat"],
+            marker=marker,
+            s=120,
+            c=colour,
+            edgecolors="black",
+            linewidths=0.7,
+            zorder=4,
         )
         ax.annotate(
             f"{rc['name']}\n{'FOUND' if rc['found'] else 'NOT FOUND'} ({rc['min_dist_m']:.0f}m)",
             xy=(rc["sample_lon"], rc["sample_lat"]),
-            xytext=(8, -16), textcoords="offset points",
-            fontsize=7, fontstyle="italic",
+            xytext=(8, -16),
+            textcoords="offset points",
+            fontsize=7,
+            fontstyle="italic",
             bbox=dict(boxstyle="round,pad=0.3", fc="white", alpha=0.85),
             zorder=5,
         )
@@ -222,17 +247,53 @@ def plot_validation(
 
     # Legend patches
     from matplotlib.lines import Line2D
+
     legend_elems = [
-        Line2D([0], [0], marker="*", color="w", markerfacecolor="#2ecc71",
-               markersize=12, label="OK (<100m)"),
-        Line2D([0], [0], marker="*", color="w", markerfacecolor="#f39c12",
-               markersize=12, label="OFFSET (100-300m)"),
-        Line2D([0], [0], marker="*", color="w", markerfacecolor="#e74c3c",
-               markersize=12, label="MISSING (>300m)"),
-        Line2D([0], [0], marker="^", color="w", markerfacecolor="#2ecc71",
-               markersize=10, label="Road found"),
-        Line2D([0], [0], marker="x", color="#e74c3c", linestyle="None",
-               markersize=10, label="Road not found"),
+        Line2D(
+            [0],
+            [0],
+            marker="*",
+            color="w",
+            markerfacecolor="#2ecc71",
+            markersize=12,
+            label="OK (<100m)",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="*",
+            color="w",
+            markerfacecolor="#f39c12",
+            markersize=12,
+            label="OFFSET (100-300m)",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="*",
+            color="w",
+            markerfacecolor="#e74c3c",
+            markersize=12,
+            label="MISSING (>300m)",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="^",
+            color="w",
+            markerfacecolor="#2ecc71",
+            markersize=10,
+            label="Road found",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="x",
+            color="#e74c3c",
+            linestyle="None",
+            markersize=10,
+            label="Road not found",
+        ),
     ]
     ax.legend(handles=legend_elems, loc="lower right", fontsize=8)
 
@@ -245,6 +306,7 @@ def plot_validation(
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     """Run validation and print report."""
@@ -271,16 +333,18 @@ def main() -> None:
             f"{dist:>7.1f}m "
             f"{v:>8}"
         )
-        ref_results.append({
-            "name": rp.name,
-            "expected_lat": rp.lat,
-            "expected_lon": rp.lon,
-            "nearest_lat": nlat,
-            "nearest_lon": nlon,
-            "node_id": node_id,
-            "distance_m": dist,
-            "verdict": v,
-        })
+        ref_results.append(
+            {
+                "name": rp.name,
+                "expected_lat": rp.lat,
+                "expected_lon": rp.lon,
+                "nearest_lat": nlat,
+                "nearest_lon": nlon,
+                "node_id": node_id,
+                "distance_m": dist,
+                "verdict": v,
+            }
+        )
 
     # --- Road presence checks ---
     print("\n" + "=" * 80)
@@ -290,18 +354,17 @@ def main() -> None:
     for rc in ROAD_CHECKS:
         found, min_dist, nearest_name = check_road_presence(graph, rc)
         status = "FOUND" if found else "NOT FOUND"
-        print(
-            f"  {rc.name:<45} {status:<12} "
-            f"(nearest edge: {min_dist:.0f}m, name: {nearest_name})"
+        print(f"  {rc.name:<45} {status:<12} (nearest edge: {min_dist:.0f}m, name: {nearest_name})")
+        road_results.append(
+            {
+                "name": rc.name,
+                "sample_lat": rc.sample_lat,
+                "sample_lon": rc.sample_lon,
+                "found": found,
+                "min_dist_m": min_dist,
+                "nearest_name": nearest_name,
+            }
         )
-        road_results.append({
-            "name": rc.name,
-            "sample_lat": rc.sample_lat,
-            "sample_lon": rc.sample_lon,
-            "found": found,
-            "min_dist_m": min_dist,
-            "nearest_name": nearest_name,
-        })
 
     # --- Summary ---
     ok_count = sum(1 for r in ref_results if r["verdict"] == "OK")
@@ -313,7 +376,9 @@ def main() -> None:
     print("SUMMARY")
     print("=" * 80)
     print(f"  Reference points: {ok_count} OK, {offset_count} OFFSET, {missing_count} MISSING")
-    print(f"  Roads checked:    {roads_found}/{len(road_results)} found within {ROAD_CORRIDOR_M}m corridor")
+    print(
+        f"  Roads checked:    {roads_found}/{len(road_results)} found within {ROAD_CORRIDOR_M}m corridor"
+    )
     avg_dist = sum(r["distance_m"] for r in ref_results) / len(ref_results)
     print(f"  Mean distance:    {avg_dist:.1f}m")
 

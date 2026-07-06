@@ -18,6 +18,7 @@ from simulation.experiments.framework import (
 # Config loading
 # ---------------------------------------------------------------------------
 
+
 class TestExperimentConfig:
     def test_load_from_yaml(self, tmp_path: Path) -> None:
         yaml_content = """
@@ -76,16 +77,22 @@ conditions:
 # Run result and CSV saving
 # ---------------------------------------------------------------------------
 
+
 class TestRunResult:
     def test_save_results(self, tmp_path: Path) -> None:
         config = ExperimentConfig(name="test", description="", n_runs=1)
         runner = ExperimentRunner(config=config)
         runner.results = [
             RunResult(
-                condition="baseline", run_id=0, seed=42,
-                avg_walk_time_s=2000.0, std_walk_time_s=100.0,
-                avg_alignment=0.72, std_alignment=0.01,
-                completed_trips=6000, total_trips=6000,
+                condition="baseline",
+                run_id=0,
+                seed=42,
+                avg_walk_time_s=2000.0,
+                std_walk_time_s=100.0,
+                avg_alignment=0.72,
+                std_alignment=0.01,
+                completed_trips=6000,
+                total_trips=6000,
                 elapsed_s=50.0,
             ),
         ]
@@ -94,6 +101,7 @@ class TestRunResult:
         assert path.exists()
 
         import csv
+
         with open(path) as f:
             reader = csv.DictReader(f)
             rows = list(reader)
@@ -107,24 +115,39 @@ class TestRunResult:
 # Statistical comparison
 # ---------------------------------------------------------------------------
 
+
 class TestCompareConditions:
     def test_significant_difference(self) -> None:
         results = []
         for i in range(30):
-            results.append(RunResult(
-                condition="baseline", run_id=i, seed=i,
-                avg_walk_time_s=2000, std_walk_time_s=100,
-                avg_alignment=0.72 + 0.001 * (i % 3 - 1),
-                std_alignment=0.01, completed_trips=6000,
-                total_trips=6000, elapsed_s=50,
-            ))
-            results.append(RunResult(
-                condition="persona", run_id=i, seed=i,
-                avg_walk_time_s=2020, std_walk_time_s=100,
-                avg_alignment=0.75 + 0.001 * (i % 3 - 1),
-                std_alignment=0.01, completed_trips=6000,
-                total_trips=6000, elapsed_s=55,
-            ))
+            results.append(
+                RunResult(
+                    condition="baseline",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2000,
+                    std_walk_time_s=100,
+                    avg_alignment=0.72 + 0.001 * (i % 3 - 1),
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=50,
+                )
+            )
+            results.append(
+                RunResult(
+                    condition="persona",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2020,
+                    std_walk_time_s=100,
+                    avg_alignment=0.75 + 0.001 * (i % 3 - 1),
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=55,
+                )
+            )
 
         stats = compare_conditions(results, "baseline", "persona")
         assert stats["significant"] == True  # noqa: E712
@@ -136,18 +159,34 @@ class TestCompareConditions:
     def test_no_difference(self) -> None:
         results = []
         for i in range(30):
-            results.append(RunResult(
-                condition="a", run_id=i, seed=i,
-                avg_walk_time_s=2000, std_walk_time_s=100,
-                avg_alignment=0.72, std_alignment=0.01,
-                completed_trips=6000, total_trips=6000, elapsed_s=50,
-            ))
-            results.append(RunResult(
-                condition="b", run_id=i, seed=i,
-                avg_walk_time_s=2000, std_walk_time_s=100,
-                avg_alignment=0.72, std_alignment=0.01,
-                completed_trips=6000, total_trips=6000, elapsed_s=50,
-            ))
+            results.append(
+                RunResult(
+                    condition="a",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2000,
+                    std_walk_time_s=100,
+                    avg_alignment=0.72,
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=50,
+                )
+            )
+            results.append(
+                RunResult(
+                    condition="b",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2000,
+                    std_walk_time_s=100,
+                    avg_alignment=0.72,
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=50,
+                )
+            )
 
         stats = compare_conditions(results, "a", "b")
         assert stats["significant"] == False  # noqa: E712
@@ -159,18 +198,34 @@ class TestCompareConditions:
     def test_compare_walk_time(self) -> None:
         results = []
         for i in range(10):
-            results.append(RunResult(
-                condition="a", run_id=i, seed=i,
-                avg_walk_time_s=2000, std_walk_time_s=100,
-                avg_alignment=0.72, std_alignment=0.01,
-                completed_trips=6000, total_trips=6000, elapsed_s=50,
-            ))
-            results.append(RunResult(
-                condition="b", run_id=i, seed=i,
-                avg_walk_time_s=2100, std_walk_time_s=100,
-                avg_alignment=0.72, std_alignment=0.01,
-                completed_trips=6000, total_trips=6000, elapsed_s=50,
-            ))
+            results.append(
+                RunResult(
+                    condition="a",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2000,
+                    std_walk_time_s=100,
+                    avg_alignment=0.72,
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=50,
+                )
+            )
+            results.append(
+                RunResult(
+                    condition="b",
+                    run_id=i,
+                    seed=i,
+                    avg_walk_time_s=2100,
+                    std_walk_time_s=100,
+                    avg_alignment=0.72,
+                    std_alignment=0.01,
+                    completed_trips=6000,
+                    total_trips=6000,
+                    elapsed_s=50,
+                )
+            )
 
         stats = compare_conditions(results, "a", "b", metric="avg_walk_time_s")
         assert stats["metric"] == "avg_walk_time_s"
@@ -180,6 +235,7 @@ class TestCompareConditions:
 # ---------------------------------------------------------------------------
 # Load sample YAML config
 # ---------------------------------------------------------------------------
+
 
 class TestSampleConfig:
     def test_load_baseline_vs_persona(self) -> None:

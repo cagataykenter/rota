@@ -22,14 +22,15 @@ logger = logging.getLogger(__name__)
 # Context models
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class RoutingContext:
     """Qualitative context for LLM re-ranking."""
 
-    weather: str          # e.g. "rainy", "sunny", "cloudy"
+    weather: str  # e.g. "rainy", "sunny", "cloudy"
     temperature_c: float  # celsius
-    time_of_day: str      # e.g. "08:30", "14:00"
-    is_dark: bool         # nighttime flag
+    time_of_day: str  # e.g. "08:30", "14:00"
+    is_dark: bool  # nighttime flag
     campus_events: list[str] = field(default_factory=list)
     special_notes: str = ""
 
@@ -38,10 +39,10 @@ class RoutingContext:
 class RankedRoute:
     """A single re-ranked route with justification."""
 
-    original_rank: int    # 0-indexed position from A*
-    new_rank: int         # 0-indexed position after LLM re-ranking
-    score: float          # LLM-assigned score [0, 1]
-    justification: str    # Brief reason for ranking
+    original_rank: int  # 0-indexed position from A*
+    new_rank: int  # 0-indexed position after LLM re-ranking
+    score: float  # LLM-assigned score [0, 1]
+    justification: str  # Brief reason for ranking
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +100,7 @@ USER_PROMPT_TEMPLATE = """Re-rank these {k} candidate routes for a campus walk.
 # ---------------------------------------------------------------------------
 # Format helpers
 # ---------------------------------------------------------------------------
+
 
 def _format_route(i: int, route: RouteResult) -> str:
     """Format a single route for the LLM prompt."""
@@ -160,6 +162,7 @@ def build_rerank_prompt(
 # Response parsing
 # ---------------------------------------------------------------------------
 
+
 def parse_rerank_response(
     raw: str,
     n_routes: int,
@@ -177,12 +180,14 @@ def parse_rerank_response(
 
     result: list[RankedRoute] = []
     for new_rank, entry in enumerate(rankings):
-        result.append(RankedRoute(
-            original_rank=int(entry["route_index"]),
-            new_rank=new_rank,
-            score=float(entry["score"]),
-            justification=str(entry["justification"]),
-        ))
+        result.append(
+            RankedRoute(
+                original_rank=int(entry["route_index"]),
+                new_rank=new_rank,
+                score=float(entry["score"]),
+                justification=str(entry["justification"]),
+            )
+        )
 
     return result
 
@@ -190,6 +195,7 @@ def parse_rerank_response(
 # ---------------------------------------------------------------------------
 # LLM client
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class RouteReRanker:

@@ -77,16 +77,21 @@ def build_multimodal_graph(
 
     # Layer 2: Bicycle — walk edges minus stairs
     bike_nodes = _snap_infra_points(
-        walk_graph, infrastructure.get("bike_stations", []),
+        walk_graph,
+        infrastructure.get("bike_stations", []),
     )
     _add_bike_layer(mg, walk_graph, params.get("bicycle", {}), bike_nodes)
 
     # Layer 3: Scooter — walk edges minus stairs
     scooter_nodes = _snap_infra_points(
-        walk_graph, infrastructure.get("scooter_docks", []),
+        walk_graph,
+        infrastructure.get("scooter_docks", []),
     )
     _add_scooter_layer(
-        mg, walk_graph, params.get("scooter", {}), scooter_nodes,
+        mg,
+        walk_graph,
+        params.get("scooter", {}),
+        scooter_nodes,
     )
 
     # Layer 4: Shuttle — edges between consecutive stops
@@ -94,25 +99,39 @@ def build_multimodal_graph(
 
     # Layer 5: Car — road edges only
     parking_nodes = _snap_infra_points(
-        walk_graph, infrastructure.get("parking_lots", []),
+        walk_graph,
+        infrastructure.get("parking_lots", []),
     )
     _add_car_layer(mg, walk_graph, params.get("car", {}), parking_nodes)
 
     # Transfer edges between layers
     _add_transfer_edges(
-        mg, bike_nodes, TransportMode.BICYCLE, transfers,
+        mg,
+        bike_nodes,
+        TransportMode.BICYCLE,
+        transfers,
     )
     _add_transfer_edges(
-        mg, scooter_nodes, TransportMode.SCOOTER, transfers,
+        mg,
+        scooter_nodes,
+        TransportMode.SCOOTER,
+        transfers,
     )
     shuttle_stop_nodes = _get_shuttle_stop_nodes(
-        walk_graph, infrastructure.get("shuttle_routes", []),
+        walk_graph,
+        infrastructure.get("shuttle_routes", []),
     )
     _add_transfer_edges(
-        mg, shuttle_stop_nodes, TransportMode.SHUTTLE, transfers,
+        mg,
+        shuttle_stop_nodes,
+        TransportMode.SHUTTLE,
+        transfers,
     )
     _add_transfer_edges(
-        mg, parking_nodes, TransportMode.CAR, transfers,
+        mg,
+        parking_nodes,
+        TransportMode.CAR,
+        transfers,
     )
 
     return mg
@@ -124,7 +143,9 @@ def build_multimodal_graph(
 
 
 def _add_walk_layer(
-    mg: nx.DiGraph, walk_graph: nx.MultiDiGraph, params: dict,
+    mg: nx.DiGraph,
+    walk_graph: nx.MultiDiGraph,
+    params: dict,
 ) -> None:
     """Add walk layer — all edges from the original graph."""
     speed_ms = params.get("speed_kmh", 4.5) * 1000 / 3600
@@ -141,7 +162,8 @@ def _add_walk_layer(
 
         if not mg.has_edge(uk, vk) or mg[uk][vk]["time_s"] > time_s:
             mg.add_edge(
-                uk, vk,
+                uk,
+                vk,
                 transport_mode=TransportMode.WALK.value,
                 time_s=time_s,
                 distance_m=length,
@@ -184,7 +206,8 @@ def _add_bike_layer(
 
         if not mg.has_edge(uk, vk) or mg[uk][vk]["time_s"] > time_s:
             mg.add_edge(
-                uk, vk,
+                uk,
+                vk,
                 transport_mode=TransportMode.BICYCLE.value,
                 time_s=time_s,
                 distance_m=length,
@@ -223,7 +246,8 @@ def _add_scooter_layer(
 
         if not mg.has_edge(uk, vk) or mg[uk][vk]["time_s"] > time_s:
             mg.add_edge(
-                uk, vk,
+                uk,
+                vk,
                 transport_mode=TransportMode.SCOOTER.value,
                 time_s=time_s,
                 distance_m=length,
@@ -249,8 +273,11 @@ def _add_shuttle_layer(
         snapped = []
         for stop in stops:
             zone = CampusZone(
-                name=stop["name"], lat=stop["lat"], lon=stop["lon"],
-                zone_type="shuttle_stop", capacity=0,
+                name=stop["name"],
+                lat=stop["lat"],
+                lon=stop["lon"],
+                zone_type="shuttle_stop",
+                capacity=0,
             )
             node_id = snap_zone_to_node(zone, walk_graph)
             snapped.append(node_id)
@@ -272,7 +299,8 @@ def _add_shuttle_layer(
 
             # Forward direction
             mg.add_edge(
-                uk, vk,
+                uk,
+                vk,
                 transport_mode=TransportMode.SHUTTLE.value,
                 time_s=travel_s + wait_s,
                 distance_m=dist_m,
@@ -285,7 +313,8 @@ def _add_shuttle_layer(
             )
             # Reverse direction (ring service)
             mg.add_edge(
-                vk, uk,
+                vk,
+                uk,
                 transport_mode=TransportMode.SHUTTLE.value,
                 time_s=travel_s + wait_s,
                 distance_m=dist_m,
@@ -326,7 +355,8 @@ def _add_car_layer(
 
         if not mg.has_edge(uk, vk) or mg[uk][vk]["time_s"] > time_s:
             mg.add_edge(
-                uk, vk,
+                uk,
+                vk,
                 transport_mode=TransportMode.CAR.value,
                 time_s=time_s,
                 distance_m=length,
@@ -361,7 +391,8 @@ def _add_transfer_edges(
 
         # Walk → Mode
         mg.add_edge(
-            wk, mk,
+            wk,
+            mk,
             transport_mode="transfer",
             time_s=walk_to,
             distance_m=0.0,
@@ -372,7 +403,8 @@ def _add_transfer_edges(
         )
         # Mode → Walk
         mg.add_edge(
-            mk, wk,
+            mk,
+            wk,
             transport_mode="transfer",
             time_s=mode_to_walk,
             distance_m=0.0,
@@ -384,15 +416,19 @@ def _add_transfer_edges(
 
 
 def _get_shuttle_stop_nodes(
-    walk_graph: nx.MultiDiGraph, shuttle_routes: list[dict],
+    walk_graph: nx.MultiDiGraph,
+    shuttle_routes: list[dict],
 ) -> list[int]:
     """Get all unique shuttle stop node IDs."""
     nodes = set()
     for route in shuttle_routes:
         for stop in route.get("stops", []):
             zone = CampusZone(
-                name=stop["name"], lat=stop["lat"], lon=stop["lon"],
-                zone_type="shuttle_stop", capacity=0,
+                name=stop["name"],
+                lat=stop["lat"],
+                lon=stop["lon"],
+                zone_type="shuttle_stop",
+                capacity=0,
             )
             nodes.add(snap_zone_to_node(zone, walk_graph))
     return list(nodes)
@@ -404,14 +440,18 @@ def _get_shuttle_stop_nodes(
 
 
 def _snap_infra_points(
-    walk_graph: nx.MultiDiGraph, points: list[dict],
+    walk_graph: nx.MultiDiGraph,
+    points: list[dict],
 ) -> list[int]:
     """Snap infrastructure points to nearest walk graph nodes."""
     nodes = []
     for pt in points:
         zone = CampusZone(
-            name=pt["name"], lat=pt["lat"], lon=pt["lon"],
-            zone_type="infra", capacity=pt.get("capacity", 0),
+            name=pt["name"],
+            lat=pt["lat"],
+            lon=pt["lon"],
+            zone_type="infra",
+            capacity=pt.get("capacity", 0),
         )
         nodes.append(snap_zone_to_node(zone, walk_graph))
     return nodes
@@ -439,7 +479,8 @@ def _ensure_node(
 
 
 def _get_coords(
-    graph: nx.MultiDiGraph, node_id: int,
+    graph: nx.MultiDiGraph,
+    node_id: int,
 ) -> tuple[float, float]:
     """Get (x/lon, y/lat) for a node."""
     d = graph.nodes[node_id]
@@ -447,7 +488,10 @@ def _get_coords(
 
 
 def _haversine_m(
-    lat1: float, lon1: float, lat2: float, lon2: float,
+    lat1: float,
+    lon1: float,
+    lat2: float,
+    lon2: float,
 ) -> float:
     """Approximate haversine distance in meters."""
     import math
@@ -457,9 +501,7 @@ def _haversine_m(
     dlon = math.radians(lon2 - lon1)
     a = (
         math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(lat1))
-        * math.cos(math.radians(lat2))
-        * math.sin(dlon / 2) ** 2
+        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
     )
     return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 

@@ -33,13 +33,8 @@ def _verify_elevation(graph: object) -> dict[str, float]:
     import networkx as nx
 
     g: nx.MultiDiGraph = graph  # type: ignore[assignment]
-    elevations = [
-        float(g.nodes[n].get("elevation", 0.0)) for n in g.nodes
-    ]
-    grades = [
-        abs(float(d.get("grade", 0.0)))
-        for _, _, d in g.edges(data=True)
-    ]
+    elevations = [float(g.nodes[n].get("elevation", 0.0)) for n in g.nodes]
+    grades = [abs(float(d.get("grade", 0.0))) for _, _, d in g.edges(data=True)]
     stats = {
         "elev_min": min(elevations),
         "elev_max": max(elevations),
@@ -65,8 +60,10 @@ def main() -> None:
     elev = _verify_elevation(graph)
     logger.info(
         "Elevation: %.0fm - %.0fm (range %.0fm), %d steep edges (>5%%)",
-        elev["elev_min"], elev["elev_max"],
-        elev["elev_range"], elev["steep_edges"],
+        elev["elev_min"],
+        elev["elev_max"],
+        elev["elev_range"],
+        elev["steep_edges"],
     )
 
     if elev["elev_range"] < 1.0:
@@ -78,7 +75,9 @@ def main() -> None:
     config.output_dir = str(OUTPUT_DIR)
     logger.info(
         "Experiment: %s (%d conditions x %d runs)",
-        config.name, len(config.conditions), config.n_runs,
+        config.name,
+        len(config.conditions),
+        config.n_runs,
     )
 
     # Run experiment with elevation-aware graph

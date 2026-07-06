@@ -80,8 +80,14 @@ def main() -> None:
     # --- Derive weights for each persona ---
     print("\nDeriving mobility weights...")
     weight_names = [
-        "w_time", "w_scenic", "w_elevation", "w_reliability",
-        "w_carbon", "w_crowding", "w_weather", "w_lighting",
+        "w_time",
+        "w_scenic",
+        "w_elevation",
+        "w_reliability",
+        "w_carbon",
+        "w_crowding",
+        "w_weather",
+        "w_lighting",
     ]
     for wname in weight_names:
         df[wname] = 0.0
@@ -101,8 +107,7 @@ def main() -> None:
     # =================================================================
     # FIGURE 1: Cluster radar charts
     # =================================================================
-    fig, axes = plt.subplots(1, N_CLUSTERS, figsize=(5 * N_CLUSTERS, 5),
-                              subplot_kw={"polar": True})
+    fig, axes = plt.subplots(1, N_CLUSTERS, figsize=(5 * N_CLUSTERS, 5), subplot_kw={"polar": True})
     fig.patch.set_facecolor("white")
 
     angles = np.linspace(0, 2 * np.pi, len(TRAIT_SHORT), endpoint=False).tolist()
@@ -122,12 +127,15 @@ def main() -> None:
         ax.set_yticklabels(["0.2", "0.4", "0.6", "0.8"], fontsize=7, color="#888")
 
         count = (df["cluster"] == i).sum()
-        ax.set_title(f"{labels[i]}\n(n={count})", fontsize=10,
-                      fontweight="bold", color=color, pad=20)
+        ax.set_title(
+            f"{labels[i]}\n(n={count})", fontsize=10, fontweight="bold", color=color, pad=20
+        )
 
     fig.suptitle(
         f"Persona Cluster Distribution (K={N_CLUSTERS}, N={N_PERSONAS})",
-        fontsize=15, fontweight="bold", y=1.05,
+        fontsize=15,
+        fontweight="bold",
+        y=1.05,
     )
     plt.tight_layout()
     out_fig1 = Path("analysis/figures/persona_cluster_distribution.png")
@@ -152,9 +160,12 @@ def main() -> None:
         for c in range(N_CLUSTERS):
             mask = df["cluster"] == c
             ax.scatter(
-                df.loc[mask, x_col], df.loc[mask, y_col],
+                df.loc[mask, x_col],
+                df.loc[mask, y_col],
                 c=CLUSTER_COLORS[c % len(CLUSTER_COLORS)],
-                s=10, alpha=0.5, label=labels[c],
+                s=10,
+                alpha=0.5,
+                label=labels[c],
             )
         ax.set_xlabel(x_label, fontsize=12, fontweight="bold")
         ax.set_ylabel(y_label, fontsize=12, fontweight="bold")
@@ -165,7 +176,9 @@ def main() -> None:
     axes2[0].legend(fontsize=8, loc="upper right", framealpha=0.8)
     fig2.suptitle(
         f"Persona Trait Space — {N_CLUSTERS} Clusters (N={N_PERSONAS})",
-        fontsize=14, fontweight="bold", y=1.02,
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out_fig2 = Path("analysis/figures/persona_cluster_pairplot.png")
@@ -179,7 +192,7 @@ def main() -> None:
     print(f"Clusters: {N_CLUSTERS}")
     for i in range(N_CLUSTERS):
         count = (df["cluster"] == i).sum()
-        print(f"  {labels[i]}: {count} ({count/len(df)*100:.1f}%)")
+        print(f"  {labels[i]}: {count} ({count / len(df) * 100:.1f}%)")
 
 
 def _assign_cluster_labels(centroids: np.ndarray) -> list[str]:
@@ -188,11 +201,11 @@ def _assign_cluster_labels(centroids: np.ndarray) -> list[str]:
     deviations = centroids - overall_mean  # shape (K, 6)
 
     trait_label_map = {
-        0: ("Open", "Reserved"),       # O
-        1: ("Disciplined", "Flexible"), # C
-        2: ("Social", "Quiet"),         # E
-        3: ("Agreeable", "Independent"),# A
-        4: ("Anxious", "Calm"),         # N
+        0: ("Open", "Reserved"),  # O
+        1: ("Disciplined", "Flexible"),  # C
+        2: ("Social", "Quiet"),  # E
+        3: ("Agreeable", "Independent"),  # A
+        4: ("Anxious", "Calm"),  # N
         5: ("Thrill-Seeking", "Cautious"),  # SS
     }
 

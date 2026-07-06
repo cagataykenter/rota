@@ -23,12 +23,8 @@ def get_graph_stats() -> GraphStats:
 
     graph = load_campus_graph(graph_path)
 
-    stairway_count = sum(
-        1 for _, _, d in graph.edges(data=True) if d.get("is_steps")
-    )
-    total_length = sum(
-        d.get("length", 0.0) for _, _, d in graph.edges(data=True)
-    )
+    stairway_count = sum(1 for _, _, d in graph.edges(data=True) if d.get("is_steps"))
+    total_length = sum(d.get("length", 0.0) for _, _, d in graph.edges(data=True))
 
     return GraphStats(
         node_count=graph.number_of_nodes(),

@@ -39,14 +39,15 @@ TOTAL_ITEM_COUNT = TIPI_ITEM_COUNT + MOBILITY_ITEM_COUNT
 # TIPI-TR item definitions
 # ---------------------------------------------------------------------------
 
+
 class TIPIItem(NamedTuple):
     """A single TIPI-TR questionnaire item."""
 
-    number: int       # 1-indexed item number
-    text_tr: str      # Turkish text (Atak 2013)
-    text_en: str      # English translation (Gosling et al. 2003)
-    trait: str        # OCEAN trait this item measures
-    reversed: bool    # Whether to reverse-score (R = 8 - raw)
+    number: int  # 1-indexed item number
+    text_tr: str  # Turkish text (Atak 2013)
+    text_en: str  # English translation (Gosling et al. 2003)
+    trait: str  # OCEAN trait this item measures
+    reversed: bool  # Whether to reverse-score (R = 8 - raw)
 
 
 TIPI_TR_ITEMS: tuple[TIPIItem, ...] = (
@@ -54,61 +55,71 @@ TIPI_TR_ITEMS: tuple[TIPIItem, ...] = (
         1,
         "Kendimi ... biri olarak görüyorum: Dışa dönük, coşkulu",
         "I see myself as: Extraverted, enthusiastic",
-        "extraversion", False,
+        "extraversion",
+        False,
     ),
     TIPIItem(
         2,
         "Kendimi ... biri olarak görüyorum: Eleştirici, kavgacı",
         "I see myself as: Critical, quarrelsome",
-        "agreeableness", True,
+        "agreeableness",
+        True,
     ),
     TIPIItem(
         3,
         "Kendimi ... biri olarak görüyorum: Güvenilir, disiplinli",
         "I see myself as: Dependable, self-disciplined",
-        "conscientiousness", False,
+        "conscientiousness",
+        False,
     ),
     TIPIItem(
         4,
         "Kendimi ... biri olarak görüyorum: Endişeli, kolayca sinirlenen",
         "I see myself as: Anxious, easily upset",
-        "neuroticism", False,
+        "neuroticism",
+        False,
     ),
     TIPIItem(
         5,
         "Kendimi ... biri olarak görüyorum: Yeni deneyimlere açık, karmaşık",
         "I see myself as: Open to new experiences, complex",
-        "openness", False,
+        "openness",
+        False,
     ),
     TIPIItem(
         6,
         "Kendimi ... biri olarak görüyorum: Çekingen, sessiz",
         "I see myself as: Reserved, quiet",
-        "extraversion", True,
+        "extraversion",
+        True,
     ),
     TIPIItem(
         7,
         "Kendimi ... biri olarak görüyorum: Sempatik, sıcakkanlı",
         "I see myself as: Sympathetic, warm",
-        "agreeableness", False,
+        "agreeableness",
+        False,
     ),
     TIPIItem(
         8,
         "Kendimi ... biri olarak görüyorum: Dağınık, dikkatsiz",
         "I see myself as: Disorganized, careless",
-        "conscientiousness", True,
+        "conscientiousness",
+        True,
     ),
     TIPIItem(
         9,
         "Kendimi ... biri olarak görüyorum: Sakin, duygusal olarak dengeli",
         "I see myself as: Calm, emotionally stable",
-        "neuroticism", True,
+        "neuroticism",
+        True,
     ),
     TIPIItem(
         10,
         "Kendimi ... biri olarak görüyorum: Geleneksel, yaratıcı olmayan",
         "I see myself as: Conventional, uncreative",
-        "openness", True,
+        "openness",
+        True,
     ),
 )
 
@@ -117,13 +128,14 @@ TIPI_TR_ITEMS: tuple[TIPIItem, ...] = (
 # Mobility supplement item definitions
 # ---------------------------------------------------------------------------
 
+
 class MobilityItem(NamedTuple):
     """A mobility supplement questionnaire item."""
 
-    number: int       # 1-indexed (11-15 in full survey)
+    number: int  # 1-indexed (11-15 in full survey)
     text_tr: str
     text_en: str
-    attribute: str    # Which routing attribute this maps to
+    attribute: str  # Which routing attribute this maps to
     reversed: bool
 
 
@@ -132,31 +144,36 @@ MOBILITY_ITEMS: tuple[MobilityItem, ...] = (
         11,
         "Kampüste yeni yollar keşfetmekten hoşlanırım",
         "I enjoy discovering new paths and shortcuts on campus",
-        "sensation_seeking", False,
+        "sensation_seeking",
+        False,
     ),
     MobilityItem(
         12,
         "Her zaman en kısa yolu tercih ederim, manzara önemli değil",
         "I always prefer the fastest route, scenery doesn't matter",
-        "time_priority", False,
+        "time_priority",
+        False,
     ),
     MobilityItem(
         13,
         "Mümkün olduğunca dik merdiven ve yokuşlardan kaçınırım",
         "I avoid steep stairs and hills whenever possible",
-        "elevation_avoidance", False,
+        "elevation_avoidance",
+        False,
     ),
     MobilityItem(
         14,
         "Kalabalık yollardan yürümek beni rahatsız etmez",
         "Walking on crowded paths doesn't bother me",
-        "crowd_tolerance", False,
+        "crowd_tolerance",
+        False,
     ),
     MobilityItem(
         15,
         "Macera dolu veya alışılmadık güzergahları denemeyi severim",
         "I like trying adventurous or unusual routes",
-        "sensation_seeking", False,
+        "sensation_seeking",
+        False,
     ),
 )
 
@@ -164,6 +181,7 @@ MOBILITY_ITEMS: tuple[MobilityItem, ...] = (
 # ---------------------------------------------------------------------------
 # Survey response container
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class SurveyResponse:
@@ -198,6 +216,7 @@ class SurveyResponse:
 # ---------------------------------------------------------------------------
 # Scoring functions
 # ---------------------------------------------------------------------------
+
 
 def _reverse_score(raw: int) -> int:
     """Reverse-score a 7-point Likert item: R = 8 - raw."""
@@ -276,6 +295,7 @@ def score_mobility_items(responses: tuple[int, ...]) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 # Full pipeline
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class SurveyResult:

@@ -110,11 +110,16 @@ def kpi_mode_shift() -> dict:
     """KPI 3: Projected mode shift with persona infrastructure."""
     current = {"walk": 0.72, "shuttle": 0.15, "car": 0.08, "bicycle": 0.03, "scooter": 0.02}
     projected = {
-        "walk": 0.58, "scooter": 0.25, "shuttle": 0.08,
-        "bicycle": 0.04, "car": 0.05,
+        "walk": 0.58,
+        "scooter": 0.25,
+        "shuttle": 0.08,
+        "bicycle": 0.04,
+        "car": 0.05,
     }
-    shift = {m: projected.get(m, 0) - current.get(m, 0) for m in
-             set(list(current.keys()) + list(projected.keys()))}
+    shift = {
+        m: projected.get(m, 0) - current.get(m, 0)
+        for m in set(list(current.keys()) + list(projected.keys()))
+    }
 
     return {
         "name": "Mode Shift Projection",
@@ -122,7 +127,9 @@ def kpi_mode_shift() -> dict:
         "projected": projected,
         "shift": {k: round(v, 2) for k, v in shift.items()},
         "car_reduction_pct": round((current["car"] - projected["car"]) / current["car"] * 100, 0),
-        "scooter_increase_pct": round((projected["scooter"] - current["scooter"]) / max(current["scooter"], 0.01) * 100, 0),
+        "scooter_increase_pct": round(
+            (projected["scooter"] - current["scooter"]) / max(current["scooter"], 0.01) * 100, 0
+        ),
         "unit": "mode share %",
         "value": round(projected["scooter"] * 100, 0),
     }
@@ -136,9 +143,12 @@ def kpi_pedestrian_los() -> dict:
     # Use total ped trips (not just routable) for LOS — all walking counts
     # BÜ has ~30 significant corridors (not 6), avg 3m width
     n_corridors = 30  # realistic for 740-node graph
-    v_current = (DAILY_INTERNAL_PED_TRIPS * peak_fraction) / (
-        OPERATING_HOURS * quarters_per_hour
-    ) / AVG_CORRIDOR_WIDTH_M / n_corridors
+    v_current = (
+        (DAILY_INTERNAL_PED_TRIPS * peak_fraction)
+        / (OPERATING_HOURS * quarters_per_hour)
+        / AVG_CORRIDOR_WIDTH_M
+        / n_corridors
+    )
 
     walk_share_current = 0.72
     walk_share_projected = 0.58
@@ -146,11 +156,16 @@ def kpi_pedestrian_los() -> dict:
 
     # HCM LOS thresholds (ped/min/m)
     def _los_grade(v: float) -> str:
-        if v <= 1.6: return "A"
-        if v <= 3.3: return "B"
-        if v <= 5.0: return "C"
-        if v <= 6.6: return "D"
-        if v <= 10.0: return "E"
+        if v <= 1.6:
+            return "A"
+        if v <= 3.3:
+            return "B"
+        if v <= 5.0:
+            return "C"
+        if v <= 6.6:
+            return "D"
+        if v <= 10.0:
+            return "E"
         return "F"
 
     return {
@@ -171,9 +186,14 @@ def kpi_equity(personas: list[PersonaProfile]) -> dict:
 
     # A reference route for consistent comparison
     ref_route = RouteAttributes(
-        travel_time=0.5, scenic_score=0.6, elevation_gain=0.3,
-        reliability=0.7, carbon_emission=0.1, crowding_level=0.4,
-        weather_exposure=0.5, safety_lighting=0.6,
+        travel_time=0.5,
+        scenic_score=0.6,
+        elevation_gain=0.3,
+        reliability=0.7,
+        carbon_emission=0.1,
+        crowding_level=0.4,
+        weather_exposure=0.5,
+        safety_lighting=0.6,
     )
 
     arch_scores_persona: dict[str, list[float]] = {}
@@ -210,7 +230,8 @@ def kpi_equity(personas: list[PersonaProfile]) -> dict:
         "gini_control": round(gini_control, 4),
         "gini_persona": round(gini_persona, 4),
         "equity_improvement_pct": round(
-            (gini_control - gini_persona) / max(gini_control, 0.001) * 100, 1,
+            (gini_control - gini_persona) / max(gini_control, 0.001) * 100,
+            1,
         ),
         "archetype_detail": equity_table,
         "unit": "Gini coefficient",
@@ -304,15 +325,17 @@ def generate_report(kpis: list[dict]) -> str:
     lines = []
     lines.append("# Civil Engineering Transportation KPI Report\n")
     lines.append("## Boğaziçi University Campus Mobility\n")
-    lines.append(f"**Campus population:** {CAMPUS_STUDENTS:,} students + "
-                 f"{CAMPUS_STAFF:,} staff = {CAMPUS_POPULATION:,} total")
-    lines.append(f"**Daily on-campus:** ~{DAILY_ON_CAMPUS:,} "
-                 f"(60% daily presence)")
-    lines.append(f"**Daily routable trips (>200m):** "
-                 f"~{DAILY_ROUTABLE_TRIPS:,}")
-    lines.append(f"**Campus area (thesis scope):** "
-                 f"{THESIS_SCOPE_AREA_HA:.0f} ha of "
-                 f"{CAMPUS_AREA_HA:.0f} ha total")
+    lines.append(
+        f"**Campus population:** {CAMPUS_STUDENTS:,} students + "
+        f"{CAMPUS_STAFF:,} staff = {CAMPUS_POPULATION:,} total"
+    )
+    lines.append(f"**Daily on-campus:** ~{DAILY_ON_CAMPUS:,} (60% daily presence)")
+    lines.append(f"**Daily routable trips (>200m):** ~{DAILY_ROUTABLE_TRIPS:,}")
+    lines.append(
+        f"**Campus area (thesis scope):** "
+        f"{THESIS_SCOPE_AREA_HA:.0f} ha of "
+        f"{CAMPUS_AREA_HA:.0f} ha total"
+    )
     lines.append(f"**Academic days/year:** {ACADEMIC_DAYS_PER_YEAR}\n---\n")
 
     lines.append("## Summary Dashboard\n")
@@ -366,15 +389,39 @@ def generate_dashboard_figure(kpis: list[dict]) -> None:
 
     for ax, (label, value, unit, color) in zip(axes, kpi_display):
         if isinstance(value, str):
-            ax.text(0.5, 0.5, value, ha="center", va="center",
-                    fontsize=28, fontweight="bold", color=color,
-                    transform=ax.transAxes)
+            ax.text(
+                0.5,
+                0.5,
+                value,
+                ha="center",
+                va="center",
+                fontsize=28,
+                fontweight="bold",
+                color=color,
+                transform=ax.transAxes,
+            )
         else:
-            ax.text(0.5, 0.55, f"{value:.0f}" if value > 10 else f"{value:.2f}",
-                    ha="center", va="center", fontsize=28, fontweight="bold",
-                    color=color, transform=ax.transAxes)
-        ax.text(0.5, 0.2, unit, ha="center", va="center", fontsize=12,
-                color="gray", transform=ax.transAxes)
+            ax.text(
+                0.5,
+                0.55,
+                f"{value:.0f}" if value > 10 else f"{value:.2f}",
+                ha="center",
+                va="center",
+                fontsize=28,
+                fontweight="bold",
+                color=color,
+                transform=ax.transAxes,
+            )
+        ax.text(
+            0.5,
+            0.2,
+            unit,
+            ha="center",
+            va="center",
+            fontsize=12,
+            color="gray",
+            transform=ax.transAxes,
+        )
         ax.set_title(label, fontsize=11, fontweight="bold", pad=10)
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
@@ -383,7 +430,8 @@ def generate_dashboard_figure(kpis: list[dict]) -> None:
     fig.suptitle(
         "Campus Mobility KPI Dashboard — Persona-Aware Multi-Modal Optimization\n"
         "Boğaziçi University (2,000 agents, 10 runs, Boğaziçi-calibrated)",
-        fontsize=13, fontweight="bold",
+        fontsize=13,
+        fontweight="bold",
     )
     plt.tight_layout(rect=[0, 0, 1, 0.92])
     path = OUTPUT_DIR / "fig_ce_kpi_dashboard.png"
@@ -399,7 +447,10 @@ def main() -> None:
     print("Generating personas for equity analysis...")
     rng = np.random.default_rng(42)
     personas = generate_synthetic_personas(
-        2000, rng=rng, means=BOG_MEANS, stds=BOG_STDS,
+        2000,
+        rng=rng,
+        means=BOG_MEANS,
+        stds=BOG_STDS,
     )
 
     print("Computing 8 CE transportation KPIs...\n")

@@ -1,10 +1,10 @@
 # Rota — psychometric route optimization
 
-**An agent-based route optimizer that maps Big-Five personality scores to Multinomial-Logit (MNL) discrete-choice weights, so different people get genuinely different "best" routes across the same campus graph.** Discrete-choice econometrics + agent-based simulation, with a 408-test suite and property-based invariants.
+**An agent-based route optimizer that maps Big-Five personality scores to Multinomial-Logit (MNL) discrete-choice weights, so different people get genuinely different "best" routes across the same campus graph.** Discrete-choice econometrics + agent-based simulation, with a 407-test suite and property-based invariants.
 
 [![CI](https://github.com/cagataykenter/rota/actions/workflows/ci.yml/badge.svg)](https://github.com/cagataykenter/rota/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Tests](https://img.shields.io/badge/tests-408-brightgreen)
+![Tests](https://img.shields.io/badge/tests-407-brightgreen)
 [![Ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -33,7 +33,7 @@ Simulation experiments (2,000 agents on the real Boğaziçi campus graph) and th
 | **Exp 3** — crowd avoidance | peak crowding | **−17%** |
 | **Exp 4** — multimodal (walk + shuttle + scooter) | travel time | **−43%** |
 | **Phase-1 survey** (n = 26) | MNL weight-sign agreement vs predicted | **70% confirmed**, *p* = .047 |
-| **Test suite** | unit + property-based + integration | **408 tests** |
+| **Test suite** | unit + property-based + integration | **407 tests** |
 
 *(Results are simulation/pilot outcomes from the thesis, not production traffic. Method and caveats below.)*
 
@@ -58,7 +58,7 @@ The suite's spine is a **property-based** check (Hypothesis) that the MNL cost f
 ```bash
 uv sync --extra dev
 uv run pytest -m "not integration and not slow" -q   # ~14s, unit + property-based
-uv run pytest                                         # full suite, 408 tests
+uv run pytest                                         # full suite, 407 tests
 uv run ruff check .
 ```
 
@@ -73,9 +73,23 @@ uv run ruff check .
 | `simulation/` | Mesa agent-based campus model + the four experiments |
 | `analysis/` | Statistics + thesis figure/table generation |
 | `data/campus/` | Boğaziçi multi-campus graph (OSMnx from OpenStreetMap) |
-| `tests/` | 408 tests — `unit/`, `property_based/` (Hypothesis), `integration/` |
+| `tests/` | 407 tests — `unit/`, `property_based/` (Hypothesis), `integration/` |
 
 Stack: Python 3.12 · Mesa 3.x · NetworkX · OSMnx 2.x · scikit-learn · FastAPI · Streamlit · Supabase (PostgreSQL + PostGIS). Field-study environment variables are documented in [`.env.example`](.env.example); GPS traces are H3-cloaked and KVKK-retention-bounded (raw points never stored).
+
+## Develop & reproduce
+
+The environment is fully pinned (`.python-version` + `uv.lock`) and RNG-seeded, so a clean checkout is deterministic. Common tasks run through a `Makefile`:
+
+```bash
+make setup        # uv sync --extra dev  → installs Python 3.12 + locked deps
+make check        # exactly what CI runs: ruff lint + format-check + fast tests
+make demo         # Streamlit pilot in demo mode (no DB, no keys)
+make reproduce    # re-run the multi-modal simulation experiment (tracked data)
+make help         # list all targets
+```
+
+Full setup, conventions, and result-reproduction steps are in [CONTRIBUTING.md](CONTRIBUTING.md). CI (`ruff` lint + format + the fast suite on Python 3.12) runs on every push; `src/` and `simulation/` are held to the full ruleset, one-off `scripts/`+`analysis/` utilities are scope-relaxed.
 
 ## Limitations (honest)
 
@@ -85,6 +99,8 @@ Stack: Python 3.12 · Mesa 3.x · NetworkX · OSMnx 2.x · scikit-learn · FastA
 - Requires Python 3.12 exactly; geospatial deps (OSMnx/GeoPandas/rasterio) pull GDAL-backed wheels.
 
 ## Citation
+
+Machine-readable metadata lives in [`CITATION.cff`](CITATION.cff) (GitHub renders a *Cite this repository* button from it).
 
 ```bibtex
 @thesis{kenter2026rota,

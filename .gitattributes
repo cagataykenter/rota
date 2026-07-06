@@ -1,0 +1,29 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+# --- Linguist: keep the language bar showing the real work (Python) ---
+# Generated maps, figures, notebooks, data and thesis/docs artifacts should not
+# count toward the repository's language statistics or diffs.
+*.html            linguist-generated
+analysis/figures/** linguist-generated
+*.ipynb           linguist-documentation
+*.geojson         linguist-generated
+*.csv             linguist-generated
+data/**           linguist-generated
+thesis/**         linguist-documentation
+docs/**           linguist-documentation
+supabase/migrations/** linguist-generated
+
+# --- Binary assets (no text diffs, no eol munging) ---
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.pdf    binary
+*.docx   binary
+*.pptx   binary
+*.xlsx   binary
+*.zip    binary
+
+# Lockfile: keep as text but collapse noisy diffs in review
+uv.lock  linguist-generated

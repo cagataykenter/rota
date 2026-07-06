@@ -28,19 +28,19 @@ def main() -> None:
 
     # Color map for highway types
     highway_colors = {
-        "footway": "#2ecc71",      # green
-        "steps": "#e74c3c",        # red
-        "path": "#27ae60",         # dark green
-        "pedestrian": "#16a085",   # teal
+        "footway": "#2ecc71",  # green
+        "steps": "#e74c3c",  # red
+        "path": "#27ae60",  # dark green
+        "pedestrian": "#16a085",  # teal
         "residential": "#95a5a6",  # gray
-        "service": "#bdc3c7",      # light gray
-        "tertiary": "#f39c12",     # orange
-        "secondary": "#e67e22",    # dark orange
-        "primary": "#d35400",      # burnt orange
+        "service": "#bdc3c7",  # light gray
+        "tertiary": "#f39c12",  # orange
+        "secondary": "#e67e22",  # dark orange
+        "primary": "#d35400",  # burnt orange
         "primary_link": "#d35400",
         "secondary_link": "#e67e22",
-        "living_street": "#3498db", # blue
-        "unclassified": "#7f8c8d", # dark gray
+        "living_street": "#3498db",  # blue
+        "unclassified": "#7f8c8d",  # dark gray
     }
 
     # Extract edge colors
@@ -64,15 +64,25 @@ def main() -> None:
             edge_widths.append(0.8)
 
     ax1 = axes[0]
-    ax1.set_title("Boğaziçi University — Campus Graph by Highway Type", fontsize=14, fontweight="bold")
+    ax1.set_title(
+        "Boğaziçi University — Campus Graph by Highway Type", fontsize=14, fontweight="bold"
+    )
 
     # Get node positions
     pos = {node: (data["x"], data["y"]) for node, data in G.nodes(data=True)}
 
     # Draw edges
     edge_list = list(G.edges())
-    nx.draw_networkx_edges(G, pos, edgelist=edge_list, edge_color=edge_colors,
-                           width=edge_widths, alpha=0.7, arrows=False, ax=ax1)
+    nx.draw_networkx_edges(
+        G,
+        pos,
+        edgelist=edge_list,
+        edge_color=edge_colors,
+        width=edge_widths,
+        alpha=0.7,
+        arrows=False,
+        ax=ax1,
+    )
 
     # Draw nodes (small)
     nx.draw_networkx_nodes(G, pos, node_size=3, node_color="#2c3e50", alpha=0.5, ax=ax1)
@@ -80,10 +90,14 @@ def main() -> None:
     # Legend
     legend_elements = []
     for hw_type, color in [
-        ("footway", "#2ecc71"), ("steps (stairs)", "#e74c3c"),
-        ("path", "#27ae60"), ("residential", "#95a5a6"),
-        ("service", "#bdc3c7"), ("tertiary/secondary", "#f39c12"),
-        ("primary", "#d35400"), ("living_street", "#3498db"),
+        ("footway", "#2ecc71"),
+        ("steps (stairs)", "#e74c3c"),
+        ("path", "#27ae60"),
+        ("residential", "#95a5a6"),
+        ("service", "#bdc3c7"),
+        ("tertiary/secondary", "#f39c12"),
+        ("primary", "#d35400"),
+        ("living_street", "#3498db"),
     ]:
         legend_elements.append(plt.Line2D([0], [0], color=color, linewidth=2, label=hw_type))
 
@@ -101,17 +115,26 @@ def main() -> None:
         "Uçaksavar": (29.0401, 41.0854),
     }
     for name, (lon, lat) in campuses.items():
-        ax1.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
-                     ha="center", va="center",
-                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
+        ax1.annotate(
+            name,
+            xy=(lon, lat),
+            fontsize=8,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8},
+        )
 
     # --- Figure 2: Steps/stairs highlighted ---
     ax2 = axes[1]
-    ax2.set_title("Boğaziçi University — Stairways & Pedestrian Paths", fontsize=14, fontweight="bold")
+    ax2.set_title(
+        "Boğaziçi University — Stairways & Pedestrian Paths", fontsize=14, fontweight="bold"
+    )
 
     # Draw all edges faintly
-    nx.draw_networkx_edges(G, pos, edgelist=edge_list, edge_color="#e0e0e0",
-                           width=0.5, alpha=0.3, arrows=False, ax=ax2)
+    nx.draw_networkx_edges(
+        G, pos, edgelist=edge_list, edge_color="#e0e0e0", width=0.5, alpha=0.3, arrows=False, ax=ax2
+    )
 
     # Highlight steps and footways
     steps_edges = []
@@ -125,16 +148,40 @@ def main() -> None:
         elif hw in ("footway", "path", "pedestrian"):
             footway_edges.append((u, v))
 
-    nx.draw_networkx_edges(G, pos, edgelist=footway_edges, edge_color="#2ecc71",
-                           width=1.5, alpha=0.7, arrows=False, ax=ax2)
-    nx.draw_networkx_edges(G, pos, edgelist=steps_edges, edge_color="#e74c3c",
-                           width=3.0, alpha=0.9, arrows=False, ax=ax2)
+    nx.draw_networkx_edges(
+        G,
+        pos,
+        edgelist=footway_edges,
+        edge_color="#2ecc71",
+        width=1.5,
+        alpha=0.7,
+        arrows=False,
+        ax=ax2,
+    )
+    nx.draw_networkx_edges(
+        G,
+        pos,
+        edgelist=steps_edges,
+        edge_color="#e74c3c",
+        width=3.0,
+        alpha=0.9,
+        arrows=False,
+        ax=ax2,
+    )
 
     nx.draw_networkx_nodes(G, pos, node_size=2, node_color="#2c3e50", alpha=0.3, ax=ax2)
 
     legend2 = [
-        plt.Line2D([0], [0], color="#e74c3c", linewidth=3, label=f"Steps/stairs ({len(steps_edges)} edges)"),
-        plt.Line2D([0], [0], color="#2ecc71", linewidth=1.5, label=f"Footways/paths ({len(footway_edges)} edges)"),
+        plt.Line2D(
+            [0], [0], color="#e74c3c", linewidth=3, label=f"Steps/stairs ({len(steps_edges)} edges)"
+        ),
+        plt.Line2D(
+            [0],
+            [0],
+            color="#2ecc71",
+            linewidth=1.5,
+            label=f"Footways/paths ({len(footway_edges)} edges)",
+        ),
         plt.Line2D([0], [0], color="#e0e0e0", linewidth=0.5, label="Other roads"),
     ]
     ax2.legend(handles=legend2, loc="lower left", fontsize=8, framealpha=0.9)
@@ -144,9 +191,15 @@ def main() -> None:
     ax2.tick_params(labelsize=8)
 
     for name, (lon, lat) in campuses.items():
-        ax2.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
-                     ha="center", va="center",
-                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
+        ax2.annotate(
+            name,
+            xy=(lon, lat),
+            fontsize=8,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8},
+        )
 
     plt.tight_layout()
 
@@ -168,8 +221,16 @@ def main() -> None:
         scenic_colors.append(cmap(scenic))
         scenic_widths.append(1.0 + scenic * 2.0)
 
-    nx.draw_networkx_edges(G, pos, edgelist=edge_list, edge_color=scenic_colors,
-                           width=scenic_widths, alpha=0.7, arrows=False, ax=ax3)
+    nx.draw_networkx_edges(
+        G,
+        pos,
+        edgelist=edge_list,
+        edge_color=scenic_colors,
+        width=scenic_widths,
+        alpha=0.7,
+        arrows=False,
+        ax=ax3,
+    )
     nx.draw_networkx_nodes(G, pos, node_size=2, node_color="#2c3e50", alpha=0.3, ax=ax3)
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=mcolors.Normalize(vmin=0, vmax=1))
@@ -177,9 +238,15 @@ def main() -> None:
     plt.colorbar(sm, ax=ax3, shrink=0.7, label="Scenic Score")
 
     for name, (lon, lat) in campuses.items():
-        ax3.annotate(name, xy=(lon, lat), fontsize=8, fontweight="bold",
-                     ha="center", va="center",
-                     bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8})
+        ax3.annotate(
+            name,
+            xy=(lon, lat),
+            fontsize=8,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "alpha": 0.8},
+        )
 
     ax3.set_xlabel("Longitude")
     ax3.set_ylabel("Latitude")

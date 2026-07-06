@@ -57,10 +57,16 @@ def compute_bogazici_norms(csv_path: Path) -> tuple[np.ndarray, np.ndarray]:
         o_raw = (tipi[4] + (8 - tipi[9])) / 2
         ss_raw = (int(row[16]) + int(row[17])) / 2
 
-        traits.append([
-            (o_raw - 1) / 6, (c_raw - 1) / 6, (e_raw - 1) / 6,
-            (a_raw - 1) / 6, (n_raw - 1) / 6, (ss_raw - 1) / 6,
-        ])
+        traits.append(
+            [
+                (o_raw - 1) / 6,
+                (c_raw - 1) / 6,
+                (e_raw - 1) / 6,
+                (a_raw - 1) / 6,
+                (n_raw - 1) / 6,
+                (ss_raw - 1) / 6,
+            ]
+        )
 
     arr = np.array(traits)
     return arr.mean(axis=0), arr.std(axis=0)
@@ -84,14 +90,20 @@ def run_experiment(
         seed = base_seed + run_id
         rng = np.random.default_rng(seed)
         personas = generate_synthetic_personas(
-            n_agents, rng=rng, means=means, stds=stds,
+            n_agents,
+            rng=rng,
+            means=means,
+            stds=stds,
         )
 
         # Walk-only
         t0 = time.monotonic()
         model_w = CampusModel(
-            walk_graph, personas,
-            trips_per_agent=3, use_persona_routing=True, seed=seed,
+            walk_graph,
+            personas,
+            trips_per_agent=3,
+            use_persona_routing=True,
+            seed=seed,
         )
         model_w.run_day()
         sw = model_w.get_results_summary()
@@ -101,9 +113,11 @@ def run_experiment(
         # Multi-modal
         t0 = time.monotonic()
         model_mm = MultiModalCampusModel(
-            walk_graph, personas,
+            walk_graph,
+            personas,
             infrastructure=infrastructure,
-            trips_per_agent=3, seed=seed,
+            trips_per_agent=3,
+            seed=seed,
         )
         model_mm.run_day()
         smm = model_mm.get_results_summary()
@@ -125,7 +139,8 @@ def run_experiment(
 
 
 def compare_conditions(
-    national: dict, bogazici: dict,
+    national: dict,
+    bogazici: dict,
 ) -> dict:
     """Statistical comparison between norm calibrations."""
     comparisons = {}
@@ -162,10 +177,10 @@ def print_summary(comparisons: dict, nat: dict, bog: dict) -> None:
 
     for cond in ["walk", "multimodal"]:
         c = comparisons[cond]
-        sig = "***" if c["p_value"] < 0.001 else (
-            "**" if c["p_value"] < 0.01 else (
-                "*" if c["p_value"] < 0.05 else "ns"
-            )
+        sig = (
+            "***"
+            if c["p_value"] < 0.001
+            else ("**" if c["p_value"] < 0.01 else ("*" if c["p_value"] < 0.05 else "ns"))
         )
         print(
             f"  {cond:<15s}  National={c['national_mean']:.4f}  "
@@ -184,10 +199,7 @@ def print_summary(comparisons: dict, nat: dict, bog: dict) -> None:
     print(f"  {'Mode':<12s} {'National':>10s} {'Bogazici':>10s}")
     all_modes = sorted(set(list(nat_splits.keys()) + list(bog_splits.keys())))
     for mode in all_modes:
-        print(
-            f"  {mode:<12s} {nat_splits.get(mode, 0):>10.1%} "
-            f"{bog_splits.get(mode, 0):>10.1%}"
-        )
+        print(f"  {mode:<12s} {nat_splits.get(mode, 0):>10.1%} {bog_splits.get(mode, 0):>10.1%}")
 
     # Time comparison
     nat_time = np.mean([r["avg_time_s"] for r in nat_mm])
@@ -209,7 +221,9 @@ def _avg_mode_split(results: list[dict]) -> dict[str, float]:
 
 
 def generate_figures(
-    comparisons: dict, nat: dict, bog: dict,
+    comparisons: dict,
+    nat: dict,
+    bog: dict,
 ) -> None:
     """Generate comparison figures."""
     import matplotlib.pyplot as plt
@@ -219,8 +233,10 @@ def generate_figures(
     # Figure 1: Alignment comparison (4 bars)
     fig, ax = plt.subplots(figsize=(9, 5))
     labels = [
-        "Walk-Only\n(National)", "Walk-Only\n(Bogazici)",
-        "Multi-Modal\n(National)", "Multi-Modal\n(Bogazici)",
+        "Walk-Only\n(National)",
+        "Walk-Only\n(Bogazici)",
+        "Multi-Modal\n(National)",
+        "Multi-Modal\n(Bogazici)",
     ]
     means = [
         comparisons["walk"]["national_mean"],
@@ -236,21 +252,23 @@ def generate_figures(
     ]
     colors = ["#78909C", "#FF7043", "#78909C", "#FF7043"]
 
-    bars = ax.bar(labels, means, yerr=stds, capsize=5, color=colors,
-                  edgecolor="white", width=0.5)
+    bars = ax.bar(labels, means, yerr=stds, capsize=5, color=colors, edgecolor="white", width=0.5)
 
     # Annotate d values
     for cond, x_pos in [("walk", 0.5), ("multimodal", 2.5)]:
         c = comparisons[cond]
-        sig = "***" if c["p_value"] < 0.001 else (
-            "**" if c["p_value"] < 0.01 else (
-                "*" if c["p_value"] < 0.05 else "ns"
-            )
+        sig = (
+            "***"
+            if c["p_value"] < 0.001
+            else ("**" if c["p_value"] < 0.01 else ("*" if c["p_value"] < 0.05 else "ns"))
         )
         ax.text(
-            x_pos, max(means) * 1.05,
+            x_pos,
+            max(means) * 1.05,
             f"d={c['cohens_d']:+.3f} {sig}",
-            ha="center", fontsize=10, style="italic",
+            ha="center",
+            fontsize=10,
+            style="italic",
         )
 
     ax.set_ylabel("Alignment Score")
@@ -275,11 +293,22 @@ def generate_figures(
     x = np.arange(len(modes))
     width = 0.35
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(x - width / 2, [nat_splits.get(m, 0) for m in modes],
-           width, label="National Norms", color="#78909C", edgecolor="white")
-    ax.bar(x + width / 2, [bog_splits.get(m, 0) for m in modes],
-           width, label="Bogazici-Calibrated", color="#FF7043",
-           edgecolor="white")
+    ax.bar(
+        x - width / 2,
+        [nat_splits.get(m, 0) for m in modes],
+        width,
+        label="National Norms",
+        color="#78909C",
+        edgecolor="white",
+    )
+    ax.bar(
+        x + width / 2,
+        [bog_splits.get(m, 0) for m in modes],
+        width,
+        label="Bogazici-Calibrated",
+        color="#FF7043",
+        edgecolor="white",
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(mode_labels_fig)
     ax.set_ylabel("Mode Share")
@@ -312,24 +341,31 @@ def main() -> None:
     print("\nLoading campus graph...")
     walk_graph = load_campus_graph(GRAPH_PATH)
     infrastructure = load_infrastructure()
-    print(f"  {walk_graph.number_of_nodes()} nodes, "
-          f"{walk_graph.number_of_edges()} edges")
+    print(f"  {walk_graph.number_of_nodes()} nodes, {walk_graph.number_of_edges()} edges")
 
     n_agents = 2000
     n_runs = 10
 
     print(f"\n--- National Norms ({n_agents} agents, {n_runs} runs) ---")
     national = run_experiment(
-        walk_graph, infrastructure,
-        TURKISH_NORMS_MEANS, TURKISH_NORMS_STDS,
-        "National", n_agents, n_runs,
+        walk_graph,
+        infrastructure,
+        TURKISH_NORMS_MEANS,
+        TURKISH_NORMS_STDS,
+        "National",
+        n_agents,
+        n_runs,
     )
 
     print(f"\n--- Bogazici-Calibrated ({n_agents} agents, {n_runs} runs) ---")
     bogazici = run_experiment(
-        walk_graph, infrastructure,
-        bog_means, bog_stds,
-        "Bogazici", n_agents, n_runs,
+        walk_graph,
+        infrastructure,
+        bog_means,
+        bog_stds,
+        "Bogazici",
+        n_agents,
+        n_runs,
     )
 
     comparisons = compare_conditions(national, bogazici)

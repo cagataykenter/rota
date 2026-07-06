@@ -45,8 +45,7 @@ def main() -> None:
     print("Loading campus graph...")
     walk_graph = load_campus_graph(GRAPH_PATH)
     infrastructure = load_infrastructure()
-    print(f"  {walk_graph.number_of_nodes()} nodes, "
-          f"{walk_graph.number_of_edges()} edges")
+    print(f"  {walk_graph.number_of_nodes()} nodes, {walk_graph.number_of_edges()} edges")
 
     # Run experiment
     start = time.monotonic()
@@ -79,6 +78,7 @@ def _generate_figures(results: list, analysis: dict) -> None:
         from analysis.multimodal_mesa_figures import (
             generate_all_figures,
         )
+
         generate_all_figures(results, analysis, FIGURE_DIR)
     except ImportError:
         print("Figure generation skipped (module not yet available)")
@@ -89,23 +89,32 @@ def parse_args() -> argparse.Namespace:
         description="Run paired walk-only vs multi-modal experiment",
     )
     parser.add_argument(
-        "--n-agents", type=int, default=2000,
+        "--n-agents",
+        type=int,
+        default=2000,
         help="Number of agents per run (default: 2000)",
     )
     parser.add_argument(
-        "--n-runs", type=int, default=10,
+        "--n-runs",
+        type=int,
+        default=10,
         help="Number of paired runs (default: 10)",
     )
     parser.add_argument(
-        "--trips-per-agent", type=int, default=3,
+        "--trips-per-agent",
+        type=int,
+        default=3,
         help="Trips per agent (default: 3)",
     )
     parser.add_argument(
-        "--seed", type=int, default=42,
+        "--seed",
+        type=int,
+        default=42,
         help="Base random seed (default: 42)",
     )
     parser.add_argument(
-        "--no-figures", action="store_true",
+        "--no-figures",
+        action="store_true",
         help="Skip figure generation",
     )
     return parser.parse_args()

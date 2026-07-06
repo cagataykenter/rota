@@ -12,6 +12,7 @@ import networkx as nx
 # Surface and scenic (extracted from graph.py)
 # ---------------------------------------------------------------------------
 
+
 def annotate_surface_types(graph: nx.MultiDiGraph) -> nx.MultiDiGraph:
     """Set default surface types for edges missing surface tags."""
     for _, _, _, data in graph.edges(keys=True, data=True):

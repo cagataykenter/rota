@@ -43,14 +43,15 @@ BFI2XS_TOTAL_ITEM_COUNT = BFI2XS_ITEM_COUNT + BFI2XS_MOBILITY_ITEM_COUNT
 # BFI-2-XS item definitions
 # ---------------------------------------------------------------------------
 
+
 class BFI2XSItem(NamedTuple):
     """A single BFI-2-XS questionnaire item."""
 
-    number: int       # 1-indexed item number
-    text_en: str      # English text (Soto & John, 2017)
-    text_tr: str      # Turkish text (Cemalcilar et al., 2021)
-    trait: str        # Big Five trait
-    reversed: bool    # Whether to reverse-score (R = 6 - raw)
+    number: int  # 1-indexed item number
+    text_en: str  # English text (Soto & John, 2017)
+    text_tr: str  # Turkish text (Cemalcilar et al., 2021)
+    trait: str  # Big Five trait
+    reversed: bool  # Whether to reverse-score (R = 6 - raw)
 
 
 BFI2XS_ITEMS: tuple[BFI2XSItem, ...] = (
@@ -59,112 +60,126 @@ BFI2XS_ITEMS: tuple[BFI2XSItem, ...] = (
         1,
         "Tends to be quiet",
         "Sessiz biri olma egilimindedir",
-        "extraversion", True,
+        "extraversion",
+        True,
     ),
     BFI2XSItem(
         6,
         "Is dominant, acts as a leader",
         "Baskin biridir, lider gibi davranir",
-        "extraversion", False,
+        "extraversion",
+        False,
     ),
     BFI2XSItem(
         11,
         "Is full of energy",
         "Enerji doludur",
-        "extraversion", False,
+        "extraversion",
+        False,
     ),
     # --- Agreeableness ---
     BFI2XSItem(
         2,
         "Is compassionate, has a soft heart",
         "Merhametlidir, yumusak kalplidir",
-        "agreeableness", False,
+        "agreeableness",
+        False,
     ),
     BFI2XSItem(
         7,
         "Is sometimes rude to others",
         "Bazen baskalarina kaba davranir",
-        "agreeableness", True,
+        "agreeableness",
+        True,
     ),
     BFI2XSItem(
         12,
         "Assumes the best about people",
         "Insanlar hakkinda en iyisini varsayar",
-        "agreeableness", False,
+        "agreeableness",
+        False,
     ),
     # --- Conscientiousness ---
     BFI2XSItem(
         3,
         "Tends to be disorganized",
         "Dagnik olma egilimindedir",
-        "conscientiousness", True,
+        "conscientiousness",
+        True,
     ),
     BFI2XSItem(
         8,
         "Has difficulty getting started on tasks",
         "Islere baslamakta zorluk ceker",
-        "conscientiousness", True,
+        "conscientiousness",
+        True,
     ),
     BFI2XSItem(
         13,
         "Is reliable, can always be counted on",
         "Guvenilirdir, her zaman guvenebilirsiniz",
-        "conscientiousness", False,
+        "conscientiousness",
+        False,
     ),
     # --- Neuroticism (Negative Emotionality) ---
     BFI2XSItem(
         4,
         "Worries a lot",
         "Cok endise eder",
-        "neuroticism", False,
+        "neuroticism",
+        False,
     ),
     BFI2XSItem(
         9,
         "Tends to feel depressed, blue",
         "Kendini depresif, kederli hissetme egilimindedir",
-        "neuroticism", False,
+        "neuroticism",
+        False,
     ),
     BFI2XSItem(
         14,
         "Is emotionally stable, not easily upset",
         "Duygusal olarak dengelidir, kolayca uzulmez",
-        "neuroticism", True,
+        "neuroticism",
+        True,
     ),
     # --- Openness (Open-Mindedness) ---
     BFI2XSItem(
         5,
         "Is fascinated by art, music, or literature",
         "Sanat, muzik veya edebiyata merak duyar",
-        "openness", False,
+        "openness",
+        False,
     ),
     BFI2XSItem(
         10,
         "Has little interest in abstract ideas",
         "Soyut fikirlere cok az ilgi duyar",
-        "openness", True,
+        "openness",
+        True,
     ),
     BFI2XSItem(
         15,
         "Is original, comes up with new ideas",
         "Orijinaldir, yeni fikirler uretir",
-        "openness", False,
+        "openness",
+        False,
     ),
 )
 
 # Item lookup by number for efficient access
-_ITEMS_BY_NUMBER: dict[int, BFI2XSItem] = {
-    item.number: item for item in BFI2XS_ITEMS
-}
+_ITEMS_BY_NUMBER: dict[int, BFI2XSItem] = {item.number: item for item in BFI2XS_ITEMS}
 
 
 # ---------------------------------------------------------------------------
 # Mobility supplement (shared, 5-point Likert variant)
 # ---------------------------------------------------------------------------
 
+
 class BFI2XSMobilityItem(NamedTuple):
     """Mobility supplement item adapted for BFI-2-XS 5-point scale."""
 
-    number: int       # 16-20 in full survey
+    number: int  # 16-20 in full survey
     text_tr: str
     text_en: str
     attribute: str
@@ -176,31 +191,36 @@ BFI2XS_MOBILITY_ITEMS: tuple[BFI2XSMobilityItem, ...] = (
         16,
         "Kampuste yeni yollar kesfetmekten hoslanirim",
         "I enjoy discovering new paths and shortcuts on campus",
-        "sensation_seeking", False,
+        "sensation_seeking",
+        False,
     ),
     BFI2XSMobilityItem(
         17,
         "Her zaman en kisa yolu tercih ederim, manzara onemli degil",
         "I always prefer the fastest route, scenery doesn't matter",
-        "time_priority", False,
+        "time_priority",
+        False,
     ),
     BFI2XSMobilityItem(
         18,
         "Mumkun oldugunca dik merdiven ve yokuslardan kacinirim",
         "I avoid steep stairs and hills whenever possible",
-        "elevation_avoidance", False,
+        "elevation_avoidance",
+        False,
     ),
     BFI2XSMobilityItem(
         19,
         "Kalabalik yollardan yurumek beni rahatsiz etmez",
         "Walking on crowded paths doesn't bother me",
-        "crowd_tolerance", False,
+        "crowd_tolerance",
+        False,
     ),
     BFI2XSMobilityItem(
         20,
         "Macera dolu veya alisilmadik guzergahlari denemeyi severim",
         "I like trying adventurous or unusual routes",
-        "sensation_seeking", False,
+        "sensation_seeking",
+        False,
     ),
 )
 
@@ -208,6 +228,7 @@ BFI2XS_MOBILITY_ITEMS: tuple[BFI2XSMobilityItem, ...] = (
 # ---------------------------------------------------------------------------
 # Survey response container
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class BFI2XSResponse:
@@ -221,17 +242,11 @@ class BFI2XSResponse:
 
     def __post_init__(self) -> None:
         if len(self.responses) != BFI2XS_TOTAL_ITEM_COUNT:
-            msg = (
-                f"Expected {BFI2XS_TOTAL_ITEM_COUNT} responses, "
-                f"got {len(self.responses)}"
-            )
+            msg = f"Expected {BFI2XS_TOTAL_ITEM_COUNT} responses, got {len(self.responses)}"
             raise ValueError(msg)
         for i, val in enumerate(self.responses, start=1):
             if not BFI2XS_LIKERT_MIN <= val <= BFI2XS_LIKERT_MAX:
-                msg = (
-                    f"Item {i}: value {val} not in "
-                    f"[{BFI2XS_LIKERT_MIN}, {BFI2XS_LIKERT_MAX}]"
-                )
+                msg = f"Item {i}: value {val} not in [{BFI2XS_LIKERT_MIN}, {BFI2XS_LIKERT_MAX}]"
                 raise ValueError(msg)
 
     @property
@@ -248,6 +263,7 @@ class BFI2XSResponse:
 # ---------------------------------------------------------------------------
 # Scoring functions
 # ---------------------------------------------------------------------------
+
 
 def _reverse_score_5pt(raw: int) -> int:
     """Reverse-score a 5-point Likert item: R = 6 - raw."""
@@ -299,10 +315,7 @@ def score_bfi2xs_mobility(responses: tuple[int, ...]) -> dict[str, float]:
         elevation_avoidance, crowd_tolerance. All in [0.0, 1.0].
     """
     if len(responses) != BFI2XS_MOBILITY_ITEM_COUNT:
-        msg = (
-            f"Expected {BFI2XS_MOBILITY_ITEM_COUNT} responses, "
-            f"got {len(responses)}"
-        )
+        msg = f"Expected {BFI2XS_MOBILITY_ITEM_COUNT} responses, got {len(responses)}"
         raise ValueError(msg)
 
     ss_items: list[float] = []
@@ -327,6 +340,7 @@ def score_bfi2xs_mobility(responses: tuple[int, ...]) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 # Full pipeline
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class BFI2XSResult:

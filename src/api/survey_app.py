@@ -101,9 +101,7 @@ st.divider()
 # Progress indicator
 # ---------------------------------------------------------------------------
 
-total_answered = sum(
-    1 for v in tipi_values + mobility_values if v != 4
-)
+total_answered = sum(1 for v in tipi_values + mobility_values if v != 4)
 st.progress(total_answered / 15, text=f"Cevaplanma durumu: {total_answered}/15")
 
 

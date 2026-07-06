@@ -20,23 +20,25 @@ from src.core.persona import MobilityWeights, PersonaProfile, derive_weights
 # Route result
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class RouteResult:
     """A computed route with attributes and persona-weighted cost."""
 
-    path: list[int]                   # ordered node IDs
-    total_length_m: float             # sum of edge lengths
-    total_walk_time_s: float          # sum of walk times (grade-adjusted)
-    total_elevation_gain_m: float     # uphill-only elevation gain
-    avg_scenic_score: float           # length-weighted scenic average
-    steps_count: int                  # number of stairway edges
-    attributes: RouteAttributes       # normalized for cost function
-    persona_cost: float               # C(r, p)
+    path: list[int]  # ordered node IDs
+    total_length_m: float  # sum of edge lengths
+    total_walk_time_s: float  # sum of walk times (grade-adjusted)
+    total_elevation_gain_m: float  # uphill-only elevation gain
+    avg_scenic_score: float  # length-weighted scenic average
+    steps_count: int  # number of stairway edges
+    attributes: RouteAttributes  # normalized for cost function
+    persona_cost: float  # C(r, p)
 
 
 # ---------------------------------------------------------------------------
 # Edge weight functions
 # ---------------------------------------------------------------------------
+
 
 def persona_edge_weight(
     u: int,
@@ -111,6 +113,7 @@ def compute_graph_stats(graph: nx.MultiDiGraph) -> GraphStats:
 # Pathfinding
 # ---------------------------------------------------------------------------
 
+
 def find_shortest_path(
     graph: nx.MultiDiGraph,
     origin: int,
@@ -148,7 +151,10 @@ def find_shortest_path(
 
     try:
         path = nx.shortest_path(
-            simple_graph, origin, destination, weight=weight_fn,
+            simple_graph,
+            origin,
+            destination,
+            weight=weight_fn,
         )
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return None
@@ -205,7 +211,10 @@ def find_top_k_paths(
 
     try:
         path_iter = nx.shortest_simple_paths(
-            simple_graph, origin, destination, weight=weight_fn,
+            simple_graph,
+            origin,
+            destination,
+            weight=weight_fn,
         )
         paths = list(islice(path_iter, candidate_pool))
     except (nx.NetworkXNoPath, nx.NodeNotFound):
@@ -229,6 +238,7 @@ def find_top_k_paths(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _simplify_for_routing(graph: nx.MultiDiGraph) -> nx.DiGraph:
     """Convert MultiDiGraph to DiGraph, keeping the edge with min length."""
@@ -262,7 +272,8 @@ class _EdgeAccum:
 
 
 def _accumulate_edge_attributes(
-    simple: nx.DiGraph, path: list[int],
+    simple: nx.DiGraph,
+    path: list[int],
 ) -> _EdgeAccum | None:
     """Walk a path and accumulate length-weighted edge attributes."""
     length_sum = wt_sum = elev_sum = 0.0
@@ -289,8 +300,10 @@ def _accumulate_edge_attributes(
 
     total = length_sum
     return _EdgeAccum(
-        total_length=length_sum, total_walk_time=wt_sum,
-        total_elev_gain=elev_sum, steps_count=steps,
+        total_length=length_sum,
+        total_walk_time=wt_sum,
+        total_elev_gain=elev_sum,
+        steps_count=steps,
         avg_scenic=scenic_sum / total if total > 0 else 0.0,
         avg_crowding=crowd_sum / total if total > 0 else 0.4,
         avg_weather=weather_sum / total if total > 0 else 0.9,
@@ -318,15 +331,20 @@ def _build_route_result(
     attrs = RouteAttributes(
         travel_time=normalize_attribute(acc.total_walk_time, 0, graph_stats.max_walk_time * n),
         scenic_score=min(1.0, max(0.0, acc.avg_scenic)),
-        elevation_gain=normalize_attribute(acc.total_elev_gain, 0, graph_stats.max_elevation_gain * n),
+        elevation_gain=normalize_attribute(
+            acc.total_elev_gain, 0, graph_stats.max_elevation_gain * n
+        ),
         reliability=1.0,
-        carbon_emission=normalize_attribute(acc.total_length * 0.0001, 0, graph_stats.max_carbon * n),
+        carbon_emission=normalize_attribute(
+            acc.total_length * 0.0001, 0, graph_stats.max_carbon * n
+        ),
         crowding_level=min(1.0, max(0.0, acc.avg_crowding)),
         weather_exposure=min(1.0, max(0.0, acc.avg_weather)),
         safety_lighting=min(1.0, max(0.0, acc.avg_lighting)),
     )
 
     from src.core.cost_function import compute_route_cost
+
     cost = compute_route_cost(attrs, persona, weights=weights)
 
     return RouteResult(

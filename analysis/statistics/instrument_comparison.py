@@ -78,16 +78,18 @@ def compare_instruments(
         mean_diff = b_vals.mean() - t_vals.mean()
         d = _cohens_d_paired(t_vals, b_vals)
 
-        rows.append({
-            "Trait": TRAIT_LABELS.get(trait, trait),
-            "TIPI Mean": f"{t_vals.mean():.3f}",
-            "BFI-2-XS Mean": f"{b_vals.mean():.3f}",
-            "Mean Diff": f"{mean_diff:+.3f}",
-            "Pearson r": f"{r:.3f}",
-            "p-value": f"{p:.6f}",
-            "Cohen's d": f"{d:.3f}",
-            "Convergent": "Yes" if r > 0.5 else "Marginal" if r > 0.3 else "No",
-        })
+        rows.append(
+            {
+                "Trait": TRAIT_LABELS.get(trait, trait),
+                "TIPI Mean": f"{t_vals.mean():.3f}",
+                "BFI-2-XS Mean": f"{b_vals.mean():.3f}",
+                "Mean Diff": f"{mean_diff:+.3f}",
+                "Pearson r": f"{r:.3f}",
+                "p-value": f"{p:.6f}",
+                "Cohen's d": f"{d:.3f}",
+                "Convergent": "Yes" if r > 0.5 else "Marginal" if r > 0.3 else "No",
+            }
+        )
 
     return pd.DataFrame(rows)
 
@@ -150,18 +152,22 @@ def figure_instrument_scatter(
         b_vals = bfi2xs_scores[trait].values
 
         ax.scatter(
-            t_vals, b_vals, alpha=0.5, s=30,
-            color=COLORS["scatter"], edgecolors="none",
+            t_vals,
+            b_vals,
+            alpha=0.5,
+            s=30,
+            color=COLORS["scatter"],
+            edgecolors="none",
         )
-        ax.plot([0, 1], [0, 1], "--", color=COLORS["identity"],
-                alpha=0.6, label="Identity")
+        ax.plot([0, 1], [0, 1], "--", color=COLORS["identity"], alpha=0.6, label="Identity")
 
         r, _ = stats.pearsonr(t_vals, b_vals)
         ax.set_xlabel("TIPI-TR", fontsize=10)
         ax.set_ylabel("BFI-2-XS", fontsize=10)
         ax.set_title(
             f"{TRAIT_LABELS[trait]} (r = {r:.2f})",
-            fontsize=11, fontweight="bold",
+            fontsize=11,
+            fontweight="bold",
         )
         ax.set_xlim(-0.05, 1.05)
         ax.set_ylim(-0.05, 1.05)
@@ -170,7 +176,9 @@ def figure_instrument_scatter(
 
     fig.suptitle(
         "TIPI-TR vs BFI-2-XS Trait Convergent Validity",
-        fontsize=14, fontweight="bold", y=1.02,
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "instrument_scatter.png"
@@ -195,20 +203,26 @@ def figure_instrument_silhouette(
         ["TIPI-TR\n(10 items)", "BFI-2-XS\n(15 items)"],
         [sil["tipi_silhouette"], sil["bfi2xs_silhouette"]],
         color=[COLORS["tipi"], COLORS["bfi2xs"]],
-        width=0.5, alpha=0.8,
+        width=0.5,
+        alpha=0.8,
     )
 
     for bar in bars:
         height = bar.get_height()
         ax.text(
-            bar.get_x() + bar.get_width() / 2, height + 0.01,
-            f"{height:.3f}", ha="center", fontsize=12, fontweight="bold",
+            bar.get_x() + bar.get_width() / 2,
+            height + 0.01,
+            f"{height:.3f}",
+            ha="center",
+            fontsize=12,
+            fontweight="bold",
         )
 
     ax.set_ylabel("Silhouette Score (K=5)", fontsize=12)
     ax.set_title(
         "Persona Cluster Separation by Instrument",
-        fontsize=13, fontweight="bold",
+        fontsize=13,
+        fontweight="bold",
     )
     ax.set_ylim(0, max(sil["tipi_silhouette"], sil["bfi2xs_silhouette"]) + 0.1)
     ax.grid(True, alpha=0.2, axis="y")
@@ -258,10 +272,12 @@ def generate_synthetic_dual_scores(
     for trait in traits:
         # Generate correlated pairs using bivariate normal
         mean = rng.uniform(0.4, 0.6)
-        cov = np.array([
-            [0.02, 0.02 * correlation],
-            [0.02 * correlation, 0.02],
-        ])
+        cov = np.array(
+            [
+                [0.02, 0.02 * correlation],
+                [0.02 * correlation, 0.02],
+            ]
+        )
         samples = rng.multivariate_normal([mean, mean], cov, size=n)
         samples = np.clip(samples, 0.0, 1.0)
         tipi_data[trait] = samples[:, 0]

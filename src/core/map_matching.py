@@ -27,7 +27,7 @@ from src.core.gps_processing import GPSPoint, GPSTrace, haversine_distance
 # ---------------------------------------------------------------------------
 
 DEFAULT_SIGMA_M = 50.0  # emission noise sigma (>= KVKK grid size)
-DEFAULT_BETA_M = 50.0   # transition distance scaling
+DEFAULT_BETA_M = 50.0  # transition distance scaling
 DEFAULT_CANDIDATE_RADIUS_M = 200.0  # search radius for candidate edges
 MAX_ROUTE_DISTANCE_M = 2000.0  # max shortest-path distance for transitions
 LOG_ZERO = -1e9  # log(0) substitute
@@ -37,6 +37,7 @@ LOG_ZERO = -1e9  # log(0) substitute
 # Data classes
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class CandidateEdge:
     """A candidate graph edge for a GPS observation."""
@@ -45,8 +46,8 @@ class CandidateEdge:
     v: int | str
     key: int
     distance_m: float  # perpendicular distance from GPS point to edge
-    proj_lat: float    # projected point on edge
-    proj_lon: float    # projected point on edge
+    proj_lat: float  # projected point on edge
+    proj_lon: float  # projected point on edge
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,8 +86,11 @@ class HMMDeviationResult:
 # Geometry helpers
 # ---------------------------------------------------------------------------
 
+
 def _edge_midpoint(
-    graph: nx.MultiDiGraph, u: int | str, v: int | str,
+    graph: nx.MultiDiGraph,
+    u: int | str,
+    v: int | str,
 ) -> tuple[float, float]:
     """Return midpoint of edge (u, v) using node coordinates."""
     lat_u = float(graph.nodes[u].get("y", graph.nodes[u].get("lat", 0)))
@@ -97,7 +101,8 @@ def _edge_midpoint(
 
 
 def _node_coords(
-    graph: nx.MultiDiGraph, node: int | str,
+    graph: nx.MultiDiGraph,
+    node: int | str,
 ) -> tuple[float, float]:
     """Return (lat, lon) for a graph node."""
     data = graph.nodes[node]
@@ -107,7 +112,10 @@ def _node_coords(
 
 
 def _edge_length_m(
-    graph: nx.MultiDiGraph, u: int | str, v: int | str, key: int,
+    graph: nx.MultiDiGraph,
+    u: int | str,
+    v: int | str,
+    key: int,
 ) -> float:
     """Return edge length in meters."""
     data = graph[u][v][key]
@@ -122,16 +130,23 @@ def _edge_length_m(
 # Candidate edge search
 # ---------------------------------------------------------------------------
 
+
 def _point_to_edge_distance(
-    lat: float, lon: float,
-    graph: nx.MultiDiGraph, u: int | str, v: int | str,
+    lat: float,
+    lon: float,
+    graph: nx.MultiDiGraph,
+    u: int | str,
+    v: int | str,
 ) -> float:
     """Distance from point to edge segment (u->v) in meters."""
     lat_u, lon_u = _node_coords(graph, u)
     lat_v, lon_v = _node_coords(graph, v)
     from src.core.gps_processing import point_to_segment_distance
+
     return point_to_segment_distance(
-        (lat, lon), (lat_u, lon_u), (lat_v, lon_v),
+        (lat, lon),
+        (lat_u, lon_u),
+        (lat_v, lon_v),
     )
 
 
@@ -153,11 +168,16 @@ def build_candidate_edges(
         # Precise distance to edge segment
         dist = _point_to_edge_distance(point.lat, point.lon, graph, u, v)
         if dist <= radius_m:
-            candidates.append(CandidateEdge(
-                u=u, v=v, key=key,
-                distance_m=dist,
-                proj_lat=mid_lat, proj_lon=mid_lon,
-            ))
+            candidates.append(
+                CandidateEdge(
+                    u=u,
+                    v=v,
+                    key=key,
+                    distance_m=dist,
+                    proj_lat=mid_lat,
+                    proj_lon=mid_lon,
+                )
+            )
 
     return candidates
 
@@ -165,6 +185,7 @@ def build_candidate_edges(
 # ---------------------------------------------------------------------------
 # HMM probabilities
 # ---------------------------------------------------------------------------
+
 
 def emission_probability(
     distance_m: float,
@@ -198,7 +219,10 @@ def transition_probability(
     """
     try:
         route_dist = nx.shortest_path_length(
-            graph, edge_a.v, edge_b.u, weight="length",
+            graph,
+            edge_a.v,
+            edge_b.u,
+            weight="length",
         )
     except nx.NetworkXNoPath:
         return 0.0
@@ -220,7 +244,10 @@ def transition_log_probability(
     """Log transition probability."""
     try:
         route_dist = nx.shortest_path_length(
-            graph, edge_a.v, edge_b.u, weight="length",
+            graph,
+            edge_a.v,
+            edge_b.u,
+            weight="length",
         )
     except nx.NetworkXNoPath:
         return LOG_ZERO
@@ -235,6 +262,7 @@ def transition_log_probability(
 # ---------------------------------------------------------------------------
 # Viterbi algorithm
 # ---------------------------------------------------------------------------
+
 
 def match_trace_to_graph(
     graph: nx.MultiDiGraph,
@@ -274,8 +302,11 @@ def match_trace_to_graph(
     # Handle observations with no candidates
     if any(len(c) == 0 for c in all_candidates):
         # Filter to observations with candidates
-        valid = [(i, trace.points[i], all_candidates[i])
-                 for i in range(len(trace.points)) if all_candidates[i]]
+        valid = [
+            (i, trace.points[i], all_candidates[i])
+            for i in range(len(trace.points))
+            if all_candidates[i]
+        ]
         if not valid:
             return MatchedTrace(
                 participant_id=trace.participant_id,
@@ -298,10 +329,7 @@ def match_trace_to_graph(
     backptr: list[list[int]] = []
 
     # t = 0: emission only
-    first_probs = [
-        emission_log_probability(c.distance_m, sigma_m)
-        for c in candidates_filtered[0]
-    ]
+    first_probs = [emission_log_probability(c.distance_m, sigma_m) for c in candidates_filtered[0]]
     v_log.append(first_probs)
     backptr.append([-1] * len(candidates_filtered[0]))
 
@@ -310,8 +338,10 @@ def match_trace_to_graph(
         prev_cands = candidates_filtered[t - 1]
         curr_cands = candidates_filtered[t]
         gc_dist = haversine_distance(
-            points_filtered[t - 1].lat, points_filtered[t - 1].lon,
-            points_filtered[t].lat, points_filtered[t].lon,
+            points_filtered[t - 1].lat,
+            points_filtered[t - 1].lon,
+            points_filtered[t].lat,
+            points_filtered[t].lon,
         )
 
         curr_v: list[float] = []
@@ -324,7 +354,11 @@ def match_trace_to_graph(
 
             for i, cand_i in enumerate(prev_cands):
                 trans = transition_log_probability(
-                    graph, cand_i, cand_j, gc_dist, beta_m,
+                    graph,
+                    cand_i,
+                    cand_j,
+                    gc_dist,
+                    beta_m,
                 )
                 val = v_log[t - 1][i] + trans
                 if val > best_val:
@@ -352,12 +386,14 @@ def match_trace_to_graph(
 
     for t, idx in enumerate(path_indices):
         cand = candidates_filtered[t][idx]
-        matched_points.append(MatchedPoint(
-            observation=points_filtered[t],
-            edge=(cand.u, cand.v, cand.key),
-            distance_m=cand.distance_m,
-            probability=emission_probability(cand.distance_m, sigma_m),
-        ))
+        matched_points.append(
+            MatchedPoint(
+                observation=points_filtered[t],
+                edge=(cand.u, cand.v, cand.key),
+                distance_m=cand.distance_m,
+                probability=emission_probability(cand.distance_m, sigma_m),
+            )
+        )
         edge_key = (cand.u, cand.v, cand.key)
         if not edge_sequence or edge_sequence[-1] != edge_key:
             edge_sequence.append(edge_key)
@@ -374,6 +410,7 @@ def match_trace_to_graph(
 # ---------------------------------------------------------------------------
 # Edge-level deviation scoring
 # ---------------------------------------------------------------------------
+
 
 def compute_deviation_score_hmm(
     matched: MatchedTrace,

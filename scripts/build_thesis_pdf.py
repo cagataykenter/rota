@@ -117,7 +117,7 @@ def csv_to_markdown(csv_path: Path) -> str:
 def embed_figures(text: str) -> str:
     """Replace figure placeholder lines with actual image embeds."""
     # Pattern: **Figure X.Y: caption.** See `analysis/figures/filename.png`.
-    pattern = r'\*\*(?:Figure\s+[\d.]+:\s+)(.+?)\.\*\*\s+See\s+`analysis/figures/(\w+\.png)`\.'
+    pattern = r"\*\*(?:Figure\s+[\d.]+:\s+)(.+?)\.\*\*\s+See\s+`analysis/figures/(\w+\.png)`\."
 
     def replace_fig(match: re.Match) -> str:
         caption = match.group(1).strip()
@@ -132,7 +132,9 @@ def embed_figures(text: str) -> str:
 
 def embed_figure_refs(text: str) -> str:
     """Also embed any `[Figure X.Y: ...]` style placeholders from chapters."""
-    pattern = r'\*\*\[(?:Figure\s+[\d.]+:\s+)(.+?)\]\*\*\s*\n\s*See\s+`analysis/figures/(\w+\.png)`\.'
+    pattern = (
+        r"\*\*\[(?:Figure\s+[\d.]+:\s+)(.+?)\]\*\*\s*\n\s*See\s+`analysis/figures/(\w+\.png)`\."
+    )
 
     def replace_fig(match: re.Match) -> str:
         caption = match.group(1).strip()
@@ -236,10 +238,10 @@ def strip_manual_toc(text: str) -> str:
     """
     # Remove everything between "## Table of Contents" and the next "---"
     # or the next "# Chapter" heading
-    pattern = r'## Table of Contents\n.*?(?=\n---\n\n# Chapter|\n# Chapter)'
+    pattern = r"## Table of Contents\n.*?(?=\n---\n\n# Chapter|\n# Chapter)"
     text = re.sub(pattern, "", text, flags=re.DOTALL)
     # Also remove "List of Figures" and "List of Tables" manual sections
-    pattern2 = r'## List of (?:Figures|Tables)\n.*?(?=\n---\n|\n# Chapter)'
+    pattern2 = r"## List of (?:Figures|Tables)\n.*?(?=\n---\n|\n# Chapter)"
     text = re.sub(pattern2, "", text, flags=re.DOTALL)
     return text
 
@@ -260,7 +262,8 @@ def generate_pdf(md_path: Path, output_path: Path, title: str) -> bool:
     cmd = [
         "pandoc",
         str(md_path),
-        "-o", str(output_path),
+        "-o",
+        str(output_path),
         "--pdf-engine=typst",
         f"--metadata=title:{title}",
         "--metadata=author:Çağatay Kenter & Bora Akbaş",

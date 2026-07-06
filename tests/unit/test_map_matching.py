@@ -27,6 +27,7 @@ from src.core.map_matching import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def simple_graph() -> nx.MultiDiGraph:
     """Build a simple 4-node graph for testing.
@@ -100,6 +101,7 @@ def trace_along_right_edge() -> GPSTrace:
 # Emission probability
 # ---------------------------------------------------------------------------
 
+
 class TestEmissionProbability:
     def test_zero_distance_gives_one(self) -> None:
         assert emission_probability(0.0) == pytest.approx(1.0)
@@ -128,28 +130,29 @@ class TestEmissionProbability:
 # Transition probability
 # ---------------------------------------------------------------------------
 
+
 class TestTransitionProbability:
     def test_consecutive_edges_high_probability(
-        self, simple_graph: nx.MultiDiGraph,
+        self,
+        simple_graph: nx.MultiDiGraph,
     ) -> None:
         """Consecutive edges sharing a node -> route dist ~0 -> high prob."""
-        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0,
-                               proj_lat=41.085, proj_lon=29.0455)
-        edge_b = CandidateEdge(u=1, v=2, key=0, distance_m=5.0,
-                               proj_lat=41.0845, proj_lon=29.046)
+        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0, proj_lat=41.085, proj_lon=29.0455)
+        edge_b = CandidateEdge(u=1, v=2, key=0, distance_m=5.0, proj_lat=41.0845, proj_lon=29.046)
         # edge_a.v == edge_b.u == 1, so route_dist=0.
         # gc_distance near 0 (consecutive obs near same spot) -> diff ~0
         p = transition_probability(
-            simple_graph, edge_a, edge_b, gc_distance_m=5.0,
+            simple_graph,
+            edge_a,
+            edge_b,
+            gc_distance_m=5.0,
         )
         assert p > 0.5
 
     def test_adjacent_edges(self, simple_graph: nx.MultiDiGraph) -> None:
         """Connected edges should have non-zero transition probability."""
-        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0,
-                               proj_lat=41.085, proj_lon=29.0455)
-        edge_b = CandidateEdge(u=1, v=2, key=0, distance_m=5.0,
-                               proj_lat=41.0845, proj_lon=29.046)
+        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0, proj_lat=41.085, proj_lon=29.0455)
+        edge_b = CandidateEdge(u=1, v=2, key=0, distance_m=5.0, proj_lat=41.0845, proj_lon=29.046)
         gc = 80.0  # approximate great-circle distance
         p = transition_probability(simple_graph, edge_a, edge_b, gc)
         assert p > 0.0
@@ -164,10 +167,8 @@ class TestTransitionProbability:
         g.add_edge(0, 1, length=80.0)
         g.add_edge(2, 3, length=80.0)
 
-        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0,
-                               proj_lat=0, proj_lon=0)
-        edge_b = CandidateEdge(u=2, v=3, key=0, distance_m=5.0,
-                               proj_lat=0, proj_lon=0)
+        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0, proj_lat=0, proj_lon=0)
+        edge_b = CandidateEdge(u=2, v=3, key=0, distance_m=5.0, proj_lat=0, proj_lon=0)
         p = transition_probability(g, edge_a, edge_b, gc_distance_m=100.0)
         assert p == 0.0
 
@@ -180,10 +181,8 @@ class TestTransitionProbability:
         g.add_edge(0, 1, length=100.0)
         g.add_edge(2, 3, length=100.0)
 
-        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0,
-                               proj_lat=0, proj_lon=0)
-        edge_b = CandidateEdge(u=2, v=3, key=0, distance_m=5.0,
-                               proj_lat=0, proj_lon=0)
+        edge_a = CandidateEdge(u=0, v=1, key=0, distance_m=5.0, proj_lat=0, proj_lon=0)
+        edge_b = CandidateEdge(u=2, v=3, key=0, distance_m=5.0, proj_lat=0, proj_lon=0)
         lp = transition_log_probability(g, edge_a, edge_b, gc_distance_m=100.0)
         assert lp == LOG_ZERO
 
@@ -191,6 +190,7 @@ class TestTransitionProbability:
 # ---------------------------------------------------------------------------
 # Candidate edge search
 # ---------------------------------------------------------------------------
+
 
 class TestBuildCandidateEdges:
     def test_finds_nearby_edge(self, simple_graph: nx.MultiDiGraph) -> None:
@@ -203,7 +203,8 @@ class TestBuildCandidateEdges:
         assert (0, 1) in edge_keys or (3, 0) in edge_keys
 
     def test_no_candidates_far_away(
-        self, simple_graph: nx.MultiDiGraph,
+        self,
+        simple_graph: nx.MultiDiGraph,
     ) -> None:
         """Point far from graph should find no candidates."""
         point = GPSPoint(lat=42.0, lon=30.0, timestamp=0.0, accuracy_m=10.0)
@@ -211,7 +212,8 @@ class TestBuildCandidateEdges:
         assert len(cands) == 0
 
     def test_candidate_distance_within_radius(
-        self, simple_graph: nx.MultiDiGraph,
+        self,
+        simple_graph: nx.MultiDiGraph,
     ) -> None:
         """All returned candidates must be within the search radius."""
         point = GPSPoint(lat=41.085, lon=29.0455, timestamp=0.0, accuracy_m=10.0)
@@ -224,6 +226,7 @@ class TestBuildCandidateEdges:
 # ---------------------------------------------------------------------------
 # Viterbi matching
 # ---------------------------------------------------------------------------
+
 
 class TestMatchTraceToGraph:
     def test_empty_trace(self, simple_graph: nx.MultiDiGraph) -> None:
@@ -295,6 +298,7 @@ class TestMatchTraceToGraph:
 # ---------------------------------------------------------------------------
 # Edge-level deviation scoring
 # ---------------------------------------------------------------------------
+
 
 class TestHMMDeviationScore:
     def test_perfect_match(self) -> None:
@@ -368,8 +372,10 @@ class TestHMMDeviationScore:
     def test_result_type(self) -> None:
         route = [(0, 1, 0)]
         matched = MatchedTrace(
-            participant_id="test", route_id="r1",
-            matched_points=[], matched_edges=[(0, 1, 0)],
+            participant_id="test",
+            route_id="r1",
+            matched_points=[],
+            matched_edges=[(0, 1, 0)],
             total_log_probability=-1.0,
         )
         result = compute_deviation_score_hmm(matched, route)

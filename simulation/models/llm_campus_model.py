@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 # LLM-aware student agent
 # ---------------------------------------------------------------------------
 
+
 class LLMStudentAgent(mesa.Agent):
     """Student agent with optional LLM re-ranking of routes."""
 
@@ -82,8 +83,11 @@ class LLMStudentAgent(mesa.Agent):
             route = self._route_with_llm(trip, model)
         else:
             route = find_shortest_path(
-                model.graph, trip.origin_node, trip.dest_node,
-                self.persona, weights=self.weights,
+                model.graph,
+                trip.origin_node,
+                trip.dest_node,
+                self.persona,
+                weights=self.weights,
                 graph_stats=model.graph_stats,
             )
 
@@ -96,13 +100,18 @@ class LLMStudentAgent(mesa.Agent):
         self.current_trip_idx += 1
 
     def _route_with_llm(
-        self, trip: Trip, model: LLMCampusModel,
+        self,
+        trip: Trip,
+        model: LLMCampusModel,
     ) -> RouteResult | None:
         """Route with LLM re-ranking using group-and-distill cache."""
         # Get top-K candidates
         candidates = find_top_k_paths(
-            model.graph, trip.origin_node, trip.dest_node,
-            self.persona, k=model.top_k,
+            model.graph,
+            trip.origin_node,
+            trip.dest_node,
+            self.persona,
+            k=model.top_k,
             graph_stats=model.graph_stats,
         )
 
@@ -123,8 +132,10 @@ class LLMStudentAgent(mesa.Agent):
 
         # Cache miss — need LLM call
         ranked = model.call_llm_sync(
-            candidates, self.persona,
-            self.classification.archetype, context,
+            candidates,
+            self.persona,
+            self.classification.archetype,
+            context,
         )
 
         if ranked:
@@ -155,6 +166,7 @@ def _apply_reranking(
 # ---------------------------------------------------------------------------
 # LLM-aware campus model
 # ---------------------------------------------------------------------------
+
 
 class LLMCampusModel(mesa.Model):
     """Campus model with LLM re-ranking integration."""
@@ -189,8 +201,10 @@ class LLMCampusModel(mesa.Model):
 
         # Generate trips
         all_trips = generate_daily_trips(
-            graph, n_agents=len(personas),
-            trips_per_agent=trips_per_agent, rng=self._rng,
+            graph,
+            n_agents=len(personas),
+            trips_per_agent=trips_per_agent,
+            rng=self._rng,
         )
 
         trips_by_agent: dict[int, list[Trip]] = {}
@@ -214,9 +228,7 @@ class LLMCampusModel(mesa.Model):
         self.datacollector = mesa.DataCollector(
             model_reporters={
                 "active_agents": lambda m: sum(1 for a in m.agents if a.active),
-                "completed_trips": lambda m: sum(
-                    len(a.completed_routes) for a in m.agents
-                ),
+                "completed_trips": lambda m: sum(len(a.completed_routes) for a in m.agents),
                 "avg_alignment": _avg_alignment,
                 "llm_calls": lambda m: m.llm_calls,
                 "cache_hit_rate": lambda m: m.cache.hit_rate,
@@ -256,9 +268,7 @@ class LLMCampusModel(mesa.Model):
         """Synchronous LLM re-ranking call for simulation."""
         self.llm_calls += 1
         try:
-            result = asyncio.run(
-                self._reranker.rerank(routes, persona, archetype, context)
-            )
+            result = asyncio.run(self._reranker.rerank(routes, persona, archetype, context))
             return result.ranked_routes
         except Exception:
             logger.warning("LLM call failed, falling back to A* ranking")
