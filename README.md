@@ -8,7 +8,9 @@
 [![Ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-<!-- hero: record a short GIF of the Streamlit demo routing two personas over the campus map → docs/demo.gif, then embed it here -->
+![rota — personality drives route preference: the MNL γ interaction matrix (trait × route attribute), and two contrasting personas (Anxious Walker vs Adventurer) getting different route-cost priorities on the same trip](assets/hero.png)
+
+<sub>Generated from the model: `make hero`. Optionally add a short GIF of the live Streamlit demo too.</sub>
 
 > **Try it live in 10 seconds — no database, no keys:**
 > ```bash
