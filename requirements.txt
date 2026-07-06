@@ -5,21 +5,21 @@
 # simulations or analysis. Re-add them if a Streamlit page imports them.
 
 # Core app
-streamlit==1.54.0
+streamlit==1.59.0
 networkx==3.6.1
-pydeck==0.9.1
-plotly==6.6.0
+pydeck==0.9.3
+plotly==6.8.0
 pandas==2.2.3
-numpy==2.0.2
+numpy==2.5.1
 
 # Data / persistence
-supabase==2.28.0
-postgrest==2.28.0
-pydantic==2.12.5
+supabase==2.31.0
+postgrest==2.31.0
+pydantic==2.13.4
 
 # Misc
 python-dotenv==1.2.2
-structlog==25.5.0
-rich==14.3.3
+structlog==26.1.0
+rich==15.0.0
 
 # Local sources are loaded via the repo itself; nothing to install.
