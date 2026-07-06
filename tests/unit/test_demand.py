@@ -22,8 +22,16 @@ def _make_test_graph() -> nx.MultiDiGraph:
     for i in range(len(CAMPUS_ZONES)):
         for j in range(len(CAMPUS_ZONES)):
             if i != j:
-                G.add_edge(i, j, key=0, length=100.0, walk_time_s=80.0,
-                           grade=0.0, scenic_score=0.5, highway="footway")
+                G.add_edge(
+                    i,
+                    j,
+                    key=0,
+                    length=100.0,
+                    walk_time_s=80.0,
+                    grade=0.0,
+                    scenic_score=0.5,
+                    highway="footway",
+                )
     G.graph["crs"] = "EPSG:4326"
     return G
 
@@ -38,29 +46,39 @@ class TestSnapZoneToNode:
 class TestGenerateDailyTrips:
     def test_generates_correct_count(self) -> None:
         G = _make_test_graph()
-        trips = generate_daily_trips(G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42))
+        trips = generate_daily_trips(
+            G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42)
+        )
         assert len(trips) == 300
 
     def test_single_trip_per_agent(self) -> None:
         G = _make_test_graph()
-        trips = generate_daily_trips(G, n_agents=50, trips_per_agent=1, rng=np.random.default_rng(42))
+        trips = generate_daily_trips(
+            G, n_agents=50, trips_per_agent=1, rng=np.random.default_rng(42)
+        )
         assert len(trips) == 50
 
     def test_trips_sorted_by_departure(self) -> None:
         G = _make_test_graph()
-        trips = generate_daily_trips(G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42))
+        trips = generate_daily_trips(
+            G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42)
+        )
         times = [t.departure_minute for t in trips]
         assert times == sorted(times)
 
     def test_departure_times_in_range(self) -> None:
         G = _make_test_graph()
-        trips = generate_daily_trips(G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42))
+        trips = generate_daily_trips(
+            G, n_agents=100, trips_per_agent=3, rng=np.random.default_rng(42)
+        )
         for trip in trips:
             assert 7 * 60 <= trip.departure_minute <= 19 * 60
 
     def test_all_agent_ids_present(self) -> None:
         G = _make_test_graph()
-        trips = generate_daily_trips(G, n_agents=50, trips_per_agent=3, rng=np.random.default_rng(42))
+        trips = generate_daily_trips(
+            G, n_agents=50, trips_per_agent=3, rng=np.random.default_rng(42)
+        )
         agent_ids = {t.agent_id for t in trips}
         assert agent_ids == set(range(50))
 

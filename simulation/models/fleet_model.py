@@ -18,40 +18,61 @@ logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 
-SCOOTER_SPEED_MS = 3.50   # m/s (~12.6 km/h)
-SHUTTLE_SPEED_MS = 8.33   # m/s (~30 km/h)
-WALK_SPEED_MS = 1.25      # m/s (~4.5 km/h)
+SCOOTER_SPEED_MS = 3.50  # m/s (~12.6 km/h)
+SHUTTLE_SPEED_MS = 8.33  # m/s (~30 km/h)
+WALK_SPEED_MS = 1.25  # m/s (~4.5 km/h)
 
 # Campus zones (simplified from demand.py)
 ZONE_NAMES = [
-    "South_Entrance", "North_Entrance", "Library", "Engineering",
-    "Science", "Social_Sciences", "Dormitories", "Cafeteria",
-    "Sports", "Parking",
+    "South_Entrance",
+    "North_Entrance",
+    "Library",
+    "Engineering",
+    "Science",
+    "Social_Sciences",
+    "Dormitories",
+    "Cafeteria",
+    "Sports",
+    "Parking",
 ]
 
 # Zone demand weights (rush hour fractions)
-ZONE_DEMAND_WEIGHTS = np.array([
-    0.15, 0.10, 0.12, 0.15, 0.12, 0.10, 0.08, 0.08, 0.05, 0.05,
-])
+ZONE_DEMAND_WEIGHTS = np.array(
+    [
+        0.15,
+        0.10,
+        0.12,
+        0.15,
+        0.12,
+        0.10,
+        0.08,
+        0.08,
+        0.05,
+        0.05,
+    ]
+)
 
 # Inter-zone distances (meters), simplified 10×10 symmetric
-_DIST = np.array([
-    [0, 1200, 400, 500, 600, 350, 900, 300, 800, 100],
-    [1200, 0, 800, 700, 600, 850, 300, 900, 400, 1100],
-    [400, 800, 0, 300, 350, 200, 600, 200, 500, 350],
-    [500, 700, 300, 0, 250, 400, 500, 350, 400, 450],
-    [600, 600, 350, 250, 0, 300, 400, 400, 350, 550],
-    [350, 850, 200, 400, 300, 0, 700, 150, 600, 300],
-    [900, 300, 600, 500, 400, 700, 0, 700, 200, 850],
-    [300, 900, 200, 350, 400, 150, 700, 0, 550, 250],
-    [800, 400, 500, 400, 350, 600, 200, 550, 0, 750],
-    [100, 1100, 350, 450, 550, 300, 850, 250, 750, 0],
-])
+_DIST = np.array(
+    [
+        [0, 1200, 400, 500, 600, 350, 900, 300, 800, 100],
+        [1200, 0, 800, 700, 600, 850, 300, 900, 400, 1100],
+        [400, 800, 0, 300, 350, 200, 600, 200, 500, 350],
+        [500, 700, 300, 0, 250, 400, 500, 350, 400, 450],
+        [600, 600, 350, 250, 0, 300, 400, 400, 350, 550],
+        [350, 850, 200, 400, 300, 0, 700, 150, 600, 300],
+        [900, 300, 600, 500, 400, 700, 0, 700, 200, 850],
+        [300, 900, 200, 350, 400, 150, 700, 0, 550, 250],
+        [800, 400, 500, 400, 350, 600, 200, 550, 0, 750],
+        [100, 1100, 350, 450, 550, 300, 850, 250, 750, 0],
+    ]
+)
 
 
 # ---------------------------------------------------------------------------
 # Vehicle & Trip
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Vehicle:
@@ -59,7 +80,7 @@ class Vehicle:
 
     vehicle_id: int
     vehicle_type: str  # "scooter" or "shuttle"
-    zone: int          # current zone index
+    zone: int  # current zone index
     available: bool = True
     trips_served: int = 0
     total_idle_s: float = 0.0
@@ -82,6 +103,7 @@ class TripRequest:
 # ---------------------------------------------------------------------------
 # Rebalancing strategies
 # ---------------------------------------------------------------------------
+
 
 def rebalance_demand_density(
     vehicles: list[Vehicle],
@@ -154,13 +176,15 @@ def rebalance_persona_predictive(
 
 # Cluster-zone preference matrix (5 clusters × 10 zones)
 # Rows: Efficient, Explorer, Anxious, Social, Eco-Conscious
-CLUSTER_ZONE_PROBS = np.array([
-    [0.15, 0.15, 0.15, 0.20, 0.15, 0.05, 0.05, 0.05, 0.03, 0.02],
-    [0.05, 0.05, 0.10, 0.10, 0.10, 0.10, 0.05, 0.10, 0.20, 0.15],
-    [0.10, 0.05, 0.20, 0.10, 0.10, 0.15, 0.15, 0.05, 0.05, 0.05],
-    [0.05, 0.10, 0.10, 0.10, 0.05, 0.10, 0.10, 0.20, 0.10, 0.10],
-    [0.10, 0.10, 0.15, 0.10, 0.15, 0.10, 0.05, 0.10, 0.10, 0.05],
-])
+CLUSTER_ZONE_PROBS = np.array(
+    [
+        [0.15, 0.15, 0.15, 0.20, 0.15, 0.05, 0.05, 0.05, 0.03, 0.02],
+        [0.05, 0.05, 0.10, 0.10, 0.10, 0.10, 0.05, 0.10, 0.20, 0.15],
+        [0.10, 0.05, 0.20, 0.10, 0.10, 0.15, 0.15, 0.05, 0.05, 0.05],
+        [0.05, 0.10, 0.10, 0.10, 0.05, 0.10, 0.10, 0.20, 0.10, 0.10],
+        [0.10, 0.10, 0.15, 0.10, 0.15, 0.10, 0.05, 0.10, 0.10, 0.05],
+    ]
+)
 
 
 @dataclass
@@ -261,7 +285,11 @@ def run_fleet_simulation(
         # Rebalance
         if current_time >= next_rebalance:
             # Count recent demand by zone
-            recent = [r for r in requests if r.request_time > current_time - 1800 and r.request_time <= current_time]
+            recent = [
+                r
+                for r in requests
+                if r.request_time > current_time - 1800 and r.request_time <= current_time
+            ]
             zone_demand = np.zeros(len(ZONE_NAMES))
             for r in recent:
                 zone_demand[r.origin_zone] += 1
@@ -269,11 +297,18 @@ def run_fleet_simulation(
             if rebalance_mode == "demand_density":
                 rebalance_demand_density(vehicles, zone_demand, rng)
             elif rebalance_mode == "persona_predictive":
-                upcoming = [r for r in requests if current_time < r.request_time <= current_time + 1800]
-                upcoming_clusters = np.array([r.persona_cluster for r in upcoming]) if upcoming else np.array([0])
+                upcoming = [
+                    r for r in requests if current_time < r.request_time <= current_time + 1800
+                ]
+                upcoming_clusters = (
+                    np.array([r.persona_cluster for r in upcoming]) if upcoming else np.array([0])
+                )
                 rebalance_persona_predictive(
-                    vehicles, zone_demand, CLUSTER_ZONE_PROBS,
-                    upcoming_clusters, rng,
+                    vehicles,
+                    zone_demand,
+                    CLUSTER_ZONE_PROBS,
+                    upcoming_clusters,
+                    rng,
                 )
 
             next_rebalance = current_time + rebalance_interval

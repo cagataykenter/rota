@@ -105,10 +105,7 @@ def page_survey() -> None:
     if st.button("Tamamla", type="primary", use_container_width=True):
         if answered < total:
             missing = [str(i + 1) for i, r in enumerate(responses) if r is None]
-            st.error(
-                f"Lütfen tüm soruları yanıtlayın. "
-                f"Eksik: {', '.join(missing)}"
-            )
+            st.error(f"Lütfen tüm soruları yanıtlayın. Eksik: {', '.join(missing)}")
             return
 
         # All answered — safe to cast to int
@@ -133,13 +130,19 @@ def page_survey() -> None:
         completion_s = time.time() - start
 
         _save_survey_to_supabase(
-            int_responses, result, classification, completion_s,
+            int_responses,
+            result,
+            classification,
+            completion_s,
         )
-        _emit_event("survey_completed", {
-            "instrument": "tipi_tr",
-            "completion_s": round(completion_s, 1),
-            "archetype": classification.archetype.name,
-        })
+        _emit_event(
+            "survey_completed",
+            {
+                "instrument": "tipi_tr",
+                "completion_s": round(completion_s, 1),
+                "archetype": classification.archetype.name,
+            },
+        )
 
         st.rerun()
 
@@ -152,13 +155,16 @@ def _emit_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, "survey", metadata)
     except Exception as e:
         logger.warning("emit %s failed: %s", event_type, e)
 
 
 def _save_survey_to_supabase(
-    responses: list[int], result: object, classification: object,
+    responses: list[int],
+    result: object,
+    classification: object,
     completion_s: float,
 ) -> None:
     """Anket yanıtını ve kişilik profilini Supabase'e kaydet."""
@@ -210,23 +216,19 @@ def page_persona_result() -> None:
     descriptions = {
         "The Efficient Commuter": (
             "Verimli Yolcu",
-            "En hızlı ve güvenilir rotaları tercih edersiniz. "
-            "Zaman sizin için en değerli kaynak.",
+            "En hızlı ve güvenilir rotaları tercih edersiniz. Zaman sizin için en değerli kaynak.",
         ),
         "The Explorer": (
             "Kaşif",
-            "Manzaralı, yeni ve farklı rotaları keşfetmeyi seversiniz. "
-            "Macera ruhunuz yüksek.",
+            "Manzaralı, yeni ve farklı rotaları keşfetmeyi seversiniz. Macera ruhunuz yüksek.",
         ),
         "The Anxious Walker": (
             "Tedbirli Yürüyüşçü",
-            "Işıklı, düz ve sakin rotaları tercih edersiniz. "
-            "Güvenlik sizin için ön planda.",
+            "Işıklı, düz ve sakin rotaları tercih edersiniz. Güvenlik sizin için ön planda.",
         ),
         "The Social Navigator": (
             "Sosyal Gezgin",
-            "Kalabalık, canlı rotalarda yürümeyi seversiniz. "
-            "İnsanlarla etkileşim sizin enerjiniz.",
+            "Kalabalık, canlı rotalarda yürümeyi seversiniz. İnsanlarla etkileşim sizin enerjiniz.",
         ),
         "The Eco-Conscious": (
             "Çevreci",
@@ -244,8 +246,12 @@ def page_persona_result() -> None:
 
     col1, col2 = st.columns(2)
     trait_labels = [
-        "Açıklık", "Sorumluluk", "Dışadönüklük",
-        "Uyumluluk", "Nevrotiklik", "Heyecan A.",
+        "Açıklık",
+        "Sorumluluk",
+        "Dışadönüklük",
+        "Uyumluluk",
+        "Nevrotiklik",
+        "Heyecan A.",
     ]
     traits = persona.vector
 
@@ -256,9 +262,7 @@ def page_persona_result() -> None:
         for i in range(3, 6):
             st.metric(trait_labels[i], f"{traits[i]:.0%}")
 
-    st.caption(
-        f"Katılımcı: {st.session_state.get('participant_code', '---')}"
-    )
+    st.caption(f"Katılımcı: {st.session_state.get('participant_code', '---')}")
 
     if st.button(
         "🗺️ Rota Önerisi Al",

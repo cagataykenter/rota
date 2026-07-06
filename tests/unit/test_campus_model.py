@@ -14,10 +14,17 @@ def _make_simple_graph() -> nx.MultiDiGraph:
     G = nx.MultiDiGraph()
     # Nodes near campus zone locations
     coords = [
-        (29.050, 41.084), (29.049, 41.084), (29.044, 41.087),
-        (29.045, 41.087), (29.051, 41.089), (29.042, 41.086),
-        (29.043, 41.088), (29.047, 41.085), (29.051, 41.083),
-        (29.050, 41.079), (29.042, 41.090),
+        (29.050, 41.084),
+        (29.049, 41.084),
+        (29.044, 41.087),
+        (29.045, 41.087),
+        (29.051, 41.089),
+        (29.042, 41.086),
+        (29.043, 41.088),
+        (29.047, 41.085),
+        (29.051, 41.083),
+        (29.050, 41.079),
+        (29.042, 41.090),
     ]
     for i, (x, y) in enumerate(coords):
         G.add_node(i, x=x, y=y, elevation=10.0)
@@ -26,10 +33,19 @@ def _make_simple_graph() -> nx.MultiDiGraph:
     for i in range(len(coords)):
         for j in range(len(coords)):
             if i != j:
-                G.add_edge(i, j, key=0, length=200.0, walk_time_s=160.0,
-                           grade=0.05, highway="footway", scenic_score=0.5,
-                           crowding_level=0.3, weather_exposure=0.9,
-                           safety_lighting=0.5)
+                G.add_edge(
+                    i,
+                    j,
+                    key=0,
+                    length=200.0,
+                    walk_time_s=160.0,
+                    grade=0.05,
+                    highway="footway",
+                    scenic_score=0.5,
+                    crowding_level=0.3,
+                    weather_exposure=0.9,
+                    safety_lighting=0.5,
+                )
     G.graph["crs"] = "EPSG:4326"
     return G
 

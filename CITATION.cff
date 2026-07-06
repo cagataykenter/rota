@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software or its methods, please cite it as below."
+title: "Rota — Agent-Based Psychometric Route Optimization"
+abstract: >-
+  A route optimizer that maps Big-Five personality scores to Multinomial-Logit
+  (MNL) discrete-choice edge-cost weights, validated in a Mesa agent-based
+  simulation of a real campus graph, with a field-pilot web application.
+type: software
+authors:
+  - family-names: Kenter
+    given-names: Çağatay
+repository-code: "https://github.com/cagataykenter/rota"
+license: MIT
+keywords:
+  - discrete-choice
+  - multinomial-logit
+  - agent-based-modeling
+  - pedestrian-routing
+  - psychometrics
+  - mesa
+references:
+  - type: thesis
+    title: "Agent-Based Psychometric Route Optimization"
+    authors:
+      - family-names: Kenter
+        given-names: Çağatay
+    institution:
+      name: "Boğaziçi University"
+    year: 2026
+    thesis-type: "B.Sc. thesis"

@@ -37,6 +37,7 @@ full_responses = st.tuples(*[likert5] * BFI2XS_TOTAL_ITEM_COUNT)
 # Reverse scoring (5-point)
 # ---------------------------------------------------------------------------
 
+
 class TestReverseScore5pt:
     def test_reverse_min_gives_max(self) -> None:
         assert _reverse_score_5pt(BFI2XS_LIKERT_MIN) == BFI2XS_LIKERT_MAX
@@ -55,6 +56,7 @@ class TestReverseScore5pt:
 # ---------------------------------------------------------------------------
 # BFI2XSResponse validation
 # ---------------------------------------------------------------------------
+
 
 class TestBFI2XSResponse:
     def test_valid_response(self) -> None:
@@ -88,6 +90,7 @@ class TestBFI2XSResponse:
 # BFI-2-XS scoring
 # ---------------------------------------------------------------------------
 
+
 class TestScoreBFI2XS:
     def test_all_midpoint_gives_half(self) -> None:
         scores = score_bfi2xs(tuple([3] * BFI2XS_ITEM_COUNT))
@@ -111,8 +114,8 @@ class TestScoreBFI2XS:
         """Item 1=1 (R->5), Item 6=5 (direct), Item 11=5 (direct).
         E = (5+5+5)/3 = 5.0 -> 1.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[0] = 1   # item 1: extraversion, reversed -> 5
-        resp[5] = 5   # item 6: extraversion, direct
+        resp[0] = 1  # item 1: extraversion, reversed -> 5
+        resp[5] = 5  # item 6: extraversion, direct
         resp[10] = 5  # item 11: extraversion, direct
         scores = score_bfi2xs(tuple(resp))
         assert scores["extraversion"] == pytest.approx(1.0)
@@ -121,8 +124,8 @@ class TestScoreBFI2XS:
         """Item 1=5 (R->1), Item 6=1 (direct), Item 11=1 (direct).
         E = (1+1+1)/3 = 1.0 -> 0.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[0] = 5   # item 1: extraversion, reversed -> 1
-        resp[5] = 1   # item 6: extraversion, direct
+        resp[0] = 5  # item 1: extraversion, reversed -> 1
+        resp[5] = 1  # item 6: extraversion, direct
         resp[10] = 1  # item 11: extraversion, direct
         scores = score_bfi2xs(tuple(resp))
         assert scores["extraversion"] == pytest.approx(0.0)
@@ -131,8 +134,8 @@ class TestScoreBFI2XS:
         """Item 4=5 (direct), Item 9=5 (direct), Item 14=1 (R->5).
         N = (5+5+5)/3 = 5.0 -> 1.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[3] = 5   # item 4: neuroticism, direct
-        resp[8] = 5   # item 9: neuroticism, direct
+        resp[3] = 5  # item 4: neuroticism, direct
+        resp[8] = 5  # item 9: neuroticism, direct
         resp[13] = 1  # item 14: neuroticism, reversed -> 5
         scores = score_bfi2xs(tuple(resp))
         assert scores["neuroticism"] == pytest.approx(1.0)
@@ -141,8 +144,8 @@ class TestScoreBFI2XS:
         """Item 4=1 (direct), Item 9=1 (direct), Item 14=5 (R->1).
         N = (1+1+1)/3 = 1.0 -> 0.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[3] = 1   # item 4: neuroticism, direct
-        resp[8] = 1   # item 9: neuroticism, direct
+        resp[3] = 1  # item 4: neuroticism, direct
+        resp[8] = 1  # item 9: neuroticism, direct
         resp[13] = 5  # item 14: neuroticism, reversed -> 1
         scores = score_bfi2xs(tuple(resp))
         assert scores["neuroticism"] == pytest.approx(0.0)
@@ -151,8 +154,8 @@ class TestScoreBFI2XS:
         """Item 3=1 (R->5), Item 8=1 (R->5), Item 13=5 (direct).
         C = (5+5+5)/3 = 5.0 -> 1.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[2] = 1   # item 3: conscientiousness, reversed -> 5
-        resp[7] = 1   # item 8: conscientiousness, reversed -> 5
+        resp[2] = 1  # item 3: conscientiousness, reversed -> 5
+        resp[7] = 1  # item 8: conscientiousness, reversed -> 5
         resp[12] = 5  # item 13: conscientiousness, direct
         scores = score_bfi2xs(tuple(resp))
         assert scores["conscientiousness"] == pytest.approx(1.0)
@@ -161,8 +164,8 @@ class TestScoreBFI2XS:
         """Item 2=5 (direct), Item 7=1 (R->5), Item 12=5 (direct).
         A = (5+5+5)/3 = 5.0 -> 1.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[1] = 5   # item 2: agreeableness, direct
-        resp[6] = 1   # item 7: agreeableness, reversed -> 5
+        resp[1] = 5  # item 2: agreeableness, direct
+        resp[6] = 1  # item 7: agreeableness, reversed -> 5
         resp[11] = 5  # item 12: agreeableness, direct
         scores = score_bfi2xs(tuple(resp))
         assert scores["agreeableness"] == pytest.approx(1.0)
@@ -171,8 +174,8 @@ class TestScoreBFI2XS:
         """Item 5=5 (direct), Item 10=1 (R->5), Item 15=5 (direct).
         O = (5+5+5)/3 = 5.0 -> 1.0."""
         resp = [3] * BFI2XS_ITEM_COUNT
-        resp[4] = 5   # item 5: openness, direct
-        resp[9] = 1   # item 10: openness, reversed -> 5
+        resp[4] = 5  # item 5: openness, direct
+        resp[9] = 1  # item 10: openness, reversed -> 5
         resp[14] = 5  # item 15: openness, direct
         scores = score_bfi2xs(tuple(resp))
         assert scores["openness"] == pytest.approx(1.0)
@@ -180,8 +183,11 @@ class TestScoreBFI2XS:
     def test_returns_all_five_traits(self) -> None:
         scores = score_bfi2xs(tuple([3] * BFI2XS_ITEM_COUNT))
         expected = {
-            "openness", "conscientiousness", "extraversion",
-            "agreeableness", "neuroticism",
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism",
         }
         assert set(scores.keys()) == expected
 
@@ -206,14 +212,13 @@ class TestScoreBFI2XS:
                 f"{trait} has {len(items)} items, expected {BFI2XS_ITEMS_PER_TRAIT}"
             )
             reversed_count = sum(1 for i in items if i.reversed)
-            assert reversed_count >= 1, (
-                f"{trait}: expected at least 1 reversed item"
-            )
+            assert reversed_count >= 1, f"{trait}: expected at least 1 reversed item"
 
 
 # ---------------------------------------------------------------------------
 # Mobility item scoring (5-point)
 # ---------------------------------------------------------------------------
+
 
 class TestScoreBFI2XSMobility:
     def test_all_midpoint(self) -> None:
@@ -239,8 +244,10 @@ class TestScoreBFI2XSMobility:
     def test_returns_four_keys(self) -> None:
         scores = score_bfi2xs_mobility(tuple([3] * BFI2XS_MOBILITY_ITEM_COUNT))
         expected = {
-            "sensation_seeking", "time_priority",
-            "elevation_avoidance", "crowd_tolerance",
+            "sensation_seeking",
+            "time_priority",
+            "elevation_avoidance",
+            "crowd_tolerance",
         }
         assert set(scores.keys()) == expected
 
@@ -259,6 +266,7 @@ class TestScoreBFI2XSMobility:
 # Full pipeline: BFI-2-XS survey -> persona -> weights
 # ---------------------------------------------------------------------------
 
+
 class TestBFI2XSToPersona:
     def test_midpoint_survey(self) -> None:
         survey = BFI2XSResponse(tuple([3] * BFI2XS_TOTAL_ITEM_COUNT))
@@ -272,12 +280,8 @@ class TestBFI2XSToPersona:
         survey = BFI2XSResponse(tuple([3] * BFI2XS_TOTAL_ITEM_COUNT))
         result = bfi2xs_to_persona(survey)
 
-        assert result.persona.openness == pytest.approx(
-            result.ocean_scores["openness"]
-        )
-        assert result.persona.neuroticism == pytest.approx(
-            result.ocean_scores["neuroticism"]
-        )
+        assert result.persona.openness == pytest.approx(result.ocean_scores["openness"])
+        assert result.persona.neuroticism == pytest.approx(result.ocean_scores["neuroticism"])
 
     def test_persona_ss_matches_mobility_scores(self) -> None:
         survey = BFI2XSResponse(tuple([3] * BFI2XS_TOTAL_ITEM_COUNT))
@@ -297,8 +301,8 @@ class TestBFI2XSToPersona:
     def test_extreme_neurotic_prefers_time_and_safety(self) -> None:
         """High N -> higher weight on time, lighting, crowding, weather."""
         resp = [3] * BFI2XS_TOTAL_ITEM_COUNT
-        resp[3] = 5   # item 4: neuroticism direct -> high
-        resp[8] = 5   # item 9: neuroticism direct -> high
+        resp[3] = 5  # item 4: neuroticism direct -> high
+        resp[8] = 5  # item 9: neuroticism direct -> high
         resp[13] = 1  # item 14: neuroticism reversed -> high (R=5)
         survey = BFI2XSResponse(tuple(resp))
         result = bfi2xs_to_persona(survey)
@@ -307,16 +311,18 @@ class TestBFI2XSToPersona:
 
     @given(full_responses)
     @settings(max_examples=50)
-    def test_pipeline_always_produces_valid_output(
-        self, resp: tuple[int, ...]
-    ) -> None:
+    def test_pipeline_always_produces_valid_output(self, resp: tuple[int, ...]) -> None:
         survey = BFI2XSResponse(resp)
         result = bfi2xs_to_persona(survey)
 
         # Persona traits in [0, 1]
         for trait in [
-            "openness", "conscientiousness", "extraversion",
-            "agreeableness", "neuroticism", "sensation_seeking",
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism",
+            "sensation_seeking",
         ]:
             val = getattr(result.persona, trait)
             assert 0.0 <= val <= 1.0, f"{trait} = {val}"

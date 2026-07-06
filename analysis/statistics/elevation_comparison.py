@@ -76,30 +76,34 @@ def compare_flat_vs_elevation(
                 continue
             t, p = stats.ttest_ind(f_vals, e_vals, equal_var=False)
             d = _cohens_d(f_vals, e_vals)
-            rows.append({
-                "Metric": label,
-                "Flat": f"{f_vals.mean():.4f} +/- {f_vals.std():.4f}",
-                "Elevation": f"{e_vals.mean():.4f} +/- {e_vals.std():.4f}",
-                "Delta": f"{e_vals.mean() - f_vals.mean():+.4f}",
-                "t": f"{t:.3f}",
-                "p": f"{p:.6f}",
-                "d": f"{d:.3f}",
-                "Sig": _sig_label(p),
-            })
+            rows.append(
+                {
+                    "Metric": label,
+                    "Flat": f"{f_vals.mean():.4f} +/- {f_vals.std():.4f}",
+                    "Elevation": f"{e_vals.mean():.4f} +/- {e_vals.std():.4f}",
+                    "Delta": f"{e_vals.mean() - f_vals.mean():+.4f}",
+                    "t": f"{t:.3f}",
+                    "p": f"{p:.6f}",
+                    "d": f"{d:.3f}",
+                    "Sig": _sig_label(p),
+                }
+            )
 
     # Alignment improvement comparison
     flat_delta = _alignment_delta(flat)
     elev_delta = _alignment_delta(elev)
-    rows.append({
-        "Metric": "Alignment Improvement (persona - baseline)",
-        "Flat": f"{flat_delta:.4f}",
-        "Elevation": f"{elev_delta:.4f}",
-        "Delta": f"{elev_delta - flat_delta:+.4f}",
-        "t": "—",
-        "p": "—",
-        "d": "—",
-        "Sig": "—",
-    })
+    rows.append(
+        {
+            "Metric": "Alignment Improvement (persona - baseline)",
+            "Flat": f"{flat_delta:.4f}",
+            "Elevation": f"{elev_delta:.4f}",
+            "Delta": f"{elev_delta - flat_delta:+.4f}",
+            "t": "—",
+            "p": "—",
+            "d": "—",
+            "Sig": "—",
+        }
+    )
 
     return pd.DataFrame(rows)
 
@@ -146,11 +150,14 @@ def figure_elevation_alignment_comparison(
         bp = ax.boxplot(
             [f_data, e_data],
             tick_labels=["Flat Graph", "Elevation Graph"],
-            patch_artist=True, widths=0.5,
+            patch_artist=True,
+            widths=0.5,
             medianprops={"color": "black", "linewidth": 2},
         )
         for patch, color in zip(
-            bp["boxes"], [COLORS["flat"], COLORS["elevation"]], strict=False,
+            bp["boxes"],
+            [COLORS["flat"], COLORS["elevation"]],
+            strict=False,
         ):
             patch.set_facecolor(color)
             patch.set_alpha(0.7)
@@ -165,7 +172,9 @@ def figure_elevation_alignment_comparison(
 
     fig.suptitle(
         "Elevation Impact on Route-Persona Alignment",
-        fontsize=15, fontweight="bold", y=1.02,
+        fontsize=15,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "elevation_alignment_comparison.png"

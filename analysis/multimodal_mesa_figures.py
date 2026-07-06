@@ -30,7 +30,9 @@ def generate_all_figures(
 
 
 def fig_mode_split(
-    results: list, analysis: dict, output_dir: Path,
+    results: list,
+    analysis: dict,
+    output_dir: Path,
 ) -> None:
     """Stacked bar: walk-only vs multi-modal mode split."""
     modes = ["walk", "bicycle", "scooter", "shuttle", "car"]
@@ -54,8 +56,16 @@ def fig_mode_split(
     for i, mode in enumerate(modes):
         vals = [walk_vals[i], mm_vals[i]]
         color = mode_colors[mode]
-        ax.bar(x, vals, bottom=bottom_w, label=mode.capitalize(),
-               color=color, width=0.5, edgecolor="white", linewidth=0.5)
+        ax.bar(
+            x,
+            vals,
+            bottom=bottom_w,
+            label=mode.capitalize(),
+            color=color,
+            width=0.5,
+            edgecolor="white",
+            linewidth=0.5,
+        )
         bottom_w += vals
 
     ax.set_xticks(x)
@@ -78,7 +88,9 @@ def fig_mode_split(
 
 
 def fig_alignment_comparison(
-    results: list, analysis: dict, output_dir: Path,
+    results: list,
+    analysis: dict,
+    output_dir: Path,
 ) -> None:
     """Bar chart: alignment scores for walk-only vs multi-modal."""
     d = analysis.get("avg_alignment", {})
@@ -92,19 +104,30 @@ def fig_alignment_comparison(
     stds = [d["walk_std"], d["mm_std"]]
     colors = ["#78909C", "#26A69A"]
 
-    bars = ax.bar(labels, means, yerr=stds, capsize=5, color=colors,
-                  edgecolor="white", linewidth=0.5, width=0.5)
+    bars = ax.bar(
+        labels,
+        means,
+        yerr=stds,
+        capsize=5,
+        color=colors,
+        edgecolor="white",
+        linewidth=0.5,
+        width=0.5,
+    )
 
     # Annotate effect size
-    sig = "***" if d["p_value"] < 0.001 else (
-        "**" if d["p_value"] < 0.01 else (
-            "*" if d["p_value"] < 0.05 else "ns"
-        )
+    sig = (
+        "***"
+        if d["p_value"] < 0.001
+        else ("**" if d["p_value"] < 0.01 else ("*" if d["p_value"] < 0.05 else "ns"))
     )
     ax.text(
-        0.5, max(means) * 1.08,
+        0.5,
+        max(means) * 1.08,
         f"Cohen's d = {d['cohens_d']:+.3f} {sig}",
-        ha="center", fontsize=11, style="italic",
+        ha="center",
+        fontsize=11,
+        style="italic",
     )
 
     ax.set_ylabel("Mean Alignment Score")
@@ -133,12 +156,20 @@ def fig_co2_time_tradeoff(results: list, output_dir: Path) -> None:
     ax.scatter(
         [r.avg_time_s for r in walk],
         [r.avg_co2_g for r in walk],
-        c="#78909C", label="Walk-Only", s=60, alpha=0.8, edgecolors="white",
+        c="#78909C",
+        label="Walk-Only",
+        s=60,
+        alpha=0.8,
+        edgecolors="white",
     )
     ax.scatter(
         [r.avg_time_s for r in mm],
         [r.avg_co2_g for r in mm],
-        c="#FF9800", label="Multi-Modal", s=60, alpha=0.8, edgecolors="white",
+        c="#FF9800",
+        label="Multi-Modal",
+        s=60,
+        alpha=0.8,
+        edgecolors="white",
     )
 
     ax.set_xlabel("Average Trip Time (s)")

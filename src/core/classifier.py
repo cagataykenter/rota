@@ -26,6 +26,7 @@ RANDOM_STATE = 42
 # Archetype definitions
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class Archetype:
     """A canonical persona archetype with centroid and description."""
@@ -95,6 +96,7 @@ DEFAULT_ARCHETYPES: tuple[Archetype, ...] = (
 # Classifier
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class PersonaClassifier:
     """K-means persona classifier using OCEAN + SS vectors."""
@@ -146,7 +148,8 @@ class PersonaClassifier:
         )
 
     def classify_batch(
-        self, profiles: list[PersonaProfile],
+        self,
+        profiles: list[PersonaProfile],
     ) -> list[ClassificationResult]:
         """Classify multiple personas."""
         return [self.classify(p) for p in profiles]
@@ -158,13 +161,14 @@ class ClassificationResult:
 
     archetype: Archetype
     cluster_id: int
-    distance: float    # Euclidean distance to centroid
+    distance: float  # Euclidean distance to centroid
     confidence: float  # [0, 1] inverse of distance
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _distance_to_confidence(distance: float) -> float:
     """Convert Euclidean distance to confidence score in [0, 1].
@@ -183,12 +187,14 @@ def _label_clusters(centroids: np.ndarray) -> list[Archetype]:
     for centroid in centroids:
         best_match = _match_centroid_to_archetype(centroid, used_names)
         used_names.add(best_match.name)
-        archetypes.append(Archetype(
-            name=best_match.name,
-            name_tr=best_match.name_tr,
-            description=best_match.description,
-            centroid=centroid,
-        ))
+        archetypes.append(
+            Archetype(
+                name=best_match.name,
+                name_tr=best_match.name_tr,
+                description=best_match.description,
+                centroid=centroid,
+            )
+        )
 
     return archetypes
 

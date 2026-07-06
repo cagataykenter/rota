@@ -27,8 +27,12 @@ OUTPUT_DIR = PROJECT_ROOT / "analysis" / "figures"
 
 TRAITS = ["O", "C", "E", "A", "N", "SS"]
 TRAIT_LABELS = [
-    "Openness", "Conscientiousness", "Extraversion",
-    "Agreeableness", "Neuroticism", "Sensation\nSeeking",
+    "Openness",
+    "Conscientiousness",
+    "Extraversion",
+    "Agreeableness",
+    "Neuroticism",
+    "Sensation\nSeeking",
 ]
 MODES = ["walk", "shuttle", "bicycle", "scooter"]
 MODE_LABELS = ["Walking", "Shuttle", "Bicycle", "E-Scooter"]
@@ -37,8 +41,8 @@ MODE_LABELS = ["Walking", "Shuttle", "Bicycle", "E-Scooter"]
 # Rows: walk, bicycle, scooter, shuttle, car → we only have 4 modes in survey
 # Cols: O, C, E, A, N, SS
 DELTA_SIGNS = {
-    "walk":    [+1, +1, -1, +1, +1, -1],
-    "bicycle": [+1, -1, +1,  0, -1, +1],
+    "walk": [+1, +1, -1, +1, +1, -1],
+    "bicycle": [+1, -1, +1, 0, -1, +1],
     "scooter": [+1, -1, +1, -1, -1, +1],
     "shuttle": [-1, +1, -1, +1, +1, -1],
 }
@@ -60,16 +64,24 @@ def load_data(path: Path) -> tuple[np.ndarray, np.ndarray]:
         ss1, ss2 = int(row[16]), int(row[17])
         ss = ((ss1 + ss2) / 2 - 1) / 6
 
-        traits_data.append([
-            ocean["O"], ocean["C"], ocean["E"],
-            ocean["A"], ocean["N"], ss,
-        ])
-        modes_data.append([
-            int(row[18]),  # walk
-            int(row[19]),  # shuttle
-            int(row[20]),  # bicycle
-            int(row[21]),  # scooter
-        ])
+        traits_data.append(
+            [
+                ocean["O"],
+                ocean["C"],
+                ocean["E"],
+                ocean["A"],
+                ocean["N"],
+                ss,
+            ]
+        )
+        modes_data.append(
+            [
+                int(row[18]),  # walk
+                int(row[19]),  # shuttle
+                int(row[20]),  # bicycle
+                int(row[21]),  # scooter
+            ]
+        )
 
     return np.array(traits_data), np.array(modes_data)
 
@@ -86,7 +98,8 @@ def _score_tipi(items: list[int]) -> dict[str, float]:
 
 
 def compute_correlations(
-    traits: np.ndarray, modes: np.ndarray,
+    traits: np.ndarray,
+    modes: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute Spearman correlation matrix (4 modes x 6 traits)."""
     n_modes = modes.shape[1]
@@ -132,7 +145,8 @@ def compute_bootstrap_ci(
 
 
 def validate_delta_signs(
-    rho: np.ndarray, pval: np.ndarray,
+    rho: np.ndarray,
+    pval: np.ndarray,
 ) -> dict:
     """Compare empirical correlation signs with delta hypotheses."""
     results = []
@@ -154,15 +168,17 @@ def validate_delta_signs(
                 confirmed += 1
                 if emp_p < 0.10:
                     sig_confirmed += 1
-            results.append({
-                "mode": mode,
-                "trait": trait,
-                "hypothesized": "+" if hyp > 0 else "-",
-                "empirical_rho": emp_rho,
-                "p_value": emp_p,
-                "match": match,
-                "significant": emp_p < 0.05,
-            })
+            results.append(
+                {
+                    "mode": mode,
+                    "trait": trait,
+                    "hypothesized": "+" if hyp > 0 else "-",
+                    "empirical_rho": emp_rho,
+                    "p_value": emp_p,
+                    "match": match,
+                    "significant": emp_p < 0.05,
+                }
+            )
 
     return {
         "details": results,
@@ -174,7 +190,8 @@ def validate_delta_signs(
 
 
 def fig_correlation_heatmap(
-    rho: np.ndarray, pval: np.ndarray,
+    rho: np.ndarray,
+    pval: np.ndarray,
 ) -> None:
     """Annotated heatmap: Spearman rho with significance markers."""
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -185,10 +202,10 @@ def fig_correlation_heatmap(
         for t in range(len(TRAITS)):
             r = rho[m, t]
             p = pval[m, t]
-            sig = "***" if p < 0.001 else (
-                "**" if p < 0.01 else ("*" if p < 0.05 else (
-                    "†" if p < 0.10 else ""
-                ))
+            sig = (
+                "***"
+                if p < 0.001
+                else ("**" if p < 0.01 else ("*" if p < 0.05 else ("†" if p < 0.10 else "")))
             )
             # Check delta match
             hyp = DELTA_SIGNS[MODES[m]][t]
@@ -198,8 +215,12 @@ def fig_correlation_heatmap(
                 match_marker = " ✓" if match else " ✗"
 
             ax.text(
-                t, m, f"{r:.2f}{sig}{match_marker}",
-                ha="center", va="center", fontsize=9,
+                t,
+                m,
+                f"{r:.2f}{sig}{match_marker}",
+                ha="center",
+                va="center",
+                fontsize=9,
                 color="white" if abs(r) > 0.35 else "black",
             )
 
@@ -229,8 +250,12 @@ def fig_delta_validation(validation: dict) -> None:
     """Bar chart showing hypothesis confirmation rate."""
     details = validation["details"]
     modes_in_order = ["walk", "shuttle", "bicycle", "scooter"]
-    mode_labels = {"walk": "Walking", "shuttle": "Shuttle",
-                   "bicycle": "Bicycle", "scooter": "E-Scooter"}
+    mode_labels = {
+        "walk": "Walking",
+        "shuttle": "Shuttle",
+        "bicycle": "Bicycle",
+        "scooter": "E-Scooter",
+    }
 
     fig, ax = plt.subplots(figsize=(9, 5))
 
@@ -254,8 +279,14 @@ def fig_delta_validation(validation: dict) -> None:
             labels.append(f"{e['trait']}\n({hyp})")
             ax.bar(pos, r, color=colors[-1], edgecolor="white", width=0.7)
             sig = "*" if e["significant"] else ""
-            ax.text(pos, r + (0.02 if r >= 0 else -0.04),
-                    sig, ha="center", fontsize=10, fontweight="bold")
+            ax.text(
+                pos,
+                r + (0.02 if r >= 0 else -0.04),
+                sig,
+                ha="center",
+                fontsize=10,
+                fontweight="bold",
+            )
             pos += 1
         pos += 0.5  # gap between modes
 
@@ -269,8 +300,7 @@ def fig_delta_validation(validation: dict) -> None:
         pos += n_entries + 0.5
 
     ax.set_xticks([c for c, _ in mode_centers])
-    ax.set_xticklabels([l for _, l in mode_centers], fontsize=11,
-                       fontweight="bold")
+    ax.set_xticklabels([l for _, l in mode_centers], fontsize=11, fontweight="bold")
 
     rate = validation["confirmation_rate"]
     ax.set_title(
@@ -302,8 +332,7 @@ def print_results(
     print("TRAIT-MODE SPEARMAN CORRELATIONS (n=26)")
     print("=" * 80)
     print(
-        f"{'Mode':<12s} {'Trait':<8s} {'ρ':>6s} {'p':>8s} "
-        f"{'95% CI':>16s} {'Hyp':>5s} {'Match':>6s}"
+        f"{'Mode':<12s} {'Trait':<8s} {'ρ':>6s} {'p':>8s} {'95% CI':>16s} {'Hyp':>5s} {'Match':>6s}"
     )
     print("-" * 80)
 
@@ -311,11 +340,13 @@ def print_results(
         m_idx = MODES.index(d["mode"])
         t_idx = TRAITS.index(d["trait"])
         ci = f"[{ci_lo[m_idx, t_idx]:+.3f}, {ci_hi[m_idx, t_idx]:+.3f}]"
-        sig = "***" if d["p_value"] < 0.001 else (
-            "**" if d["p_value"] < 0.01 else (
-                "*" if d["p_value"] < 0.05 else (
-                    "†" if d["p_value"] < 0.10 else ""
-                )
+        sig = (
+            "***"
+            if d["p_value"] < 0.001
+            else (
+                "**"
+                if d["p_value"] < 0.01
+                else ("*" if d["p_value"] < 0.05 else ("†" if d["p_value"] < 0.10 else ""))
             )
         )
         match = "✓" if d["match"] else "✗"
@@ -327,10 +358,7 @@ def print_results(
 
     print("=" * 80)
     v = validation
-    print(
-        f"  Sign match: {v['confirmed']}/{v['total_hypotheses']} "
-        f"({v['confirmation_rate']:.0%})"
-    )
+    print(f"  Sign match: {v['confirmed']}/{v['total_hypotheses']} ({v['confirmation_rate']:.0%})")
     print(f"  Significant + matched: {v['sig_confirmed']}")
     print("=" * 80)
 
@@ -340,8 +368,7 @@ def main() -> None:
 
     print("Loading Phase 1 data...")
     traits, modes = load_data(CSV_PATH)
-    print(f"  n={len(traits)} respondents, {traits.shape[1]} traits, "
-          f"{modes.shape[1]} modes")
+    print(f"  n={len(traits)} respondents, {traits.shape[1]} traits, {modes.shape[1]} modes")
 
     print("\nComputing Spearman correlations...")
     rho, pval = compute_correlations(traits, modes)

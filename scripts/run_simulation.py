@@ -46,14 +46,16 @@ def load_personas() -> list[PersonaProfile]:
     df = pd.read_csv("data/campus/synthetic_personas.csv")
     personas = []
     for _, row in df.iterrows():
-        personas.append(PersonaProfile(
-            openness=row["openness"],
-            conscientiousness=row["conscientiousness"],
-            extraversion=row["extraversion"],
-            agreeableness=row["agreeableness"],
-            neuroticism=row["neuroticism"],
-            sensation_seeking=row["sensation_seeking"],
-        ))
+        personas.append(
+            PersonaProfile(
+                openness=row["openness"],
+                conscientiousness=row["conscientiousness"],
+                extraversion=row["extraversion"],
+                agreeableness=row["agreeableness"],
+                neuroticism=row["neuroticism"],
+                sensation_seeking=row["sensation_seeking"],
+            )
+        )
     return personas
 
 
@@ -66,7 +68,8 @@ def run_single(
 ) -> tuple[dict, list[dict]]:
     """Run a single simulation and return summary + agent-level results."""
     model = CampusModel(
-        graph, personas,
+        graph,
+        personas,
         trips_per_agent=TRIPS_PER_AGENT,
         use_persona_routing=use_persona_routing,
         seed=seed,
@@ -77,21 +80,22 @@ def run_single(
     # Per-agent results
     agent_rows = []
     for a in model.agents:
-        agent_rows.append({
-            "n_completed": len(a.completed_routes),
-            "total_walk_time_s": a.total_walk_time,
-            "total_distance_m": a.total_distance,
-            "avg_alignment": (
-                float(np.mean(a.alignment_scores))
-                if a.alignment_scores else 0.0
-            ),
-            "persona_o": a.persona.openness,
-            "persona_c": a.persona.conscientiousness,
-            "persona_e": a.persona.extraversion,
-            "persona_a": a.persona.agreeableness,
-            "persona_n": a.persona.neuroticism,
-            "persona_ss": a.persona.sensation_seeking,
-        })
+        agent_rows.append(
+            {
+                "n_completed": len(a.completed_routes),
+                "total_walk_time_s": a.total_walk_time,
+                "total_distance_m": a.total_distance,
+                "avg_alignment": (
+                    float(np.mean(a.alignment_scores)) if a.alignment_scores else 0.0
+                ),
+                "persona_o": a.persona.openness,
+                "persona_c": a.persona.conscientiousness,
+                "persona_e": a.persona.extraversion,
+                "persona_a": a.persona.agreeableness,
+                "persona_n": a.persona.neuroticism,
+                "persona_ss": a.persona.sensation_seeking,
+            }
+        )
 
     return summary, agent_rows
 
@@ -116,15 +120,16 @@ def main() -> None:
     ]
 
     for condition_name, use_persona in conditions:
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"Running {N_RUNS} {condition_name} simulations...")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
 
         for run_id in range(N_RUNS):
             seed = BASE_SEED + run_id
             t0 = time.time()
             summary, agents = run_single(
-                graph, personas,
+                graph,
+                personas,
                 use_persona_routing=use_persona,
                 seed=seed,
             )
@@ -147,7 +152,7 @@ def main() -> None:
             # Progress
             rate = f"{elapsed:.1f}s"
             print(
-                f"  Run {run_id+1:2d}/{N_RUNS}: "
+                f"  Run {run_id + 1:2d}/{N_RUNS}: "
                 f"completed={summary['completed_trips']}/{summary['total_trips']} "
                 f"avg_time={summary['avg_walk_time_s']:.0f}s "
                 f"avg_align={summary['avg_alignment']:.3f} "
@@ -165,19 +170,23 @@ def main() -> None:
     print(f"  agent_results.csv: {len(df_agents)} rows")
 
     # Quick comparison
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("Quick comparison:")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     for condition in ["baseline", "persona"]:
         mask = df_summaries["condition"] == condition
         sub = df_summaries[mask]
         print(f"\n  {condition.upper()} ({len(sub)} runs):")
-        print(f"    Avg walk time:  {sub['avg_walk_time_s'].mean():.1f} "
-              f"± {sub['avg_walk_time_s'].std():.1f} s")
+        print(
+            f"    Avg walk time:  {sub['avg_walk_time_s'].mean():.1f} "
+            f"± {sub['avg_walk_time_s'].std():.1f} s"
+        )
         print(f"    Avg distance:   {sub['avg_distance_m'].mean():.1f} m")
-        print(f"    Avg alignment:  {sub['avg_alignment'].mean():.4f} "
-              f"± {sub['avg_alignment'].std():.4f}")
-        print(f"    Completion:     {sub['completion_rate'].mean()*100:.1f}%")
+        print(
+            f"    Avg alignment:  {sub['avg_alignment'].mean():.4f} "
+            f"± {sub['avg_alignment'].std():.4f}"
+        )
+        print(f"    Completion:     {sub['completion_rate'].mean() * 100:.1f}%")
 
     print("\nDone.")
 

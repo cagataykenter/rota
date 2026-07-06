@@ -23,6 +23,7 @@ from src.routing.pathfinding import RouteResult
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_route(
     length: float = 500.0,
     walk_time: float = 400.0,
@@ -70,6 +71,7 @@ SAMPLE_CONTEXT = RoutingContext(
 # Prompt building
 # ---------------------------------------------------------------------------
 
+
 class TestBuildPrompt:
     def test_prompt_contains_persona_traits(self) -> None:
         routes = [_make_route(), _make_route(length=600)]
@@ -106,7 +108,9 @@ class TestBuildPrompt:
         assert "Construction near Science Faculty" in prompt
 
     def test_prompt_no_events_section_when_empty(self) -> None:
-        ctx = RoutingContext(weather="sunny", temperature_c=25.0, time_of_day="10:00", is_dark=False)
+        ctx = RoutingContext(
+            weather="sunny", temperature_c=25.0, time_of_day="10:00", is_dark=False
+        )
         routes = [_make_route()]
         prompt = build_rerank_prompt(routes, SAMPLE_PERSONA, SAMPLE_ARCHETYPE, ctx)
         assert "Events:" not in prompt
@@ -127,14 +131,17 @@ class TestBuildPrompt:
 # Response parsing
 # ---------------------------------------------------------------------------
 
+
 class TestParseResponse:
     def test_valid_json(self) -> None:
-        raw = json.dumps({
-            "rankings": [
-                {"route_index": 1, "score": 0.9, "justification": "Best for anxious walker"},
-                {"route_index": 0, "score": 0.7, "justification": "Longer but scenic"},
-            ]
-        })
+        raw = json.dumps(
+            {
+                "rankings": [
+                    {"route_index": 1, "score": 0.9, "justification": "Best for anxious walker"},
+                    {"route_index": 0, "score": 0.7, "justification": "Longer but scenic"},
+                ]
+            }
+        )
         result = parse_rerank_response(raw, 2)
         assert len(result) == 2
         assert result[0].original_rank == 1
@@ -144,11 +151,17 @@ class TestParseResponse:
         assert result[1].new_rank == 1
 
     def test_strips_markdown_fences(self) -> None:
-        raw = "```json\n" + json.dumps({
-            "rankings": [
-                {"route_index": 0, "score": 0.8, "justification": "Good route"},
-            ]
-        }) + "\n```"
+        raw = (
+            "```json\n"
+            + json.dumps(
+                {
+                    "rankings": [
+                        {"route_index": 0, "score": 0.8, "justification": "Good route"},
+                    ]
+                }
+            )
+            + "\n```"
+        )
         result = parse_rerank_response(raw, 1)
         assert len(result) == 1
         assert result[0].score == pytest.approx(0.8)
@@ -179,6 +192,7 @@ class TestParseResponse:
 # ---------------------------------------------------------------------------
 # RouteReRanker configuration
 # ---------------------------------------------------------------------------
+
 
 class TestReRankerConfig:
     def test_default_model(self) -> None:

@@ -4,6 +4,7 @@ Implements trace cleaning, KVKK-compliant anonymization (spatial cloaking +
 k-anonymity), route deviation scoring (D = 1 - |GPS ∩ Buffer| / |GPS|),
 and feature extraction for post-study analysis.
 """
+
 from __future__ import annotations
 
 import math
@@ -24,24 +25,30 @@ DEFAULT_K_ANONYMITY = 5
 
 # --- Data classes ------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class GPSPoint:
     """A single GPS observation."""
+
     lat: float
     lon: float
     timestamp: float
     accuracy_m: float
 
+
 @dataclass(slots=True)
 class GPSTrace:
     """Ordered sequence of GPS points for one trip."""
+
     participant_id: str
     points: list[GPSPoint]
     route_id: str | None = None
 
+
 @dataclass(frozen=True, slots=True)
 class TraceProcessingResult:
     """Output of the full processing pipeline for one trace."""
+
     participant_id: str
     route_id: str | None
     deviation_score: float
@@ -49,20 +56,22 @@ class TraceProcessingResult:
     cleaned_point_count: int
     raw_point_count: int
 
+
 # --- Geometry helpers --------------------------------------------------------
 
+
 def haversine_distance(
-    lat1: float, lon1: float, lat2: float, lon2: float,
+    lat1: float,
+    lon1: float,
+    lat2: float,
+    lon2: float,
 ) -> float:
     """Return great-circle distance in meters between two WGS-84 points."""
     rlat1, rlon1 = math.radians(lat1), math.radians(lon1)
     rlat2, rlon2 = math.radians(lat2), math.radians(lon2)
     dlat = rlat2 - rlat1
     dlon = rlon2 - rlon1
-    a = (
-        math.sin(dlat / 2.0) ** 2
-        + math.cos(rlat1) * math.cos(rlat2) * math.sin(dlon / 2.0) ** 2
-    )
+    a = math.sin(dlat / 2.0) ** 2 + math.cos(rlat1) * math.cos(rlat2) * math.sin(dlon / 2.0) ** 2
     return EARTH_RADIUS_M * 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
 
 
@@ -91,7 +100,9 @@ def point_to_segment_distance(
     proj_lon = ax + t * (bx - ax)
     return haversine_distance(py, px, proj_lat, proj_lon)
 
+
 # --- Cleaning ----------------------------------------------------------------
+
 
 def _filter_speed_outliers(points: list[GPSPoint]) -> list[GPSPoint]:
     """Remove points implying speed > MAX_WALK_SPEED_MS between neighbours."""
@@ -119,12 +130,14 @@ def _interpolate_gaps(points: list[GPSPoint]) -> list[GPSPoint]:
             n_fill = int(gap / INTERPOLATION_INTERVAL_S) - 1
             for i in range(1, n_fill + 1):
                 frac = i / (n_fill + 1)
-                result.append(GPSPoint(
-                    lat=prev.lat + frac * (curr.lat - prev.lat),
-                    lon=prev.lon + frac * (curr.lon - prev.lon),
-                    timestamp=prev.timestamp + frac * gap,
-                    accuracy_m=(prev.accuracy_m + curr.accuracy_m) / 2.0,
-                ))
+                result.append(
+                    GPSPoint(
+                        lat=prev.lat + frac * (curr.lat - prev.lat),
+                        lon=prev.lon + frac * (curr.lon - prev.lon),
+                        timestamp=prev.timestamp + frac * gap,
+                        accuracy_m=(prev.accuracy_m + curr.accuracy_m) / 2.0,
+                    )
+                )
         result.append(curr)
     return result
 
@@ -146,7 +159,9 @@ def clean_trace(
         route_id=trace.route_id,
     )
 
+
 # --- Anonymization (KVKK compliance) ----------------------------------------
+
 
 def spatial_cloak(
     trace: GPSTrace,
@@ -158,10 +173,14 @@ def spatial_cloak(
     for p in trace.points:
         snapped_lat = (math.floor(p.lat / grid_deg) + 0.5) * grid_deg
         snapped_lon = (math.floor(p.lon / grid_deg) + 0.5) * grid_deg
-        cloaked.append(GPSPoint(
-            lat=snapped_lat, lon=snapped_lon,
-            timestamp=p.timestamp, accuracy_m=p.accuracy_m,
-        ))
+        cloaked.append(
+            GPSPoint(
+                lat=snapped_lat,
+                lon=snapped_lon,
+                timestamp=p.timestamp,
+                accuracy_m=p.accuracy_m,
+            )
+        )
     return GPSTrace(
         participant_id=trace.participant_id,
         points=cloaked,
@@ -190,7 +209,9 @@ def apply_k_anonymity(
             result.extend(group)
     return result
 
+
 # --- Deviation scoring -------------------------------------------------------
+
 
 def compute_deviation_score(
     trace: GPSTrace,
@@ -207,15 +228,14 @@ def compute_deviation_score(
     within_count = 0
     for p in trace.points:
         pt = (p.lat, p.lon)
-        min_dist = min(
-            point_to_segment_distance(pt, seg_s, seg_e)
-            for seg_s, seg_e in segments
-        )
+        min_dist = min(point_to_segment_distance(pt, seg_s, seg_e) for seg_s, seg_e in segments)
         if min_dist <= buffer_m:
             within_count += 1
     return 1.0 - within_count / len(trace.points)
 
+
 # --- Feature extraction ------------------------------------------------------
+
 
 def extract_features(trace: GPSTrace) -> dict[str, float]:
     """Extract aggregate mobility features from a GPS trace.
@@ -225,9 +245,12 @@ def extract_features(trace: GPSTrace) -> dict[str, float]:
     pts = trace.points
     if len(pts) < MIN_TRACE_POINTS:
         return {
-            "total_distance_m": 0.0, "duration_s": 0.0,
-            "avg_speed_ms": 0.0, "max_speed_ms": 0.0,
-            "n_stops": 0.0, "straightness_ratio": 0.0,
+            "total_distance_m": 0.0,
+            "duration_s": 0.0,
+            "avg_speed_ms": 0.0,
+            "max_speed_ms": 0.0,
+            "n_stops": 0.0,
+            "straightness_ratio": 0.0,
         }
     distances: list[float] = []
     speeds: list[float] = []
@@ -240,7 +263,10 @@ def extract_features(trace: GPSTrace) -> dict[str, float]:
     total_dist = sum(distances)
     duration = pts[-1].timestamp - pts[0].timestamp
     crow_fly = haversine_distance(
-        pts[0].lat, pts[0].lon, pts[-1].lat, pts[-1].lon,
+        pts[0].lat,
+        pts[0].lon,
+        pts[-1].lat,
+        pts[-1].lon,
     )
     n_stops = sum(1 for s in speeds if s < STOP_SPEED_THRESHOLD_MS)
     return {
@@ -252,7 +278,9 @@ def extract_features(trace: GPSTrace) -> dict[str, float]:
         "straightness_ratio": crow_fly / total_dist if total_dist > 0 else 0.0,
     }
 
+
 # --- Full pipeline -----------------------------------------------------------
+
 
 def process_trace(
     trace: GPSTrace,

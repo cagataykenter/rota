@@ -70,7 +70,7 @@ def main() -> None:
                 best_dist = dist
                 best_node = n
         # Only snap if within ~80m (~0.0008 degrees)
-        if best_dist < 0.0008 ** 2:
+        if best_dist < 0.0008**2:
             return best_node
         return None
 
@@ -98,9 +98,14 @@ def main() -> None:
     # Named amenities → medium colored nodes
     named_amenities = amenities[amenities["name"].notna()]
     amenity_colors = {
-        "cafe": "#27ae60", "restaurant": "#e67e22", "bar": "#8e44ad",
-        "pharmacy": "#e74c3c", "bank": "#2c3e50", "library": "#3498db",
-        "hospital": "#c0392b", "food_court": "#e67e22",
+        "cafe": "#27ae60",
+        "restaurant": "#e67e22",
+        "bar": "#8e44ad",
+        "pharmacy": "#e74c3c",
+        "bank": "#2c3e50",
+        "library": "#3498db",
+        "hospital": "#c0392b",
+        "food_court": "#e67e22",
     }
     for _, row in named_amenities.iterrows():
         c = row.geometry.centroid
@@ -143,36 +148,66 @@ def main() -> None:
 
     # Draw road edges (thin, dark)
     nx.draw_networkx_edges(
-        G, pos, edgelist=road_edges,
-        edge_color="#2a2a4a", width=0.6, alpha=0.4, arrows=False, ax=ax,
+        G,
+        pos,
+        edgelist=road_edges,
+        edge_color="#2a2a4a",
+        width=0.6,
+        alpha=0.4,
+        arrows=False,
+        ax=ax,
     )
 
     # Draw footway edges (green glow)
     nx.draw_networkx_edges(
-        G, pos, edgelist=footway_edges,
-        edge_color="#2ecc71", width=1.2, alpha=0.6, arrows=False, ax=ax,
+        G,
+        pos,
+        edgelist=footway_edges,
+        edge_color="#2ecc71",
+        width=1.2,
+        alpha=0.6,
+        arrows=False,
+        ax=ax,
     )
 
     # Draw steps edges (red, prominent)
     nx.draw_networkx_edges(
-        G, pos, edgelist=steps_edges,
-        edge_color="#e74c3c", width=2.5, alpha=0.85, arrows=False, ax=ax,
+        G,
+        pos,
+        edgelist=steps_edges,
+        edge_color="#e74c3c",
+        width=2.5,
+        alpha=0.85,
+        arrows=False,
+        ax=ax,
     )
 
     # --- Draw nodes ---
     # Default nodes (small, dim)
     default_nodes = [n for n in G.nodes() if n not in node_types]
     nx.draw_networkx_nodes(
-        G, pos, nodelist=default_nodes,
-        node_size=4, node_color="#4a4a6a", alpha=0.5, ax=ax, linewidths=0,
+        G,
+        pos,
+        nodelist=default_nodes,
+        node_size=4,
+        node_color="#4a4a6a",
+        alpha=0.5,
+        ax=ax,
+        linewidths=0,
     )
 
     # Intersection nodes (slightly larger where degree > 2)
     intersection_nodes = [n for n in default_nodes if G.degree(n) > 3]
     if intersection_nodes:
         nx.draw_networkx_nodes(
-            G, pos, nodelist=intersection_nodes,
-            node_size=12, node_color="#6a6a9a", alpha=0.6, ax=ax, linewidths=0,
+            G,
+            pos,
+            nodelist=intersection_nodes,
+            node_size=12,
+            node_color="#6a6a9a",
+            alpha=0.6,
+            ax=ax,
+            linewidths=0,
         )
 
     # Special nodes (buildings, amenities, transit)
@@ -181,9 +216,16 @@ def main() -> None:
             continue
         marker = "o" if ntype != "transit" else "D"
         nx.draw_networkx_nodes(
-            G, pos, nodelist=[node],
-            node_size=size, node_color=color, alpha=0.9, ax=ax,
-            linewidths=1.5, edgecolors="white", node_shape=marker,
+            G,
+            pos,
+            nodelist=[node],
+            node_size=size,
+            node_color=color,
+            alpha=0.9,
+            ax=ax,
+            linewidths=1.5,
+            edgecolors="white",
+            node_shape=marker,
         )
 
     # --- Labels ---
@@ -196,11 +238,18 @@ def main() -> None:
         fontsize = 7.5 if ntype == "building" else 6
         fontweight = "bold" if ntype == "building" else "normal"
         ax.annotate(
-            name, (x, y + label_offset_y),
-            fontsize=fontsize, fontweight=fontweight, color="white",
-            ha="center", va="bottom", alpha=0.9,
+            name,
+            (x, y + label_offset_y),
+            fontsize=fontsize,
+            fontweight=fontweight,
+            color="white",
+            ha="center",
+            va="bottom",
+            alpha=0.9,
             bbox={
-                "boxstyle": "round,pad=0.15", "facecolor": color, "alpha": 0.6,
+                "boxstyle": "round,pad=0.15",
+                "facecolor": color,
+                "alpha": 0.6,
                 "edgecolor": "none",
             },
         )
@@ -210,12 +259,20 @@ def main() -> None:
         if node and node in pos:
             x, y = pos[node]
             ax.annotate(
-                label, (x, y + 0.0004),
-                fontsize=13, fontweight="bold", color="#f1c40f",
-                ha="center", va="bottom", alpha=0.9,
+                label,
+                (x, y + 0.0004),
+                fontsize=13,
+                fontweight="bold",
+                color="#f1c40f",
+                ha="center",
+                va="bottom",
+                alpha=0.9,
                 bbox={
-                    "boxstyle": "round,pad=0.3", "facecolor": "#0a0a1a",
-                    "edgecolor": "#f1c40f", "linewidth": 1.5, "alpha": 0.8,
+                    "boxstyle": "round,pad=0.3",
+                    "facecolor": "#0a0a1a",
+                    "edgecolor": "#f1c40f",
+                    "linewidth": 1.5,
+                    "alpha": 0.8,
                 },
             )
 
@@ -224,7 +281,10 @@ def main() -> None:
         "Boğaziçi University — Campus Network Graph\n"
         f"{G.number_of_nodes()} nodes · {G.number_of_edges()} edges · "
         f"{len(node_types)} labeled features",
-        fontsize=18, fontweight="bold", color="white", pad=20,
+        fontsize=18,
+        fontweight="bold",
+        color="white",
+        pad=20,
     )
 
     legend_items = [
@@ -235,12 +295,23 @@ def main() -> None:
         plt.Line2D([0], [0], color="#e74c3c", linewidth=2.5, label="Steps / Stairs"),
         plt.Line2D([0], [0], color="#2ecc71", linewidth=1.2, label="Footway / Path"),
         plt.Line2D([0], [0], color="#2a2a4a", linewidth=0.8, label="Road"),
-        plt.Line2D([0], [0], marker="o", color="#0a0a1a", markerfacecolor="#6a6a9a",
-                    markersize=5, label="Intersection node"),
+        plt.Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="#0a0a1a",
+            markerfacecolor="#6a6a9a",
+            markersize=5,
+            label="Intersection node",
+        ),
     ]
     ax.legend(
-        handles=legend_items, loc="lower left", fontsize=10,
-        facecolor="#1a1a2e", edgecolor="#4a4a6a", labelcolor="white",
+        handles=legend_items,
+        loc="lower left",
+        fontsize=10,
+        facecolor="#1a1a2e",
+        edgecolor="#4a4a6a",
+        labelcolor="white",
         framealpha=0.9,
     )
 
@@ -274,22 +345,46 @@ def main() -> None:
 
         # Draw all edges
         nx.draw_networkx_edges(
-            G, pos, edgelist=road_edges,
-            edge_color="#2a2a4a", width=0.8, alpha=0.4, arrows=False, ax=ax_i,
+            G,
+            pos,
+            edgelist=road_edges,
+            edge_color="#2a2a4a",
+            width=0.8,
+            alpha=0.4,
+            arrows=False,
+            ax=ax_i,
         )
         nx.draw_networkx_edges(
-            G, pos, edgelist=footway_edges,
-            edge_color="#2ecc71", width=1.5, alpha=0.7, arrows=False, ax=ax_i,
+            G,
+            pos,
+            edgelist=footway_edges,
+            edge_color="#2ecc71",
+            width=1.5,
+            alpha=0.7,
+            arrows=False,
+            ax=ax_i,
         )
         nx.draw_networkx_edges(
-            G, pos, edgelist=steps_edges,
-            edge_color="#e74c3c", width=3.0, alpha=0.9, arrows=False, ax=ax_i,
+            G,
+            pos,
+            edgelist=steps_edges,
+            edge_color="#e74c3c",
+            width=3.0,
+            alpha=0.9,
+            arrows=False,
+            ax=ax_i,
         )
 
         # Draw all nodes
         nx.draw_networkx_nodes(
-            G, pos, nodelist=default_nodes,
-            node_size=6, node_color="#4a4a6a", alpha=0.5, ax=ax_i, linewidths=0,
+            G,
+            pos,
+            nodelist=default_nodes,
+            node_size=6,
+            node_color="#4a4a6a",
+            alpha=0.5,
+            ax=ax_i,
+            linewidths=0,
         )
 
         # Draw labeled nodes
@@ -301,16 +396,32 @@ def main() -> None:
                 continue
             marker = "o" if ntype != "transit" else "D"
             nx.draw_networkx_nodes(
-                G, pos, nodelist=[node],
-                node_size=size * 1.5, node_color=color, alpha=0.9, ax=ax_i,
-                linewidths=2, edgecolors="white", node_shape=marker,
+                G,
+                pos,
+                nodelist=[node],
+                node_size=size * 1.5,
+                node_color=color,
+                alpha=0.9,
+                ax=ax_i,
+                linewidths=2,
+                edgecolors="white",
+                node_shape=marker,
             )
             ax_i.annotate(
-                name, (x, y + 0.00008),
-                fontsize=8, fontweight="bold", color="white",
-                ha="center", va="bottom", alpha=0.95,
-                bbox={"boxstyle": "round,pad=0.15", "facecolor": color,
-                          "alpha": 0.7, "edgecolor": "none"},
+                name,
+                (x, y + 0.00008),
+                fontsize=8,
+                fontweight="bold",
+                color="white",
+                ha="center",
+                va="bottom",
+                alpha=0.95,
+                bbox={
+                    "boxstyle": "round,pad=0.15",
+                    "facecolor": color,
+                    "alpha": 0.7,
+                    "edgecolor": "none",
+                },
             )
 
         ax_i.set_xlim(xmin, xmax)

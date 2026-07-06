@@ -60,7 +60,11 @@ def _assign_archetypes(rng: np.random.Generator) -> list[str]:
 
 
 def _generate_likert_items(
-    means: list[float], std: float, rng: np.random.Generator, lo: int, hi: int,
+    means: list[float],
+    std: float,
+    rng: np.random.Generator,
+    lo: int,
+    hi: int,
 ) -> list[int]:
     """Generate Likert-scale items from per-item means with noise."""
     return [int(np.clip(round(rng.normal(m, std)), lo, hi)) for m in means]
@@ -83,8 +87,13 @@ def _tipi_to_ocean(items: list[int]) -> dict[str, float]:
 
 
 def _interpolate_segment(
-    lat_s: float, lon_s: float, lat_e: float, lon_e: float,
-    n_points: int, noise_std: float, rng: np.random.Generator,
+    lat_s: float,
+    lon_s: float,
+    lat_e: float,
+    lon_e: float,
+    n_points: int,
+    noise_std: float,
+    rng: np.random.Generator,
 ) -> list[tuple[float, float, float]]:
     """Interpolate GPS points between two waypoints with noise and gaps."""
     results: list[tuple[float, float, float]] = []
@@ -104,8 +113,11 @@ def _interpolate_segment(
 
 
 def _generate_traces(
-    pid: str, group: str, rng: np.random.Generator,
-    n_traces: int, start_date: datetime,
+    pid: str,
+    group: str,
+    rng: np.random.Generator,
+    n_traces: int,
+    start_date: datetime,
 ) -> list[dict[str, object]]:
     """Generate GPS traces for one participant along campus waypoints."""
     rows: list[dict[str, object]] = []
@@ -122,23 +134,35 @@ def _generate_traces(
         pt_idx = 0
         for i in range(len(path) - 1):
             pts = _interpolate_segment(
-                path[i][0], path[i][1], path[i + 1][0], path[i + 1][1],
-                int(rng.integers(6, 15)), noise_std, rng,
+                path[i][0],
+                path[i][1],
+                path[i + 1][0],
+                path[i + 1][1],
+                int(rng.integers(6, 15)),
+                noise_std,
+                rng,
             )
             for lat, lon, acc in pts:
-                rows.append({
-                    "participant_id": pid, "trace_id": trace_id,
-                    "lat": round(lat, 6), "lon": round(lon, 6),
-                    "timestamp": (ts + timedelta(seconds=pt_idx * 10)).isoformat(),
-                    "accuracy_m": round(acc, 1),
-                })
+                rows.append(
+                    {
+                        "participant_id": pid,
+                        "trace_id": trace_id,
+                        "lat": round(lat, 6),
+                        "lon": round(lon, 6),
+                        "timestamp": (ts + timedelta(seconds=pt_idx * 10)).isoformat(),
+                        "accuracy_m": round(acc, 1),
+                    }
+                )
                 pt_idx += 1
     return rows
 
 
 def _generate_route_choices(
-    pid: str, group: str, rng: np.random.Generator,
-    n_choices: int, start_date: datetime,
+    pid: str,
+    group: str,
+    rng: np.random.Generator,
+    n_choices: int,
+    start_date: datetime,
 ) -> list[dict[str, object]]:
     """Generate route choice records for one participant."""
     probs = [0.3, 0.5, 0.2] if group == "persona" else [0.5, 0.3, 0.2]
@@ -149,16 +173,23 @@ def _generate_route_choices(
             hours=int(rng.choice(TYPICAL_HOURS)),
         )
         idx = int(rng.choice([0, 1, 2], p=probs))
-        rows.append({
-            "participant_id": pid, "destination": str(rng.choice(DESTINATIONS)),
-            "route_idx": idx, "route_name": ROUTE_NAMES[idx],
-            "timestamp": ts.isoformat(), "ab_group": group,
-        })
+        rows.append(
+            {
+                "participant_id": pid,
+                "destination": str(rng.choice(DESTINATIONS)),
+                "route_idx": idx,
+                "route_name": ROUTE_NAMES[idx],
+                "timestamp": ts.isoformat(),
+                "ab_group": group,
+            }
+        )
     return rows
 
 
 def _generate_post_survey(
-    pid: str, group: str, rng: np.random.Generator,
+    pid: str,
+    group: str,
+    rng: np.random.Generator,
 ) -> dict[str, object]:
     """Generate post-study survey (SUS, custom, NPS, commercial, open text)."""
     row: dict[str, object] = {"participant_id": pid}
@@ -188,10 +219,15 @@ def _build_participants(
         mob = _generate_likert_items(ARCHETYPE_MOBILITY_MEANS[arch], 0.8, rng, 1, 7)
         ocean = _tipi_to_ocean(tipi)
         ss = float(np.clip(((mob[1] + mob[2]) / 2.0 - 1) / 6.0, 0.0, 1.0))
-        p_rows.append({
-            "participant_id": pid, "ab_group": group, "archetype": arch,
-            **{k: round(v, 3) for k, v in ocean.items()}, "ss": round(ss, 3),
-        })
+        p_rows.append(
+            {
+                "participant_id": pid,
+                "ab_group": group,
+                "archetype": arch,
+                **{k: round(v, 3) for k, v in ocean.items()},
+                "ss": round(ss, 3),
+            }
+        )
         s_row: dict[str, object] = {"participant_id": pid}
         for j, val in enumerate(tipi + mob, start=1):
             s_row[f"item_{j}"] = val
@@ -200,9 +236,12 @@ def _build_participants(
 
 
 def _write_summary(
-    df_p: pd.DataFrame, df_gps: pd.DataFrame,
-    df_rc: pd.DataFrame, df_post: pd.DataFrame,
-    start: datetime, end: datetime,
+    df_p: pd.DataFrame,
+    df_gps: pd.DataFrame,
+    df_rc: pd.DataFrame,
+    df_post: pd.DataFrame,
+    start: datetime,
+    end: datetime,
 ) -> None:
     """Write field_study_summary.json with counts and response rates."""
     summary = {
@@ -214,7 +253,10 @@ def _write_summary(
             "control_group": int((df_p["ab_group"] == "control").sum()),
         },
         "archetypes": df_p["archetype"].value_counts().to_dict(),
-        "gps_traces": {"total_points": len(df_gps), "unique_traces": int(df_gps["trace_id"].nunique())},
+        "gps_traces": {
+            "total_points": len(df_gps),
+            "unique_traces": int(df_gps["trace_id"].nunique()),
+        },
         "route_choices": {"total": len(df_rc)},
         "post_survey": {
             "respondents": len(df_post),
@@ -248,7 +290,9 @@ def main() -> None:
 
     all_choices: list[dict[str, object]] = []
     for pid, grp in zip(ids, groups, strict=True):
-        all_choices.extend(_generate_route_choices(pid, grp, rng, int(rng.integers(3, 6)), start_date))
+        all_choices.extend(
+            _generate_route_choices(pid, grp, rng, int(rng.integers(3, 6)), start_date)
+        )
     df_routes = pd.DataFrame(all_choices)
     df_routes.to_csv(OUTPUT_DIR / "route_choices.csv", index=False)
     print(f"  route_choices.csv: {len(df_routes)} rows", flush=True)
@@ -262,7 +306,7 @@ def main() -> None:
     print(f"\nField study data generated in {OUTPUT_DIR}/")
     print(f"  Participants: {N_PARTICIPANTS} (40 persona, 40 control)")
     print(f"  GPS points: {len(df_gps):,} | Route choices: {len(df_routes)}")
-    print(f"  Post-survey: {len(df_post)} ({len(df_post)/N_PARTICIPANTS*100:.1f}%)")
+    print(f"  Post-survey: {len(df_post)} ({len(df_post) / N_PARTICIPANTS * 100:.1f}%)")
 
 
 if __name__ == "__main__":

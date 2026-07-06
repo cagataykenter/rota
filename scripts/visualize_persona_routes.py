@@ -31,24 +31,42 @@ from src.routing.pathfinding import (
 
 PERSONAS = {
     "Anxious\n(High N, High C)": PersonaProfile(
-        openness=0.2, conscientiousness=0.8, extraversion=0.3,
-        agreeableness=0.5, neuroticism=0.9, sensation_seeking=0.2,
+        openness=0.2,
+        conscientiousness=0.8,
+        extraversion=0.3,
+        agreeableness=0.5,
+        neuroticism=0.9,
+        sensation_seeking=0.2,
     ),
     "Adventurous\n(High O, High SS)": PersonaProfile(
-        openness=0.9, conscientiousness=0.3, extraversion=0.8,
-        agreeableness=0.6, neuroticism=0.1, sensation_seeking=0.8,
+        openness=0.9,
+        conscientiousness=0.3,
+        extraversion=0.8,
+        agreeableness=0.6,
+        neuroticism=0.1,
+        sensation_seeking=0.8,
     ),
     "Eco-Conscious\n(High A, Mid C)": PersonaProfile(
-        openness=0.6, conscientiousness=0.6, extraversion=0.5,
-        agreeableness=0.9, neuroticism=0.3, sensation_seeking=0.4,
+        openness=0.6,
+        conscientiousness=0.6,
+        extraversion=0.5,
+        agreeableness=0.9,
+        neuroticism=0.3,
+        sensation_seeking=0.4,
     ),
 }
 
 PERSONA_COLORS = ["#e74c3c", "#2ecc71", "#3498db"]
 
 WEIGHT_LABELS = [
-    "Time", "Scenic", "Elevation", "Reliability",
-    "Carbon", "Crowding", "Weather", "Lighting",
+    "Time",
+    "Scenic",
+    "Elevation",
+    "Reliability",
+    "Carbon",
+    "Crowding",
+    "Weather",
+    "Lighting",
 ]
 
 # Sub-campus label positions
@@ -161,22 +179,36 @@ def main() -> None:
 
     all_edges = list(G.edges())
 
-    for ax, (name, color) in zip(axes, zip(routes.keys(), PERSONA_COLORS, strict=False), strict=False):
+    for ax, (name, color) in zip(
+        axes, zip(routes.keys(), PERSONA_COLORS, strict=False), strict=False
+    ):
         result = routes[name]
         ax.set_facecolor("#f8f8f8")
 
         # Draw all edges faintly
         nx.draw_networkx_edges(
-            G, pos, edgelist=all_edges,
-            edge_color="#d0d0d0", width=0.4, alpha=0.3, arrows=False, ax=ax,
+            G,
+            pos,
+            edgelist=all_edges,
+            edge_color="#d0d0d0",
+            width=0.4,
+            alpha=0.3,
+            arrows=False,
+            ax=ax,
         )
 
         # Draw route edges
         route_edges = list(zip(result.path[:-1], result.path[1:], strict=False))
         nx.draw_networkx_edges(
-            G, pos, edgelist=route_edges,
-            edge_color=color, width=3.5, alpha=0.9, arrows=True,
-            arrowsize=8, ax=ax,
+            G,
+            pos,
+            edgelist=route_edges,
+            edge_color=color,
+            width=3.5,
+            alpha=0.9,
+            arrows=True,
+            arrowsize=8,
+            ax=ax,
         )
 
         # Origin and destination markers
@@ -184,10 +216,26 @@ def main() -> None:
         dx_pos, dy_pos = pos[dest]
         ax.plot(ox_pos, oy_pos, "o", color="#2c3e50", markersize=12, zorder=5)
         ax.plot(dx_pos, dy_pos, "s", color="#2c3e50", markersize=12, zorder=5)
-        ax.annotate("O", (ox_pos, oy_pos), fontsize=8, fontweight="bold",
-                     color="white", ha="center", va="center", zorder=6)
-        ax.annotate("D", (dx_pos, dy_pos), fontsize=8, fontweight="bold",
-                     color="white", ha="center", va="center", zorder=6)
+        ax.annotate(
+            "O",
+            (ox_pos, oy_pos),
+            fontsize=8,
+            fontweight="bold",
+            color="white",
+            ha="center",
+            va="center",
+            zorder=6,
+        )
+        ax.annotate(
+            "D",
+            (dx_pos, dy_pos),
+            fontsize=8,
+            fontweight="bold",
+            color="white",
+            ha="center",
+            va="center",
+            zorder=6,
+        )
 
         # Panel title with route stats
         title_lines = [
@@ -195,13 +243,11 @@ def main() -> None:
             f"{result.total_length_m:.0f}m · {result.total_walk_time_s:.0f}s · "
             f"cost={result.persona_cost:.3f}",
         ]
-        ax.set_title("\n".join(title_lines), fontsize=12, fontweight="bold",
-                      color=color, pad=10)
+        ax.set_title("\n".join(title_lines), fontsize=12, fontweight="bold", color=color, pad=10)
 
         # Campus labels
         for campus, (lon, lat) in CAMPUS_LABELS.items():
-            ax.annotate(campus, (lon, lat), fontsize=7, ha="center",
-                        color="#666", alpha=0.7)
+            ax.annotate(campus, (lon, lat), fontsize=7, ha="center", color="#666", alpha=0.7)
 
         ax.set_xlabel("Longitude", fontsize=8, color="#888")
         ax.set_ylabel("Latitude", fontsize=8, color="#888")
@@ -210,7 +256,9 @@ def main() -> None:
 
     fig.suptitle(
         "Persona-Dependent Route Optimization — Boğaziçi University",
-        fontsize=16, fontweight="bold", y=1.02,
+        fontsize=16,
+        fontweight="bold",
+        y=1.02,
     )
 
     plt.tight_layout()
@@ -229,7 +277,9 @@ def main() -> None:
     angles = np.linspace(0, 2 * np.pi, len(WEIGHT_LABELS), endpoint=False).tolist()
     angles += angles[:1]  # close the polygon
 
-    for ax, (name, color) in zip(axes2, zip(PERSONAS.keys(), PERSONA_COLORS, strict=False), strict=False):
+    for ax, (name, color) in zip(
+        axes2, zip(PERSONAS.keys(), PERSONA_COLORS, strict=False), strict=False
+    ):
         persona = PERSONAS[name]
         weights = derive_weights(persona)
         values = list(weights.as_array())
@@ -245,12 +295,21 @@ def main() -> None:
 
         # Add weight values as annotations
         for angle, val, _label in zip(angles[:-1], values[:-1], WEIGHT_LABELS, strict=False):
-            ax.annotate(f"{val:.2f}", xy=(angle, val), fontsize=7,
-                        ha="center", va="bottom", color=color, fontweight="bold")
+            ax.annotate(
+                f"{val:.2f}",
+                xy=(angle, val),
+                fontsize=7,
+                ha="center",
+                va="bottom",
+                color=color,
+                fontweight="bold",
+            )
 
     fig2.suptitle(
         "MNL-Derived Weight Profiles by Persona Type",
-        fontsize=14, fontweight="bold", y=1.05,
+        fontsize=14,
+        fontweight="bold",
+        y=1.05,
     )
 
     plt.tight_layout()
@@ -282,7 +341,9 @@ def main() -> None:
     ax3.set_title(
         "γ Coefficient Matrix — Personality × Route Attribute Interactions\n"
         "(Phase 1: Literature-Based Hypotheses)",
-        fontsize=13, fontweight="bold", pad=15,
+        fontsize=13,
+        fontweight="bold",
+        pad=15,
     )
 
     # Annotate cells
@@ -291,8 +352,16 @@ def main() -> None:
             val = gamma[i, j]
             if abs(val) > 0.001:
                 text_color = "white" if abs(val) > 0.2 else "black"
-                ax3.text(j, i, f"{val:+.2f}", ha="center", va="center",
-                         fontsize=10, fontweight="bold", color=text_color)
+                ax3.text(
+                    j,
+                    i,
+                    f"{val:+.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=10,
+                    fontweight="bold",
+                    color=text_color,
+                )
 
     cbar = plt.colorbar(im, ax=ax3, shrink=0.8, label="γ coefficient")
     cbar.ax.tick_params(labelsize=9)

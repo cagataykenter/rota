@@ -16,6 +16,7 @@ from src.llm.reranker import RankedRoute, RoutingContext
 # Context generation
 # ---------------------------------------------------------------------------
 
+
 class TestSimulationContext:
     def test_morning_is_not_dark(self) -> None:
         ctx = generate_simulation_context(10 * 60, rng=np.random.default_rng(42))
@@ -55,12 +56,15 @@ class TestSimulationContext:
 # Cache
 # ---------------------------------------------------------------------------
 
+
 class TestReRankCache:
     def setup_method(self) -> None:
         self.cache = ReRankCache()
         self.ctx = RoutingContext(
-            weather="rainy", temperature_c=12.0,
-            time_of_day="10:00", is_dark=False,
+            weather="rainy",
+            temperature_c=12.0,
+            time_of_day="10:00",
+            is_dark=False,
         )
         self.ranked = [
             RankedRoute(0, 0, 0.9, "Best route"),
@@ -87,8 +91,10 @@ class TestReRankCache:
     def test_different_weather_is_miss(self) -> None:
         self.cache.put("Explorer", self.ctx, self.ranked)
         sunny_ctx = RoutingContext(
-            weather="sunny", temperature_c=25.0,
-            time_of_day="10:00", is_dark=False,
+            weather="sunny",
+            temperature_c=25.0,
+            time_of_day="10:00",
+            is_dark=False,
         )
         result = self.cache.get("Explorer", sunny_ctx)
         assert result is None
@@ -97,7 +103,7 @@ class TestReRankCache:
         self.cache.put("Explorer", self.ctx, self.ranked)
         self.cache.get("Explorer", self.ctx)  # hit
         self.cache.get("Explorer", self.ctx)  # hit
-        self.cache.get("Other", self.ctx)     # miss
+        self.cache.get("Other", self.ctx)  # miss
         assert self.cache.hit_rate == pytest.approx(2 / 3)
 
     def test_clear(self) -> None:
@@ -107,15 +113,19 @@ class TestReRankCache:
         assert self.cache.hits == 0
 
     def test_size(self) -> None:
-        ctx2 = RoutingContext(weather="sunny", temperature_c=25.0, time_of_day="14:00", is_dark=False)
+        ctx2 = RoutingContext(
+            weather="sunny", temperature_c=25.0, time_of_day="14:00", is_dark=False
+        )
         self.cache.put("Explorer", self.ctx, self.ranked)
         self.cache.put("Explorer", ctx2, self.ranked)
         assert self.cache.size == 2
 
     def test_same_archetype_different_darkness(self) -> None:
         dark_ctx = RoutingContext(
-            weather="rainy", temperature_c=12.0,
-            time_of_day="20:00", is_dark=True,
+            weather="rainy",
+            temperature_c=12.0,
+            time_of_day="20:00",
+            is_dark=True,
         )
         self.cache.put("Explorer", self.ctx, self.ranked)
         result = self.cache.get("Explorer", dark_ctx)

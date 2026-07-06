@@ -34,13 +34,15 @@ def main() -> None:
     # Tile options
     folium.TileLayer(
         tiles="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        attr="CartoDB", name="Dark",
+        attr="CartoDB",
+        name="Dark",
     ).add_to(m)
     folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(m)
     folium.TileLayer("CartoDB positron", name="Light").add_to(m)
     folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        attr="Esri", name="Satellite",
+        attr="Esri",
+        name="Satellite",
     ).add_to(m)
 
     # --- Feature groups ---
@@ -55,19 +57,19 @@ def main() -> None:
 
     # --- Draw edges as thin lines ---
     hw_style = {
-        "steps":          ("#ff4444", 4, 0.9),
-        "footway":        ("#44ff88", 2.5, 0.7),
-        "path":           ("#44ff88", 2.5, 0.7),
-        "pedestrian":     ("#44ff88", 2.5, 0.7),
-        "residential":    ("#6688aa", 1.2, 0.4),
-        "service":        ("#556677", 1.0, 0.3),
-        "tertiary":       ("#8899aa", 1.5, 0.4),
-        "secondary":      ("#8899aa", 1.8, 0.4),
-        "primary":        ("#8899aa", 2.0, 0.4),
-        "primary_link":   ("#8899aa", 1.5, 0.4),
+        "steps": ("#ff4444", 4, 0.9),
+        "footway": ("#44ff88", 2.5, 0.7),
+        "path": ("#44ff88", 2.5, 0.7),
+        "pedestrian": ("#44ff88", 2.5, 0.7),
+        "residential": ("#6688aa", 1.2, 0.4),
+        "service": ("#556677", 1.0, 0.3),
+        "tertiary": ("#8899aa", 1.5, 0.4),
+        "secondary": ("#8899aa", 1.8, 0.4),
+        "primary": ("#8899aa", 2.0, 0.4),
+        "primary_link": ("#8899aa", 1.5, 0.4),
         "secondary_link": ("#8899aa", 1.5, 0.4),
-        "living_street":  ("#5599cc", 1.5, 0.5),
-        "unclassified":   ("#556677", 1.0, 0.3),
+        "living_street": ("#5599cc", 1.5, 0.5),
+        "unclassified": ("#556677", 1.0, 0.3),
     }
 
     for u, v, data in G.edges(data=True):
@@ -86,7 +88,10 @@ def main() -> None:
         length_str = f"{length:.0f}m" if isinstance(length, (int, float)) else "?"
 
         line = folium.PolyLine(
-            coords, color=color, weight=weight, opacity=opacity,
+            coords,
+            color=color,
+            weight=weight,
+            opacity=opacity,
             tooltip=f"{name or hw} ({length_str})",
         )
 
@@ -115,8 +120,13 @@ def main() -> None:
 
         folium.CircleMarker(
             [data["y"], data["x"]],
-            radius=radius, color=color, fill=True, fill_color=color,
-            fill_opacity=opacity, opacity=opacity, weight=0.5,
+            radius=radius,
+            color=color,
+            fill=True,
+            fill_color=color,
+            fill_opacity=opacity,
+            opacity=opacity,
+            weight=0.5,
         ).add_to(fg_nodes)
 
     # --- Snap helper ---
@@ -129,7 +139,7 @@ def main() -> None:
             if dist < best_d:
                 best_d = dist
                 best = n
-        return best if best_d < threshold ** 2 else None
+        return best if best_d < threshold**2 else None
 
     # --- Building nodes (large colored dots) ---
     bldg_colors = {
@@ -160,8 +170,12 @@ def main() -> None:
 
         folium.CircleMarker(
             [c.y, c.x],
-            radius=10, color="white", weight=2,
-            fill=True, fill_color=color, fill_opacity=0.9,
+            radius=10,
+            color="white",
+            weight=2,
+            fill=True,
+            fill_color=color,
+            fill_opacity=0.9,
             tooltip=name,
             popup=f"<b>{name}</b><br>Type: {btype}",
         ).add_to(fg_buildings)
@@ -171,17 +185,22 @@ def main() -> None:
             [c.y, c.x],
             icon=folium.DivIcon(
                 html=f'<div style="font-size:10px;font-weight:bold;color:white;'
-                     f'white-space:nowrap;background:{color};padding:2px 6px;'
-                     f'border-radius:3px;border:1px solid white;opacity:0.9;'
-                     f'transform:translate(-50%,-130%);pointer-events:none;">'
-                     f'{short}</div>',
-                icon_size=(0, 0), icon_anchor=(0, 0),
+                f"white-space:nowrap;background:{color};padding:2px 6px;"
+                f"border-radius:3px;border:1px solid white;opacity:0.9;"
+                f'transform:translate(-50%,-130%);pointer-events:none;">'
+                f"{short}</div>",
+                icon_size=(0, 0),
+                icon_anchor=(0, 0),
             ),
         ).add_to(fg_labels)
 
     # --- Other named buildings (smaller dots) ---
     other_named = buildings[
-        (~buildings["building"].isin(["university", "college", "dormitory", "shed", "residential", "apartments"]))
+        (
+            ~buildings["building"].isin(
+                ["university", "college", "dormitory", "shed", "residential", "apartments"]
+            )
+        )
         & (buildings["name"].notna())
     ]
     for _, row in other_named.iterrows():
@@ -191,17 +210,27 @@ def main() -> None:
             continue
         folium.CircleMarker(
             [c.y, c.x],
-            radius=6, color="white", weight=1.5,
-            fill=True, fill_color="#f39c12", fill_opacity=0.8,
+            radius=6,
+            color="white",
+            weight=1.5,
+            fill=True,
+            fill_color="#f39c12",
+            fill_opacity=0.8,
             tooltip=name,
         ).add_to(fg_buildings)
 
     # --- Amenity nodes ---
     amenity_colors = {
-        "cafe": "#27ae60", "restaurant": "#e67e22", "bar": "#8e44ad",
-        "pharmacy": "#e74c3c", "bank": "#2c3e50", "library": "#3498db",
-        "hospital": "#c0392b", "food_court": "#e67e22",
-        "post_office": "#7f8c8d", "social_facility": "#1abc9c",
+        "cafe": "#27ae60",
+        "restaurant": "#e67e22",
+        "bar": "#8e44ad",
+        "pharmacy": "#e74c3c",
+        "bank": "#2c3e50",
+        "library": "#3498db",
+        "hospital": "#c0392b",
+        "food_court": "#e67e22",
+        "post_office": "#7f8c8d",
+        "social_facility": "#1abc9c",
     }
     for _, row in amenities[amenities["name"].notna()].iterrows():
         c = row.geometry.centroid
@@ -211,8 +240,12 @@ def main() -> None:
 
         folium.CircleMarker(
             [c.y, c.x],
-            radius=7, color="white", weight=1.5,
-            fill=True, fill_color=color, fill_opacity=0.85,
+            radius=7,
+            color="white",
+            weight=1.5,
+            fill=True,
+            fill_color=color,
+            fill_opacity=0.85,
             tooltip=f"{name} ({atype})",
             popup=f"<b>{name}</b><br>{atype}",
         ).add_to(fg_amenities)
@@ -228,8 +261,12 @@ def main() -> None:
 
         folium.CircleMarker(
             [c.y, c.x],
-            radius=9, color="white", weight=2,
-            fill=True, fill_color="#e74c3c", fill_opacity=0.9,
+            radius=9,
+            color="white",
+            weight=2,
+            fill=True,
+            fill_color="#e74c3c",
+            fill_opacity=0.9,
             tooltip=f"🚌 {tname}",
         ).add_to(fg_transit)
 
@@ -237,11 +274,12 @@ def main() -> None:
             [c.y, c.x],
             icon=folium.DivIcon(
                 html=f'<div style="font-size:9px;font-weight:bold;color:white;'
-                     f'white-space:nowrap;background:#e74c3c;padding:2px 5px;'
-                     f'border-radius:3px;border:1px solid white;opacity:0.85;'
-                     f'transform:translate(-50%,-130%);pointer-events:none;">'
-                     f'🚌 {tname}</div>',
-                icon_size=(0, 0), icon_anchor=(0, 0),
+                f"white-space:nowrap;background:#e74c3c;padding:2px 5px;"
+                f"border-radius:3px;border:1px solid white;opacity:0.85;"
+                f'transform:translate(-50%,-130%);pointer-events:none;">'
+                f"🚌 {tname}</div>",
+                icon_size=(0, 0),
+                icon_anchor=(0, 0),
             ),
         ).add_to(fg_labels)
 
@@ -256,10 +294,11 @@ def main() -> None:
             [lat, lon],
             icon=folium.DivIcon(
                 html=f'<div style="font-size:14px;font-weight:bold;color:#f1c40f;'
-                     f'white-space:nowrap;text-shadow:0 0 8px rgba(0,0,0,0.8);'
-                     f'pointer-events:none;transform:translate(-50%,-50%);">'
-                     f'{name}</div>',
-                icon_size=(0, 0), icon_anchor=(0, 0),
+                f"white-space:nowrap;text-shadow:0 0 8px rgba(0,0,0,0.8);"
+                f'pointer-events:none;transform:translate(-50%,-50%);">'
+                f"{name}</div>",
+                icon_size=(0, 0),
+                icon_anchor=(0, 0),
             ),
         ).add_to(fg_labels)
 

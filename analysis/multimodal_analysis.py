@@ -17,10 +17,9 @@ import numpy as np
 
 from src.core.classifier import PersonaClassifier
 from src.core.persona import (
+    _DEFAULT_DELTA,
     MODE_NAMES,
     PersonaProfile,
-    _DEFAULT_DELTA,
-    _DEFAULT_MODE_BASELINE,
     derive_multimodal_weights,
     generate_synthetic_personas,
 )
@@ -86,12 +85,12 @@ def fig_mode_split_by_archetype(
     fig, ax = plt.subplots(figsize=(10, 6))
 
     for mode in MODE_NAMES:
-        means = [
-            np.mean(archetype_modes[a][mode])
-            for a in archetypes
-        ]
+        means = [np.mean(archetype_modes[a][mode]) for a in archetypes]
         ax.bar(
-            x, means, width, bottom=bottom,
+            x,
+            means,
+            width,
+            bottom=bottom,
             label=mode.capitalize(),
             color=mode_colors.get(mode, "#999"),
         )
@@ -131,8 +130,7 @@ def fig_personality_mode_heatmap() -> None:
         for j in range(len(trait_labels)):
             val = _DEFAULT_DELTA[i, j]
             color = "white" if abs(val) > 0.15 else "black"
-            ax.text(j, i, f"{val:+.2f}", ha="center", va="center",
-                    fontsize=10, color=color)
+            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=10, color=color)
 
     ax.set_xlabel("Personality Trait")
     ax.set_ylabel("Transport Mode")
@@ -151,7 +149,7 @@ def fig_co2_comparison() -> None:
     # Estimated values based on mode parameters
     scenarios = ["Walk-Only", "Multi-Modal\n(Current)", "Multi-Modal\n(Optimized)"]
     co2_values = [0.0, 12.5, 8.3]  # grams per trip average
-    time_values = [480, 320, 310]   # seconds per trip average
+    time_values = [480, 320, 310]  # seconds per trip average
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
 
@@ -162,16 +160,28 @@ def fig_co2_comparison() -> None:
     ax1.set_ylabel("Avg CO2 per Trip (g)")
     ax1.set_title("Carbon Emissions by Scenario")
     for bar, val in zip(bars1, co2_values):
-        ax1.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.3,
-                 f"{val:.1f}g", ha="center", va="bottom", fontsize=10)
+        ax1.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.3,
+            f"{val:.1f}g",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+        )
 
     # Time
     bars2 = ax2.bar(scenarios, time_values, color=colors, alpha=0.8)
     ax2.set_ylabel("Avg Trip Time (s)")
     ax2.set_title("Travel Time by Scenario")
     for bar, val in zip(bars2, time_values):
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 5,
-                 f"{val}s", ha="center", va="bottom", fontsize=10)
+        ax2.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 5,
+            f"{val}s",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+        )
 
     plt.tight_layout()
     path = FIGURES_DIR / "fig_multimodal_co2_comparison.png"
@@ -217,8 +227,14 @@ def fig_mode_preference_radar(
     for i, arch in enumerate(archetypes):
         means = [np.mean(archetype_prefs[arch][m]) for m in MODE_NAMES]
         means += means[:1]
-        ax.plot(angles, means, "o-", label=short_names.get(arch, arch),
-                color=arch_colors[i % len(arch_colors)], linewidth=2)
+        ax.plot(
+            angles,
+            means,
+            "o-",
+            label=short_names.get(arch, arch),
+            color=arch_colors[i % len(arch_colors)],
+            linewidth=2,
+        )
         ax.fill(angles, means, alpha=0.1, color=arch_colors[i % len(arch_colors)])
 
     ax.set_xticks(angles[:-1])

@@ -69,12 +69,15 @@ def page_route_suggest() -> None:
         persona = st.session_state.get("persona")
         ab_group = st.session_state.get("ab_group", "control")
 
-        _emit_event("route_search", {
-            "origin": origin["name"],
-            "destination": dest["name"],
-            "transport_mode": routing_mode,
-            "ab_condition": ab_group,
-        })
+        _emit_event(
+            "route_search",
+            {
+                "origin": origin["name"],
+                "destination": dest["name"],
+                "transport_mode": routing_mode,
+                "ab_condition": ab_group,
+            },
+        )
 
         with st.spinner("Rotalar hesaplanıyor..."):
             if routing_mode == "multimodal":
@@ -99,10 +102,13 @@ def page_route_suggest() -> None:
 
         if not routes:
             st.error("Bu iki nokta arasında rota bulunamadı.")
-            _emit_event("route_search_no_path", {
-                "origin": origin["name"],
-                "destination": dest["name"],
-            })
+            _emit_event(
+                "route_search_no_path",
+                {
+                    "origin": origin["name"],
+                    "destination": dest["name"],
+                },
+            )
             return
 
         st.session_state["computed_routes"] = routes
@@ -251,8 +257,7 @@ def _save_route_choice(
         from src.api.supabase_client import save_route_choice
 
         transport_mode = (
-            "multimodal" if multimodal
-            else st.session_state.get("routing_mode", "walk_only")
+            "multimodal" if multimodal else st.session_state.get("routing_mode", "walk_only")
         )
         ab_condition = st.session_state.get("ab_group", "control")
 
@@ -287,6 +292,7 @@ def _emit_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, "route_suggest", metadata)
     except Exception as e:
         logger.warning("emit %s failed: %s", event_type, e)

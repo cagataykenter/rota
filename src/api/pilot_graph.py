@@ -47,9 +47,23 @@ BUILDINGS_GEOJSON = Path("data/campus/buildings.geojson")
 
 # Exclude these from the destination list (not useful for routing)
 _EXCLUDE_NAMES = {
-    "cami", "camii", "kilise", "müze", "çeşme", "lojman",
-    "apartman", "emniyet", "mescid", "kapı", "güvenlik",
-    "a kapı", "b kapı", "c kapı", "shed", "park 1", "park 2",
+    "cami",
+    "camii",
+    "kilise",
+    "müze",
+    "çeşme",
+    "lojman",
+    "apartman",
+    "emniyet",
+    "mescid",
+    "kapı",
+    "güvenlik",
+    "a kapı",
+    "b kapı",
+    "c kapı",
+    "shed",
+    "park 1",
+    "park 2",
 }
 
 _ROUTE_NAMES = ["En Hızlı", "Manzaralı", "Sakin", "Alternatif", "Keşfet"]
@@ -143,13 +157,15 @@ def _load_buildings_from_geojson(
         zone_type = _classify_building(name, btype)
 
         seen_names.add(name)
-        buildings.append({
-            "name": name,
-            "lat": lat,
-            "lon": lon,
-            "node_id": node_id,
-            "zone_type": zone_type,
-        })
+        buildings.append(
+            {
+                "name": name,
+                "lat": lat,
+                "lon": lon,
+                "node_id": node_id,
+                "zone_type": zone_type,
+            }
+        )
 
     buildings.sort(key=lambda b: b["name"])
     return buildings
@@ -189,9 +205,7 @@ def _classify_building(name: str, btype: str) -> str:
     return "academic"
 
 
-def _snap_to_nearest_scc(
-    graph: nx.MultiDiGraph, lat: float, lon: float
-) -> str:
+def _snap_to_nearest_scc(graph: nx.MultiDiGraph, lat: float, lon: float) -> str:
     """GPS konumunu en yakın bağlantılı graf düğümüne bağla."""
     scc = _get_scc(id(graph))
     best_node = None
@@ -222,7 +236,8 @@ def _parse_wkt_linestring(wkt: str) -> list[list[float]]:
 
 
 def path_to_coordinates(
-    graph: nx.MultiDiGraph, path: list,
+    graph: nx.MultiDiGraph,
+    path: list,
 ) -> list[list[float]]:
     """Düğüm ID listesini kenar geometrilerini kullanarak koordinatlara çevir.
 
@@ -309,13 +324,15 @@ def _topk_for_condition(
     which weights produced the ranking, so the metric is comparable
     across groups.
     """
-    weights = (
-        derive_weights(persona) if ab_group == "persona"
-        else UTILITARIAN_WEIGHTS
-    )
+    weights = derive_weights(persona) if ab_group == "persona" else UTILITARIAN_WEIGHTS
     return find_top_k_paths(
-        graph, origin, destination, persona,
-        k=k, weights=weights, graph_stats=graph_stats,
+        graph,
+        origin,
+        destination,
+        persona,
+        k=k,
+        weights=weights,
+        graph_stats=graph_stats,
     )
 
 
@@ -343,17 +360,19 @@ def compute_real_routes(
     the thesis claim that persona-aware routing improves alignment.
     """
     results = _topk_for_condition(
-        graph, origin, destination, persona, k, graph_stats,
+        graph,
+        origin,
+        destination,
+        persona,
+        k,
+        graph_stats,
         ab_group=ab_group,
     )
 
     if not results:
         return []
 
-    justifications = (
-        _JUSTIFICATIONS_PERSONA if ab_group == "persona"
-        else _JUSTIFICATIONS_CONTROL
-    )
+    justifications = _JUSTIFICATIONS_PERSONA if ab_group == "persona" else _JUSTIFICATIONS_CONTROL
 
     routes = []
     single = len(results) == 1
@@ -362,19 +381,21 @@ def compute_real_routes(
         coords = path_to_coordinates(graph, r.path)
 
         name = "Önerilen Rota" if single else _ROUTE_NAMES[i % len(_ROUTE_NAMES)]
-        routes.append({
-            "rank": i,
-            "ab_condition": ab_group,
-            "name": name,
-            "path": r.path,
-            "coordinates": coords,
-            "time_min": r.total_walk_time_s / 60.0,
-            "distance_m": r.total_length_m,
-            "elevation_m": r.total_elevation_gain_m,
-            "steps": r.steps_count,
-            "alignment": alignment,
-            "persona_cost": r.persona_cost,
-            "justification": justifications[i % len(justifications)],
-        })
+        routes.append(
+            {
+                "rank": i,
+                "ab_condition": ab_group,
+                "name": name,
+                "path": r.path,
+                "coordinates": coords,
+                "time_min": r.total_walk_time_s / 60.0,
+                "distance_m": r.total_length_m,
+                "elevation_m": r.total_elevation_gain_m,
+                "steps": r.steps_count,
+                "alignment": alignment,
+                "persona_cost": r.persona_cost,
+                "justification": justifications[i % len(justifications)],
+            }
+        )
 
     return routes

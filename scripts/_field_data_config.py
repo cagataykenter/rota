@@ -25,34 +25,42 @@ CAMPUS_WAYPOINTS: list[tuple[float, float]] = [
 ]
 
 DESTINATIONS = [
-    "Library", "Cafeteria", "Engineering", "Science Center",
-    "Dorms", "Sports Field", "Albert Long Hall",
+    "Library",
+    "Cafeteria",
+    "Engineering",
+    "Science Center",
+    "Dorms",
+    "Sports Field",
+    "Albert Long Hall",
 ]
 
 ROUTE_NAMES = ["Main Road", "Scenic Path", "Shortcut via Steps"]
 
 ARCHETYPE_NAMES = [
-    "Efficient Commuter", "Explorer", "Anxious Walker",
-    "Social Navigator", "Eco-Conscious",
+    "Efficient Commuter",
+    "Explorer",
+    "Anxious Walker",
+    "Social Navigator",
+    "Eco-Conscious",
 ]
 
 # TIPI-TR archetype response profiles (10 items, 1-7 Likert)
 # Items: 1=E+, 2=A+, 3=C+, 4=N+, 5=O+, 6=E-, 7=A-, 8=C-, 9=N-, 10=O-
 ARCHETYPE_TIPI_MEANS: dict[str, list[float]] = {
     "Efficient Commuter": [4.0, 5.0, 6.5, 2.5, 3.5, 3.5, 2.5, 1.5, 5.5, 4.5],
-    "Explorer":           [6.0, 5.0, 4.5, 3.0, 6.5, 2.0, 2.5, 3.5, 5.0, 1.5],
-    "Anxious Walker":     [3.0, 5.5, 5.0, 6.0, 4.0, 5.0, 2.0, 3.0, 2.0, 4.0],
-    "Social Navigator":   [6.5, 6.0, 4.0, 3.5, 5.5, 1.5, 1.5, 4.0, 4.5, 2.5],
-    "Eco-Conscious":      [4.5, 6.5, 5.5, 3.0, 5.5, 3.5, 1.5, 2.5, 5.0, 2.5],
+    "Explorer": [6.0, 5.0, 4.5, 3.0, 6.5, 2.0, 2.5, 3.5, 5.0, 1.5],
+    "Anxious Walker": [3.0, 5.5, 5.0, 6.0, 4.0, 5.0, 2.0, 3.0, 2.0, 4.0],
+    "Social Navigator": [6.5, 6.0, 4.0, 3.5, 5.5, 1.5, 1.5, 4.0, 4.5, 2.5],
+    "Eco-Conscious": [4.5, 6.5, 5.5, 3.0, 5.5, 3.5, 1.5, 2.5, 5.0, 2.5],
 }
 
 # Mobility items archetype means (5 items, 1-7)
 ARCHETYPE_MOBILITY_MEANS: dict[str, list[float]] = {
     "Efficient Commuter": [6.5, 2.0, 2.0, 5.5, 3.0],
-    "Explorer":           [3.0, 6.5, 5.5, 3.0, 4.0],
-    "Anxious Walker":     [5.0, 2.5, 2.0, 6.5, 5.5],
-    "Social Navigator":   [4.0, 5.0, 4.5, 4.0, 4.5],
-    "Eco-Conscious":      [4.5, 4.0, 3.5, 4.0, 6.5],
+    "Explorer": [3.0, 6.5, 5.5, 3.0, 4.0],
+    "Anxious Walker": [5.0, 2.5, 2.0, 6.5, 5.5],
+    "Social Navigator": [4.0, 5.0, 4.5, 4.0, 4.5],
+    "Eco-Conscious": [4.5, 4.0, 3.5, 4.0, 6.5],
 }
 
 # Open text responses (Turkish campus complaints/feedback)

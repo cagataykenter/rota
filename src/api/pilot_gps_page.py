@@ -37,10 +37,10 @@ def page_gps_tracking() -> None:
     st.pydeck_chart(deck, use_container_width=True)
 
     st.markdown(f"""
-    **Seçiminiz:** {route['name']}
-    | Süre: {route['time_min']:.0f} dk
-    | Mesafe: {route['distance_m']:.0f} m
-    | Uyum: {route['alignment']:.0%}
+    **Seçiminiz:** {route["name"]}
+    | Süre: {route["time_min"]:.0f} dk
+    | Mesafe: {route["distance_m"]:.0f} m
+    | Uyum: {route["alignment"]:.0%}
     """)
 
     st.divider()
@@ -68,8 +68,7 @@ def page_gps_tracking() -> None:
             gps_token=gps_token,
         )
     else:
-        st.info("GPS olmadan da devam edebilirsiniz. "
-                "Sadece rota seçiminiz kaydedilecektir.")
+        st.info("GPS olmadan da devam edebilirsiniz. Sadece rota seçiminiz kaydedilecektir.")
 
     st.divider()
 

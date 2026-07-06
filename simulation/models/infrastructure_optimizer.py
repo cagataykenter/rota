@@ -84,13 +84,12 @@ class InfrastructureOptimizer:
 
         # P-median optimization
         optimized = self._p_median_greedy(
-            candidate_nodes, n_facilities,
+            candidate_nodes,
+            n_facilities,
         )
         optimized_cov = self._compute_coverage(optimized)
 
-        improvement = (
-            (optimized_cov - current_cov) / max(current_cov, 1e-6) * 100
-        )
+        improvement = (optimized_cov - current_cov) / max(current_cov, 1e-6) * 100
 
         return OptimizationResult(
             mode=mode,
@@ -102,26 +101,29 @@ class InfrastructureOptimizer:
         )
 
     def optimize_bike_stations(
-        self, existing: list[dict], n_stations: int = 8,
+        self,
+        existing: list[dict],
+        n_stations: int = 8,
     ) -> OptimizationResult:
         """Optimize bike station placement."""
         return self.optimize_facilities(existing, n_stations, "bicycle")
 
     def optimize_scooter_docks(
-        self, existing: list[dict], n_docks: int = 8,
+        self,
+        existing: list[dict],
+        n_docks: int = 8,
     ) -> OptimizationResult:
         """Optimize scooter dock placement."""
         return self.optimize_facilities(existing, n_docks, "scooter")
 
     def optimize_parking(
-        self, existing: list[dict], n_lots: int = 4,
+        self,
+        existing: list[dict],
+        n_lots: int = 4,
     ) -> OptimizationResult:
         """Optimize parking lot placement."""
         # Parking has entrance-biased demand
-        entrance_weights = np.array([
-            5.0 if z.zone_type == "entrance" else 1.0
-            for z in self.zones
-        ])
+        entrance_weights = np.array([5.0 if z.zone_type == "entrance" else 1.0 for z in self.zones])
         entrance_weights /= entrance_weights.sum()
 
         old_weights = self.demand_weights
@@ -131,7 +133,8 @@ class InfrastructureOptimizer:
         return result
 
     def evaluate_shuttle_coverage(
-        self, routes: list[dict],
+        self,
+        routes: list[dict],
     ) -> dict:
         """Assess shuttle route coverage of demand zones."""
         covered_zones = set()
@@ -139,19 +142,16 @@ class InfrastructureOptimizer:
             for stop in route.get("stops", []):
                 for i, zone in enumerate(self.zones):
                     dist = _haversine_m(
-                        stop["lat"], stop["lon"], zone.lat, zone.lon,
+                        stop["lat"],
+                        stop["lon"],
+                        zone.lat,
+                        zone.lon,
                     )
                     if dist < 200:  # within 200m of a stop
                         covered_zones.add(i)
 
-        coverage = sum(
-            self.demand_weights[i] for i in covered_zones
-        )
-        uncovered = [
-            self.zones[i].name
-            for i in range(len(self.zones))
-            if i not in covered_zones
-        ]
+        coverage = sum(self.demand_weights[i] for i in covered_zones)
+        uncovered = [self.zones[i].name for i in range(len(self.zones)) if i not in covered_zones]
 
         return {
             "coverage_pct": float(coverage * 100),
@@ -182,7 +182,9 @@ class InfrastructureOptimizer:
     # -----------------------------------------------------------------
 
     def _p_median_greedy(
-        self, candidates: list[int], p: int,
+        self,
+        candidates: list[int],
+        p: int,
     ) -> list[FacilityPlacement]:
         """Greedy p-median: pick facilities maximizing demand coverage."""
         selected: list[int] = []
@@ -205,7 +207,9 @@ class InfrastructureOptimizer:
         return self._nodes_to_placements(selected)
 
     def _marginal_coverage(
-        self, node: int, already_selected: list[int],
+        self,
+        node: int,
+        already_selected: list[int],
     ) -> float:
         """Compute marginal coverage gain from adding a facility."""
         node_data = self.graph.nodes[node]
@@ -225,7 +229,8 @@ class InfrastructureOptimizer:
                 sel_dist = _haversine_m(
                     float(sel_data.get("y", 0)),
                     float(sel_data.get("x", 0)),
-                    zone.lat, zone.lon,
+                    zone.lat,
+                    zone.lon,
                 )
                 existing_cov = max(existing_cov, max(0, 1.0 - sel_dist / 300.0))
 
@@ -236,7 +241,8 @@ class InfrastructureOptimizer:
         return score
 
     def _compute_coverage(
-        self, placements: list[FacilityPlacement],
+        self,
+        placements: list[FacilityPlacement],
     ) -> float:
         """Compute total weighted coverage of demand zones."""
         total = 0.0
@@ -250,7 +256,8 @@ class InfrastructureOptimizer:
         return total
 
     def _score_existing(
-        self, facilities: list[dict],
+        self,
+        facilities: list[dict],
     ) -> list[FacilityPlacement]:
         """Convert existing facility dicts to scored FacilityPlacements."""
         placements = []
@@ -258,8 +265,11 @@ class InfrastructureOptimizer:
             from src.agents.demand import CampusZone
 
             zone = CampusZone(
-                name=f["name"], lat=f["lat"], lon=f["lon"],
-                zone_type="infra", capacity=f.get("capacity", 0),
+                name=f["name"],
+                lat=f["lat"],
+                lon=f["lon"],
+                zone_type="infra",
+                capacity=f.get("capacity", 0),
             )
             node_id = snap_zone_to_node(zone, self.graph)
 
@@ -270,18 +280,21 @@ class InfrastructureOptimizer:
                 if dist < 300:
                     demand += self.demand_weights[i]
 
-            placements.append(FacilityPlacement(
-                name=f["name"],
-                lat=f["lat"],
-                lon=f["lon"],
-                node_id=node_id,
-                capacity=f.get("capacity", 0),
-                demand_score=demand,
-            ))
+            placements.append(
+                FacilityPlacement(
+                    name=f["name"],
+                    lat=f["lat"],
+                    lon=f["lon"],
+                    node_id=node_id,
+                    capacity=f.get("capacity", 0),
+                    demand_score=demand,
+                )
+            )
         return placements
 
     def _nodes_to_placements(
-        self, nodes: list[int],
+        self,
+        nodes: list[int],
     ) -> list[FacilityPlacement]:
         """Convert graph nodes to FacilityPlacements."""
         placements = []
@@ -296,12 +309,14 @@ class InfrastructureOptimizer:
                 if dist < 300:
                     demand += self.demand_weights[j]
 
-            placements.append(FacilityPlacement(
-                name=f"Optimized-{i + 1}",
-                lat=lat,
-                lon=lon,
-                node_id=node,
-                capacity=20,
-                demand_score=demand,
-            ))
+            placements.append(
+                FacilityPlacement(
+                    name=f"Optimized-{i + 1}",
+                    lat=lat,
+                    lon=lon,
+                    node_id=node,
+                    capacity=20,
+                    demand_score=demand,
+                )
+            )
         return placements

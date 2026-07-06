@@ -72,19 +72,35 @@ class TestPersonaProfile:
 
 class TestDeriveWeights:
     def test_weights_sum_to_one(
-        self, anxious_persona, adventurous_persona,
-        conscientious_persona, balanced_persona,
+        self,
+        anxious_persona,
+        adventurous_persona,
+        conscientious_persona,
+        balanced_persona,
     ) -> None:
-        for persona in [anxious_persona, adventurous_persona, conscientious_persona, balanced_persona]:
+        for persona in [
+            anxious_persona,
+            adventurous_persona,
+            conscientious_persona,
+            balanced_persona,
+        ]:
             weights = derive_weights(persona)
             total = sum(weights.as_array())
             assert total == pytest.approx(1.0, abs=1e-6)
 
     def test_all_weights_positive(
-        self, anxious_persona, adventurous_persona,
-        conscientious_persona, balanced_persona,
+        self,
+        anxious_persona,
+        adventurous_persona,
+        conscientious_persona,
+        balanced_persona,
     ) -> None:
-        for persona in [anxious_persona, adventurous_persona, conscientious_persona, balanced_persona]:
+        for persona in [
+            anxious_persona,
+            adventurous_persona,
+            conscientious_persona,
+            balanced_persona,
+        ]:
             weights = derive_weights(persona)
             assert all(w > 0 for w in weights.as_array())
 
@@ -107,7 +123,9 @@ class TestDeriveWeights:
         assert weights.w_carbon > derive_weights(anxious_persona).w_carbon
 
     def test_different_personas_produce_different_weights(
-        self, anxious_persona, adventurous_persona,
+        self,
+        anxious_persona,
+        adventurous_persona,
     ) -> None:
         w1 = derive_weights(anxious_persona)
         w2 = derive_weights(adventurous_persona)
@@ -202,8 +220,14 @@ class TestGenerateSyntheticPersonas:
     def test_all_values_in_range(self) -> None:
         personas = generate_synthetic_personas(1000, rng=np.random.default_rng(42))
         for p in personas:
-            for name in ("openness", "conscientiousness", "extraversion",
-                         "agreeableness", "neuroticism", "sensation_seeking"):
+            for name in (
+                "openness",
+                "conscientiousness",
+                "extraversion",
+                "agreeableness",
+                "neuroticism",
+                "sensation_seeking",
+            ):
                 assert 0.0 <= getattr(p, name) <= 1.0
 
     def test_reproducible_with_seed(self) -> None:
@@ -227,19 +251,24 @@ class TestTurkishNormsAndCorrelations:
 
     def test_turkish_norms_uses_correct_means(self) -> None:
         personas = generate_synthetic_personas(
-            5000, rng=np.random.default_rng(42), norms="turkish",
+            5000,
+            rng=np.random.default_rng(42),
+            norms="turkish",
         )
         vecs = np.array([p.vector for p in personas])
         # Sample means should be close to Turkish norms
         for i in range(6):
             assert vecs[:, i].mean() == pytest.approx(
-                TURKISH_NORMS_MEANS[i], abs=0.03,
+                TURKISH_NORMS_MEANS[i],
+                abs=0.03,
             )
 
     def test_western_norms_backward_compatible(self) -> None:
         p1 = generate_synthetic_personas(10, rng=np.random.default_rng(42))
         p2 = generate_synthetic_personas(
-            10, rng=np.random.default_rng(42), norms="western",
+            10,
+            rng=np.random.default_rng(42),
+            norms="western",
         )
         for a, b in zip(p1, p2, strict=False):
             np.testing.assert_array_equal(a.vector, b.vector)
@@ -247,7 +276,9 @@ class TestTurkishNormsAndCorrelations:
     def test_correlated_n_e_negative(self) -> None:
         """N and E should be negatively correlated (r ~ -0.35)."""
         personas = generate_synthetic_personas(
-            10_000, rng=np.random.default_rng(42), norms="turkish",
+            10_000,
+            rng=np.random.default_rng(42),
+            norms="turkish",
         )
         vecs = np.array([p.vector for p in personas])
         r = np.corrcoef(vecs[:, 4], vecs[:, 2])[0, 1]  # N=4, E=2
@@ -256,7 +287,9 @@ class TestTurkishNormsAndCorrelations:
     def test_correlated_a_c_positive(self) -> None:
         """A and C should be positively correlated (r ~ 0.25)."""
         personas = generate_synthetic_personas(
-            10_000, rng=np.random.default_rng(42), norms="turkish",
+            10_000,
+            rng=np.random.default_rng(42),
+            norms="turkish",
         )
         vecs = np.array([p.vector for p in personas])
         r = np.corrcoef(vecs[:, 3], vecs[:, 1])[0, 1]  # A=3, C=1
@@ -265,7 +298,9 @@ class TestTurkishNormsAndCorrelations:
     def test_correlated_o_ss_positive(self) -> None:
         """O and SS should be positively correlated (r ~ 0.30)."""
         personas = generate_synthetic_personas(
-            10_000, rng=np.random.default_rng(42), norms="turkish",
+            10_000,
+            rng=np.random.default_rng(42),
+            norms="turkish",
         )
         vecs = np.array([p.vector for p in personas])
         r = np.corrcoef(vecs[:, 0], vecs[:, 5])[0, 1]  # O=0, SS=5
@@ -275,19 +310,27 @@ class TestTurkishNormsAndCorrelations:
         """Passing explicit correlations should work."""
         eye = np.eye(6)  # no correlations
         personas = generate_synthetic_personas(
-            100, rng=np.random.default_rng(42),
-            norms="turkish", correlations=eye,
+            100,
+            rng=np.random.default_rng(42),
+            norms="turkish",
+            correlations=eye,
         )
         assert len(personas) == 100
 
     def test_all_turkish_values_in_range(self) -> None:
         personas = generate_synthetic_personas(
-            5000, rng=np.random.default_rng(42), norms="turkish",
+            5000,
+            rng=np.random.default_rng(42),
+            norms="turkish",
         )
         for p in personas:
             for name in (
-                "openness", "conscientiousness", "extraversion",
-                "agreeableness", "neuroticism", "sensation_seeking",
+                "openness",
+                "conscientiousness",
+                "extraversion",
+                "agreeableness",
+                "neuroticism",
+                "sensation_seeking",
             ):
                 assert 0.0 <= getattr(p, name) <= 1.0
 
@@ -303,12 +346,14 @@ class TestTurkishNormsAndCorrelations:
 
     def test_trait_correlations_symmetric(self) -> None:
         np.testing.assert_array_almost_equal(
-            _TRAIT_CORRELATIONS, _TRAIT_CORRELATIONS.T,
+            _TRAIT_CORRELATIONS,
+            _TRAIT_CORRELATIONS.T,
         )
 
     def test_trait_correlations_diagonal_ones(self) -> None:
         np.testing.assert_array_almost_equal(
-            np.diag(_TRAIT_CORRELATIONS), np.ones(6),
+            np.diag(_TRAIT_CORRELATIONS),
+            np.ones(6),
         )
 
 
@@ -323,7 +368,9 @@ class TestBootstrapFromField:
             "p2,control,Anxious Walker,0.3,0.7,0.5,0.8,0.4,0.2\n"
         )
         personas = bootstrap_personas_from_field(
-            50, field_data_path=csv, rng=np.random.default_rng(42),
+            50,
+            field_data_path=csv,
+            rng=np.random.default_rng(42),
         )
         assert len(personas) == 50
 
@@ -336,12 +383,18 @@ class TestBootstrapFromField:
             "p3,persona,Eco-Conscious,0.6,0.8,0.6,0.4,0.6,0.4\n"
         )
         personas = bootstrap_personas_from_field(
-            100, field_data_path=csv, rng=np.random.default_rng(42),
+            100,
+            field_data_path=csv,
+            rng=np.random.default_rng(42),
         )
         for p in personas:
             for name in (
-                "openness", "conscientiousness", "extraversion",
-                "agreeableness", "neuroticism", "sensation_seeking",
+                "openness",
+                "conscientiousness",
+                "extraversion",
+                "agreeableness",
+                "neuroticism",
+                "sensation_seeking",
             ):
                 assert 0.0 <= getattr(p, name) <= 1.0
 
@@ -352,8 +405,10 @@ class TestBootstrapFromField:
             "p1,persona,Explorer,0.5,0.6,0.7,0.3,0.8,0.7\n"
         )
         personas = bootstrap_personas_from_field(
-            10, field_data_path=csv,
-            rng=np.random.default_rng(42), noise_sigma=0.0,
+            10,
+            field_data_path=csv,
+            rng=np.random.default_rng(42),
+            noise_sigma=0.0,
         )
         # All should be identical (only 1 source row, no noise)
         for p in personas:

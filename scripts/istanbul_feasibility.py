@@ -223,6 +223,7 @@ def build_istanbul_graph() -> nx.MultiDiGraph:
 # Route diversity computation
 # ---------------------------------------------------------------------------
 
+
 def _simplify_graph(graph: nx.MultiDiGraph) -> nx.DiGraph:
     """Convert MultiDiGraph to DiGraph, keeping min-length edge per pair."""
     simple = nx.DiGraph()
@@ -255,7 +256,10 @@ def compute_route_diversity(
 
         try:
             path = nx.shortest_path(
-                simple, origin, destination, weight=weight_fn,
+                simple,
+                origin,
+                destination,
+                weight=weight_fn,
             )
             route_choices.append(tuple(path))
         except (nx.NetworkXNoPath, nx.NodeNotFound):
@@ -291,6 +295,7 @@ def compute_route_diversity(
 # Figures
 # ---------------------------------------------------------------------------
 
+
 def figure_7_3_1(campus_div: dict, istanbul_div: dict) -> None:
     """Figure 7.3.1: Side-by-side route diversity comparison."""
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -314,8 +319,12 @@ def figure_7_3_1(campus_div: dict, istanbul_div: dict) -> None:
 
     for ax, label, cv, iv in zip(axes, labels, campus_vals, istanbul_vals, strict=False):
         bars = ax.bar(
-            ["Campus", "Istanbul"], [cv, iv],
-            color=colors, alpha=0.8, edgecolor="white", linewidth=0.5,
+            ["Campus", "Istanbul"],
+            [cv, iv],
+            color=colors,
+            alpha=0.8,
+            edgecolor="white",
+            linewidth=0.5,
         )
         ax.set_title(label, fontsize=13, fontweight="bold")
         ax.grid(True, alpha=0.2, axis="y")
@@ -325,12 +334,16 @@ def figure_7_3_1(campus_div: dict, istanbul_div: dict) -> None:
                 bar.get_x() + bar.get_width() / 2,
                 bar.get_height() + 0.02 * max(cv, iv, 0.1),
                 f"{val:.2f}" if isinstance(val, float) else str(val),
-                ha="center", fontsize=11, fontweight="bold",
+                ha="center",
+                fontsize=11,
+                fontweight="bold",
             )
 
     fig.suptitle(
         "Route Diversity: Campus vs Istanbul Corridor",
-        fontsize=15, fontweight="bold", y=1.02,
+        fontsize=15,
+        fontweight="bold",
+        y=1.02,
     )
     plt.tight_layout()
     out = FIGURES_DIR / "fig_7_3_1_diversity_comparison.png"
@@ -358,12 +371,20 @@ def figure_7_3_2(
     fig.patch.set_facecolor("white")
 
     ax.bar(
-        x - width / 2, campus_h, width,
-        label="Campus (Bogazici)", color="#3498db", alpha=0.85,
+        x - width / 2,
+        campus_h,
+        width,
+        label="Campus (Bogazici)",
+        color="#3498db",
+        alpha=0.85,
     )
     ax.bar(
-        x + width / 2, istanbul_h, width,
-        label="Istanbul (Kadikoy-Maslak)", color="#e74c3c", alpha=0.85,
+        x + width / 2,
+        istanbul_h,
+        width,
+        label="Istanbul (Kadikoy-Maslak)",
+        color="#e74c3c",
+        alpha=0.85,
     )
 
     short_labels = [c.replace("The ", "") for c in clusters]
@@ -372,7 +393,8 @@ def figure_7_3_2(
     ax.set_ylabel("Shannon Diversity Index (H)", fontsize=12)
     ax.set_title(
         "Route Diversity by Persona Archetype",
-        fontsize=14, fontweight="bold",
+        fontsize=14,
+        fontweight="bold",
     )
     ax.legend(fontsize=11)
     ax.grid(True, alpha=0.2, axis="y")
@@ -388,6 +410,7 @@ def figure_7_3_2(
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     print("=" * 70)
@@ -414,6 +437,7 @@ def main() -> None:
 
     # Archetype classification for per-cluster analysis
     from src.core.classifier import PersonaClassifier
+
     classifier = PersonaClassifier.default()
     classified = {p: classifier.classify(p).archetype.name for p in personas}
 
@@ -458,7 +482,9 @@ def main() -> None:
             total_unique += div["n_unique_routes"]
             total_considered += div["n_routes_considered"]
             all_shannon.append(div["shannon_diversity"])
-            print(f"      {label}: {div['n_unique_routes']} unique routes, H={div['shannon_diversity']:.3f}")
+            print(
+                f"      {label}: {div['n_unique_routes']} unique routes, H={div['shannon_diversity']:.3f}"
+            )
         avg_h = np.mean(all_shannon) if all_shannon else 0.0
         return {
             "n_routes_considered": total_considered,
@@ -469,21 +495,31 @@ def main() -> None:
 
     print("  Istanbul OD pairs:")
     ist_overall = aggregate_diversity(ist_graph, personas, ist_od_pairs)
-    print(f"    Total unique: {ist_overall['n_unique_routes']}, Avg H: {ist_overall['shannon_diversity']:.3f}")
+    print(
+        f"    Total unique: {ist_overall['n_unique_routes']}, Avg H: {ist_overall['shannon_diversity']:.3f}"
+    )
 
     print("\n  Campus OD pairs:")
     campus_overall = aggregate_diversity(campus_graph, personas, campus_od_pairs)
-    print(f"    Total unique: {campus_overall['n_unique_routes']}, Avg H: {campus_overall['shannon_diversity']:.3f}")
+    print(
+        f"    Total unique: {campus_overall['n_unique_routes']}, Avg H: {campus_overall['shannon_diversity']:.3f}"
+    )
 
     # Per-cluster diversity (primary OD pair only for speed)
     ist_cluster_div = {}
     campus_cluster_div = {}
     for arch_name, arch_personas in archetype_groups.items():
         ist_cluster_div[arch_name] = compute_route_diversity(
-            ist_graph, arch_personas, "KD01", "MC05",
+            ist_graph,
+            arch_personas,
+            "KD01",
+            "MC05",
         )
         campus_cluster_div[arch_name] = compute_route_diversity(
-            campus_graph, arch_personas, campus_nodes[0], campus_nodes[-1],
+            campus_graph,
+            arch_personas,
+            campus_nodes[0],
+            campus_nodes[-1],
         )
 
     # 5. Generate figures

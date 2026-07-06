@@ -17,11 +17,10 @@ import networkx as nx
 import numpy as np
 from scipy import stats
 
-from src.core.graph import load_campus_graph
-from src.core.multimodal_graph import load_infrastructure
-from src.core.persona import PersonaProfile, generate_synthetic_personas
 from simulation.models.campus_model import CampusModel
 from simulation.models.multimodal_campus_model import MultiModalCampusModel
+from src.core.multimodal_graph import load_infrastructure
+from src.core.persona import PersonaProfile, generate_synthetic_personas
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("simulation/output")
@@ -81,21 +80,26 @@ def run_paired_experiment(
 
         # Condition A: Walk-only
         res_walk = _run_walk_only(
-            walk_graph, personas, trips_per_agent, seed, run_id,
+            walk_graph,
+            personas,
+            trips_per_agent,
+            seed,
+            run_id,
         )
         results.append(res_walk)
 
         # Condition B: Multi-modal
         res_mm = _run_multimodal(
-            walk_graph, personas, infrastructure, trips_per_agent,
-            seed, run_id,
+            walk_graph,
+            personas,
+            infrastructure,
+            trips_per_agent,
+            seed,
+            run_id,
         )
         results.append(res_mm)
 
-        print(
-            f"  Walk:  align={res_walk.avg_alignment:.4f}  "
-            f"time={res_walk.avg_time_s:.0f}s"
-        )
+        print(f"  Walk:  align={res_walk.avg_alignment:.4f}  time={res_walk.avg_time_s:.0f}s")
         print(
             f"  MM:    align={res_mm.avg_alignment:.4f}  "
             f"time={res_mm.avg_time_s:.0f}s  "
@@ -115,7 +119,8 @@ def _run_walk_only(
     """Run walk-only baseline."""
     start = time_mod.monotonic()
     model = CampusModel(
-        graph, personas,
+        graph,
+        personas,
         trips_per_agent=trips_per_agent,
         use_persona_routing=True,
         seed=seed,
@@ -153,7 +158,8 @@ def _run_multimodal(
     """Run multi-modal with persona mode preferences."""
     start = time_mod.monotonic()
     model = MultiModalCampusModel(
-        walk_graph, personas,
+        walk_graph,
+        personas,
         infrastructure=infrastructure,
         trips_per_agent=trips_per_agent,
         seed=seed,
@@ -229,7 +235,9 @@ def analyze_results(
 
 
 def _paired_test(
-    a: np.ndarray, b: np.ndarray, label: str,
+    a: np.ndarray,
+    b: np.ndarray,
+    label: str,
 ) -> dict[str, float]:
     """Run paired t-test and compute Cohen's d."""
     diff = b - a
@@ -278,17 +286,17 @@ def print_summary(analysis: dict) -> None:
 
     for metric in ("avg_alignment", "avg_time_s", "avg_distance_m"):
         d = analysis[metric]
-        sig = "***" if d["p_value"] < 0.001 else (
-            "**" if d["p_value"] < 0.01 else (
-                "*" if d["p_value"] < 0.05 else "ns"
-            )
+        sig = (
+            "***"
+            if d["p_value"] < 0.001
+            else ("**" if d["p_value"] < 0.01 else ("*" if d["p_value"] < 0.05 else "ns"))
         )
         print(
             f"  {metric:<20s}  Walk={d['walk_mean']:.4f}  "
             f"MM={d['mm_mean']:.4f}  d={d['cohens_d']:+.3f}  {sig}"
         )
 
-    print(f"\nMode Split (multi-modal):")
+    print("\nMode Split (multi-modal):")
     for mode, pct in analysis["avg_mode_split"].items():
         print(f"  {mode:<12s}: {pct:.1%}")
 
@@ -310,14 +318,25 @@ def save_results(
     # CSV
     csv_path = output_dir / "multimodal_mesa_results.csv"
     with open(csv_path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=[
-            "condition", "run_id", "seed", "n_agents",
-            "completed_trips", "total_trips",
-            "avg_time_s", "avg_distance_m",
-            "avg_alignment", "std_alignment",
-            "avg_co2_g", "avg_transfers",
-            "mode_split", "elapsed_s",
-        ])
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "condition",
+                "run_id",
+                "seed",
+                "n_agents",
+                "completed_trips",
+                "total_trips",
+                "avg_time_s",
+                "avg_distance_m",
+                "avg_alignment",
+                "std_alignment",
+                "avg_co2_g",
+                "avg_transfers",
+                "mode_split",
+                "elapsed_s",
+            ],
+        )
         writer.writeheader()
         for r in results:
             row = asdict(r)

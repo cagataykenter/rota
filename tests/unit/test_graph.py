@@ -22,6 +22,7 @@ from src.core.graph import (
 
 # --- CampusConfig tests ---
 
+
 class TestCampusConfig:
     def test_bogazici_config_exists(self) -> None:
         assert BOGAZICI.name == "Bogazici University"
@@ -53,6 +54,7 @@ class TestCampusConfig:
 
 # --- Helper: create a small test graph ---
 
+
 def _make_test_graph() -> nx.MultiDiGraph:
     """Create a minimal campus-like graph for testing."""
     G = nx.MultiDiGraph()
@@ -76,6 +78,7 @@ def _make_test_graph() -> nx.MultiDiGraph:
 
 
 # --- Grade impedance tests ---
+
 
 class TestGradeImpedance:
     def test_flat_edge_normal_time(self) -> None:
@@ -126,6 +129,7 @@ class TestGradeImpedance:
 
 # --- Surface annotation tests ---
 
+
 class TestAnnotateSurface:
     def test_steps_marked(self) -> None:
         G = _make_test_graph()
@@ -153,6 +157,7 @@ class TestAnnotateSurface:
 
 # --- Scenic score tests ---
 
+
 class TestScenicScores:
     def test_footway_higher_than_residential(self) -> None:
         G = _make_test_graph()
@@ -175,6 +180,7 @@ class TestScenicScores:
 
 # --- Graph summary tests ---
 
+
 class TestGraphSummary:
     def test_summary_fields(self) -> None:
         G = _make_test_graph()
@@ -193,6 +199,7 @@ class TestGraphSummary:
 
 
 # --- Crowding annotation tests ---
+
 
 class TestCrowdingAnnotation:
     def test_primary_road_has_high_crowding(self) -> None:
@@ -229,6 +236,7 @@ class TestCrowdingAnnotation:
 
 # --- Weather exposure tests ---
 
+
 class TestWeatherExposure:
     def test_covered_path_low_exposure(self) -> None:
         G = nx.MultiDiGraph()
@@ -254,6 +262,7 @@ class TestWeatherExposure:
 
 
 # --- Safety lighting tests ---
+
 
 class TestSafetyLighting:
     def test_lit_path_high_score(self) -> None:
@@ -289,6 +298,7 @@ class TestSafetyLighting:
 
 
 # --- Graph loading tests ---
+
 
 class TestLoadCampusGraph:
     def test_loads_with_correct_types(self) -> None:

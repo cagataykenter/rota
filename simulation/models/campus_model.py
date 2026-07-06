@@ -24,6 +24,7 @@ from src.routing.pathfinding import (
 # Student agent
 # ---------------------------------------------------------------------------
 
+
 class StudentAgent(mesa.Agent):
     """A student agent with a persona profile that routes on campus."""
 
@@ -84,9 +85,7 @@ class StudentAgent(mesa.Agent):
             self.completed_routes.append(route)
             self.total_walk_time += route.total_walk_time_s
             self.total_distance += route.total_length_m
-            self.alignment_scores.append(
-                1.0 - route.persona_cost
-            )
+            self.alignment_scores.append(1.0 - route.persona_cost)
 
         self.current_trip_idx += 1
 
@@ -94,6 +93,7 @@ class StudentAgent(mesa.Agent):
 # ---------------------------------------------------------------------------
 # Campus model
 # ---------------------------------------------------------------------------
+
 
 class CampusModel(mesa.Model):
     """Agent-based campus simulation model.
@@ -120,8 +120,10 @@ class CampusModel(mesa.Model):
         # Generate trips
         rng = np.random.default_rng(seed)
         all_trips = generate_daily_trips(
-            graph, n_agents=len(personas),
-            trips_per_agent=trips_per_agent, rng=rng,
+            graph,
+            n_agents=len(personas),
+            trips_per_agent=trips_per_agent,
+            rng=rng,
         )
 
         # Group trips by agent_id
@@ -199,6 +201,7 @@ class CampusModel(mesa.Model):
 # ---------------------------------------------------------------------------
 # Data collector helpers
 # ---------------------------------------------------------------------------
+
 
 def _count_active(model: CampusModel) -> int:
     return sum(1 for a in model.agents if a.active)

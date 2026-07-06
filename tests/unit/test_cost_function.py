@@ -16,9 +16,14 @@ from src.core.persona import MobilityWeights
 # --- Test-local routes (not shared across files) ---
 
 ECO_ROUTE = RouteAttributes(
-    travel_time=0.6, scenic_score=0.6,
-    elevation_gain=0.4, reliability=0.6, carbon_emission=0.05,
-    crowding_level=0.4, weather_exposure=0.6, safety_lighting=0.5,
+    travel_time=0.6,
+    scenic_score=0.6,
+    elevation_gain=0.4,
+    reliability=0.6,
+    carbon_emission=0.05,
+    crowding_level=0.4,
+    weather_exposure=0.6,
+    safety_lighting=0.5,
 )
 
 
@@ -85,15 +90,21 @@ class TestComputeRouteCost:
         assert component_sum == pytest.approx(cost.total, abs=1e-6)
 
     def test_anxious_prefers_fast_route(
-        self, fast_ugly_route, slow_scenic_route, anxious_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        anxious_persona,
     ) -> None:
         fast_cost = compute_route_cost(fast_ugly_route, anxious_persona)
         slow_cost = compute_route_cost(slow_scenic_route, anxious_persona)
         assert fast_cost.total < slow_cost.total
 
     def test_adventurous_prefers_scenic_route(
-        self, fast_ugly_route, slow_scenic_route,
-        anxious_persona, adventurous_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        anxious_persona,
+        adventurous_persona,
     ) -> None:
         fast_cost_adv = compute_route_cost(fast_ugly_route, adventurous_persona)
         slow_cost_adv = compute_route_cost(slow_scenic_route, adventurous_persona)
@@ -109,7 +120,10 @@ class TestComputeRouteCost:
         assert cost.total == pytest.approx(fast_ugly_route.travel_time)
 
     def test_different_personas_produce_different_costs(
-        self, fast_ugly_route, anxious_persona, adventurous_persona,
+        self,
+        fast_ugly_route,
+        anxious_persona,
+        adventurous_persona,
     ) -> None:
         cost1 = compute_route_cost(fast_ugly_route, anxious_persona)
         cost2 = compute_route_cost(fast_ugly_route, adventurous_persona)
@@ -131,7 +145,10 @@ class TestAlignmentScore:
         assert score == pytest.approx(1.0, abs=1e-6)
 
     def test_higher_alignment_for_matching_persona(
-        self, fast_ugly_route, slow_scenic_route, anxious_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        anxious_persona,
     ) -> None:
         fast_align = compute_alignment_score(fast_ugly_route, anxious_persona)
         slow_align = compute_alignment_score(slow_scenic_route, anxious_persona)
@@ -140,7 +157,11 @@ class TestAlignmentScore:
 
 class TestRankRoutes:
     def test_ranking_order(
-        self, fast_ugly_route, slow_scenic_route, balanced_route, balanced_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        balanced_route,
+        balanced_persona,
     ) -> None:
         routes = [fast_ugly_route, slow_scenic_route, balanced_route, ECO_ROUTE]
         ranked = rank_routes(routes, balanced_persona)
@@ -148,7 +169,10 @@ class TestRankRoutes:
         assert costs == sorted(costs)
 
     def test_ranking_preserves_indices(
-        self, fast_ugly_route, slow_scenic_route, balanced_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        balanced_persona,
     ) -> None:
         routes = [fast_ugly_route, slow_scenic_route]
         ranked = rank_routes(routes, balanced_persona)
@@ -156,14 +180,20 @@ class TestRankRoutes:
         assert indices == {0, 1}
 
     def test_ranking_returns_all_routes(
-        self, fast_ugly_route, slow_scenic_route, balanced_persona,
+        self,
+        fast_ugly_route,
+        slow_scenic_route,
+        balanced_persona,
     ) -> None:
         routes = [fast_ugly_route, slow_scenic_route, ECO_ROUTE]
         ranked = rank_routes(routes, balanced_persona)
         assert len(ranked) == 3
 
     def test_anxious_ranks_fast_first(
-        self, slow_scenic_route, fast_ugly_route, anxious_persona,
+        self,
+        slow_scenic_route,
+        fast_ugly_route,
+        anxious_persona,
     ) -> None:
         routes = [slow_scenic_route, fast_ugly_route]
         ranked = rank_routes(routes, anxious_persona)

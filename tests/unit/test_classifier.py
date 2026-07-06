@@ -21,6 +21,7 @@ from src.core.persona import NUM_TRAITS, PersonaProfile, generate_synthetic_pers
 # Archetype definitions
 # ---------------------------------------------------------------------------
 
+
 class TestArchetypes:
     def test_five_default_archetypes(self) -> None:
         assert len(DEFAULT_ARCHETYPES) == NUM_ARCHETYPES
@@ -52,6 +53,7 @@ class TestArchetypes:
 # ---------------------------------------------------------------------------
 # Default classifier (centroid-based)
 # ---------------------------------------------------------------------------
+
 
 class TestDefaultClassifier:
     def setup_method(self) -> None:
@@ -109,6 +111,7 @@ class TestDefaultClassifier:
 # Fitted classifier (K-means)
 # ---------------------------------------------------------------------------
 
+
 class TestFittedClassifier:
     def test_fit_from_profiles(self) -> None:
         profiles = generate_synthetic_personas(200, rng=np.random.default_rng(42))
@@ -156,6 +159,7 @@ class TestFittedClassifier:
 # ---------------------------------------------------------------------------
 # Confidence function
 # ---------------------------------------------------------------------------
+
 
 class TestConfidence:
     def test_zero_distance_gives_max_confidence(self) -> None:

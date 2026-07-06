@@ -52,8 +52,12 @@ def suggest_routes(req: RouteRequest) -> RouteResponse:
     )
 
     results = find_top_k_paths(
-        graph, req.origin_node, req.destination_node, persona,
-        k=req.k, graph_stats=graph_stats,
+        graph,
+        req.origin_node,
+        req.destination_node,
+        persona,
+        k=req.k,
+        graph_stats=graph_stats,
     )
 
     if not results:

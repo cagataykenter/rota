@@ -31,9 +31,9 @@ COL_AFFILIATION = 2
 COL_WALKS = 3
 COL_CAMPUS = 4
 COL_CONTACT = 5
-COL_TIPI_START = 6   # items 1-10 (cols 6-15)
-COL_SS_START = 16     # 2 sensation seeking items (cols 16-17)
-COL_MODE_START = 18   # 4 mode prefs: walk, shuttle, bike, scooter (cols 18-21)
+COL_TIPI_START = 6  # items 1-10 (cols 6-15)
+COL_SS_START = 16  # 2 sensation seeking items (cols 16-17)
+COL_MODE_START = 18  # 4 mode prefs: walk, shuttle, bike, scooter (cols 18-21)
 
 WALKS_MAP = {
     "Hiç yürümüyorum / Never": 0,
@@ -127,33 +127,35 @@ def analyze(csv_path: Path) -> None:
         # Eligibility: affiliated + walks 3+/week
         eligible = walks >= 3
 
-        participants.append({
-            "id": idx,
-            "contact": contact,
-            "campus": campus,
-            "walks": walks,
-            "eligible": eligible,
-            "O": ocean["openness"],
-            "C": ocean["conscientiousness"],
-            "E": ocean["extraversion"],
-            "A": ocean["agreeableness"],
-            "N": ocean["neuroticism"],
-            "SS": ss,
-            "mode_walk": mode_walk,
-            "mode_shuttle": mode_shuttle,
-            "mode_bike": mode_bike,
-            "mode_scooter": mode_scooter,
-        })
+        participants.append(
+            {
+                "id": idx,
+                "contact": contact,
+                "campus": campus,
+                "walks": walks,
+                "eligible": eligible,
+                "O": ocean["openness"],
+                "C": ocean["conscientiousness"],
+                "E": ocean["extraversion"],
+                "A": ocean["agreeableness"],
+                "N": ocean["neuroticism"],
+                "SS": ss,
+                "mode_walk": mode_walk,
+                "mode_shuttle": mode_shuttle,
+                "mode_bike": mode_bike,
+                "mode_scooter": mode_scooter,
+            }
+        )
 
     # --- Eligibility ---
     eligible = [p for p in participants if p["eligible"]]
     ineligible = [p for p in participants if not p["eligible"]]
 
-    print(f"ELIGIBILITY (walks >= 3/week)")
+    print("ELIGIBILITY (walks >= 3/week)")
     print(f"  Eligible:   {len(eligible)}/{n_total}")
     print(f"  Ineligible: {len(ineligible)}/{n_total}")
     if ineligible:
-        print(f"  Screened out (1-2 walks/week):")
+        print("  Screened out (1-2 walks/week):")
         for p in ineligible:
             print(f"    #{p['id']} — {p['contact'][:30]}")
     print()
@@ -163,16 +165,19 @@ def analyze(csv_path: Path) -> None:
     for p in participants:
         c = p["campus"]
         short = (
-            "South" if "Güney" in c or "South" in c
-            else "North" if "Kuzey" in c or "North" in c
-            else "Multiple" if "Birden" in c or "Multiple" in c
+            "South"
+            if "Güney" in c or "South" in c
+            else "North"
+            if "Kuzey" in c or "North" in c
+            else "Multiple"
+            if "Birden" in c or "Multiple" in c
             else c[:20]
         )
         campuses[short] = campuses.get(short, 0) + 1
 
     print("CAMPUS DISTRIBUTION")
     for campus, count in sorted(campuses.items(), key=lambda x: -x[1]):
-        print(f"  {campus:12s}: {count:3d} ({count/n_total*100:.0f}%)")
+        print(f"  {campus:12s}: {count:3d} ({count / n_total * 100:.0f}%)")
     print()
 
     # --- OCEAN + SS descriptive stats ---
@@ -188,7 +193,7 @@ def analyze(csv_path: Path) -> None:
 
     print("TRAIT SCORES (0-1 scale, all respondents)")
     print(f"  {'Trait':<22s} {'Mean':>6s} {'SD':>6s} {'Min':>6s} {'Max':>6s}")
-    print(f"  {'-'*46}")
+    print(f"  {'-' * 46}")
 
     trait_arrays = {}
     for t in traits:
@@ -213,17 +218,13 @@ def analyze(csv_path: Path) -> None:
 
     print("COMPARISON WITH TURKISH NORMS (Atak 2013)")
     print(f"  {'Trait':<22s} {'Sample':>7s} {'Norm':>7s} {'Diff':>7s}")
-    print(f"  {'-'*46}")
+    print(f"  {'-' * 46}")
     for t in traits:
         sample_mean = trait_arrays[t].mean()
         norm_mean, _ = turkish_norms[t]
         diff = sample_mean - norm_mean
         marker = " *" if abs(diff) > 0.08 else ""
-        print(
-            f"  {trait_names[t]:<22s} "
-            f"{sample_mean:7.3f} {norm_mean:7.3f} "
-            f"{diff:+7.3f}{marker}"
-        )
+        print(f"  {trait_names[t]:<22s} {sample_mean:7.3f} {norm_mean:7.3f} {diff:+7.3f}{marker}")
     print("  (* = >0.08 deviation from norm)\n")
 
     # --- Classify archetypes ---
@@ -253,7 +254,7 @@ def analyze(csv_path: Path) -> None:
     print("ARCHETYPE DISTRIBUTION")
     for arch, count in sorted(archetype_counts.items(), key=lambda x: -x[1]):
         tr_name = ARCHETYPE_TR.get(arch, arch)
-        print(f"  {arch:12s} ({tr_name:10s}): {count:3d} ({count/n_total*100:.0f}%)")
+        print(f"  {arch:12s} ({tr_name:10s}): {count:3d} ({count / n_total * 100:.0f}%)")
     print()
 
     # --- Mode preference summary ---
@@ -265,7 +266,7 @@ def analyze(csv_path: Path) -> None:
         ("mode_scooter", "E-Scooter"),
     ]
     print(f"  {'Mode':<12s} {'Mean':>6s} {'SD':>6s} {'Min':>4s} {'Max':>4s}")
-    print(f"  {'-'*36}")
+    print(f"  {'-' * 36}")
     for key, label in mode_labels:
         vals = np.array([p[key] for p in participants])
         print(
@@ -280,11 +281,13 @@ def analyze(csv_path: Path) -> None:
         f"  {'#':>3s} {'Arch':>10s} {'O':>5s} {'C':>5s} {'E':>5s} "
         f"{'A':>5s} {'N':>5s} {'SS':>5s} {'Campus':>8s} {'Walks':>5s}"
     )
-    print(f"  {'-'*70}")
+    print(f"  {'-' * 70}")
     for p in eligible:
         campus_short = (
-            "South" if "Güney" in p["campus"] or "South" in p["campus"]
-            else "North" if "Kuzey" in p["campus"] or "North" in p["campus"]
+            "South"
+            if "Güney" in p["campus"] or "South" in p["campus"]
+            else "North"
+            if "Kuzey" in p["campus"] or "North" in p["campus"]
             else "Multi"
         )
         print(
@@ -297,7 +300,7 @@ def analyze(csv_path: Path) -> None:
 
     # --- Phase 2 selection recommendation ---
     n_eligible = len(eligible)
-    print(f"PHASE 2 SELECTION RECOMMENDATION")
+    print("PHASE 2 SELECTION RECOMMENDATION")
     print(f"  Eligible pool: {n_eligible} participants")
     print(f"  Archetype coverage: {len(archetype_counts)} types represented")
 
@@ -305,19 +308,21 @@ def analyze(csv_path: Path) -> None:
     min_per_arch = min(archetype_counts.values()) if archetype_counts else 0
     print(f"  Smallest archetype: {min_per_arch} participants")
     if n_eligible >= 20:
-        print(f"  Status: READY for Phase 2 pilot (>= 20 eligible)")
+        print("  Status: READY for Phase 2 pilot (>= 20 eligible)")
     else:
         print(f"  Status: NEED MORE RESPONSES ({n_eligible}/20 minimum)")
     print()
 
     # --- Summary ---
     print(f"{'=' * 60}")
-    print(f"SUMMARY")
+    print("SUMMARY")
     print(f"  Total responses:    {n_total}")
     print(f"  Eligible (3+ walks): {n_eligible}")
     print(f"  Archetypes found:   {len(archetype_counts)}")
     print(f"  Campuses covered:   {len(campuses)}")
-    print(f"  All undergraduates: {'Yes' if all('Lisans' in r[COL_AFFILIATION] for r in rows) else 'No'}")
+    print(
+        f"  All undergraduates: {'Yes' if all('Lisans' in r[COL_AFFILIATION] for r in rows) else 'No'}"
+    )
     print(f"{'=' * 60}\n")
 
 

@@ -25,7 +25,7 @@ class TestCongestionTracker:
         for _ in range(20):
             self.tracker.add_agent(1, 2)
         factor = self.tracker.get_delay_factor(1, 2)
-        expected = 1.0 + BPR_ALPHA * (1.0 ** BPR_BETA)
+        expected = 1.0 + BPR_ALPHA * (1.0**BPR_BETA)
         assert factor == pytest.approx(expected)
 
     def test_above_capacity_high_delay(self) -> None:

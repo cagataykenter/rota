@@ -1,4 +1,5 @@
 """Supabase admin query functions for the admin dashboard."""
+
 from __future__ import annotations
 
 import logging
@@ -24,21 +25,23 @@ def get_admin_overview() -> dict:
     """Aggregate counts and rates for the overview page."""
     participants = _safe_select(
         "participants",
-        "id,ab_group,survey_complete,post_survey_complete,"
-        "gps_consent,archetype_name",
+        "id,ab_group,survey_complete,post_survey_complete,gps_consent,archetype_name",
         "get_admin_overview",
     )
     total = len(participants)
     if total == 0:
         return {
-            "total": 0, "survey_done": 0, "survey_rate": 0.0,
-            "post_done": 0, "persona_count": 0, "control_count": 0,
-            "gps_consented": 0, "archetypes": {},
+            "total": 0,
+            "survey_done": 0,
+            "survey_rate": 0.0,
+            "post_done": 0,
+            "persona_count": 0,
+            "control_count": 0,
+            "gps_consented": 0,
+            "archetypes": {},
         }
     survey_done = sum(1 for p in participants if p.get("survey_complete"))
-    post_done = sum(
-        1 for p in participants if p.get("post_survey_complete")
-    )
+    post_done = sum(1 for p in participants if p.get("post_survey_complete"))
     persona_n = sum(1 for p in participants if p.get("ab_group") == "persona")
     control_n = total - persona_n
     gps_n = sum(1 for p in participants if p.get("gps_consent"))
@@ -87,8 +90,7 @@ def get_admin_gps_data() -> list[dict]:
     """Return GPS trace summaries for compliance analysis."""
     return _safe_select(
         "gps_traces",
-        "id,participant_id,deviation_score,total_distance_m,"
-        "duration_s,raw_point_count",
+        "id,participant_id,deviation_score,total_distance_m,duration_s,raw_point_count",
         "get_admin_gps_data",
     )
 

@@ -40,14 +40,25 @@ from src.api.version import get_app_version  # noqa: E402
 # ---------------------------------------------------------------------------
 
 _STEP_LABELS = {
-    1: "Giriş", 2: "Anket", 3: "Profil",
-    4: "Rota", 5: "GPS", 6: "Değerlendirme",
+    1: "Giriş",
+    2: "Anket",
+    3: "Profil",
+    4: "Rota",
+    5: "GPS",
+    6: "Değerlendirme",
 }
 
 _PAGE_TO_STEP: dict[str, int] = {
-    "login": 1, "welcome": 1, "survey": 2, "persona_result": 3,
-    "bfi2xs_survey": 2, "bfi2xs_result": 3, "route_suggest": 4,
-    "gps_tracking": 5, "post_survey": 6, "thank_you": 6,
+    "login": 1,
+    "welcome": 1,
+    "survey": 2,
+    "persona_result": 3,
+    "bfi2xs_survey": 2,
+    "bfi2xs_result": 3,
+    "route_suggest": 4,
+    "gps_tracking": 5,
+    "post_survey": 6,
+    "thank_you": 6,
 }
 
 
@@ -66,13 +77,24 @@ def _show_progress(current_step: int, total_steps: int = 6) -> None:
 # ---------------------------------------------------------------------------
 
 DEFAULTS = {
-    "page": "login", "participant_id": None, "participant_code": None,
-    "session_id": str(uuid.uuid4()), "ab_group": None, "persona": None,
-    "archetype": None, "weights": None, "survey_complete": False,
-    "gps_consent": False, "selected_route": None, "route_choice_id": None,
-    "post_survey_complete": False, "survey_start_time": None,
-    "bfi2xs_complete": False, "bfi2xs_ocean": None,
-    "bfi2xs_persona": None, "bfi_survey_start_time": None,
+    "page": "login",
+    "participant_id": None,
+    "participant_code": None,
+    "session_id": str(uuid.uuid4()),
+    "ab_group": None,
+    "persona": None,
+    "archetype": None,
+    "weights": None,
+    "survey_complete": False,
+    "gps_consent": False,
+    "selected_route": None,
+    "route_choice_id": None,
+    "post_survey_complete": False,
+    "survey_start_time": None,
+    "bfi2xs_complete": False,
+    "bfi2xs_ocean": None,
+    "bfi2xs_persona": None,
+    "bfi_survey_start_time": None,
 }
 
 for key, val in DEFAULTS.items():
@@ -168,6 +190,7 @@ def _lookup_participant(code: str) -> dict | None:
     """Supabase'de katılımcı kodunu ara."""
     try:
         from src.api.supabase_client import lookup_participant
+
         return lookup_participant(code)
     except Exception as e:
         logger.warning("lookup_participant failed for code %s: %s", code, e)
@@ -251,13 +274,15 @@ def _log_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, page, metadata)
     except Exception as e:
         logger.warning("log_session_event failed (%s): %s", event_type, e)
 
 
 def _check_retention_milestone(
-    participant_id: str, created_at: str,
+    participant_id: str,
+    created_at: str,
 ) -> str | None:
     """Check if this visit is a D1, D3, D7, or D14 milestone."""
     from datetime import UTC, datetime
@@ -295,11 +320,16 @@ def page_returning_user() -> None:
 # ---------------------------------------------------------------------------
 
 PAGES = {
-    "login": page_login, "welcome": page_welcome,
-    "survey": page_survey, "persona_result": page_persona_result,
-    "bfi2xs_survey": page_bfi2xs_survey, "bfi2xs_result": page_bfi2xs_result,
-    "route_suggest": page_route_suggest, "gps_tracking": page_gps_tracking,
-    "post_survey": page_post_survey, "thank_you": page_thank_you,
+    "login": page_login,
+    "welcome": page_welcome,
+    "survey": page_survey,
+    "persona_result": page_persona_result,
+    "bfi2xs_survey": page_bfi2xs_survey,
+    "bfi2xs_result": page_bfi2xs_result,
+    "route_suggest": page_route_suggest,
+    "gps_tracking": page_gps_tracking,
+    "post_survey": page_post_survey,
+    "thank_you": page_thank_you,
     "returning_user": page_returning_user,
 }
 

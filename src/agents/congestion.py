@@ -20,13 +20,14 @@ BPR_BETA = 4.0
 
 # Default capacity per edge width (agents per minute)
 DEFAULT_CAPACITY = 20  # ~20 agents/min for 2m wide path
-NARROW_CAPACITY = 8    # stairs, narrow paths
-WIDE_CAPACITY = 40     # main campus roads
+NARROW_CAPACITY = 8  # stairs, narrow paths
+WIDE_CAPACITY = 40  # main campus roads
 
 
 # ---------------------------------------------------------------------------
 # Edge congestion tracker
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class CongestionTracker:
@@ -69,7 +70,7 @@ class CongestionTracker:
             return 1.0
 
         ratio = volume / capacity
-        return 1.0 + BPR_ALPHA * (ratio ** BPR_BETA)
+        return 1.0 + BPR_ALPHA * (ratio**BPR_BETA)
 
     def get_congested_time(
         self,
@@ -134,11 +135,11 @@ def initialize_capacities(
 # ---------------------------------------------------------------------------
 
 # Walking speeds by mode (m/s)
-WALK_SPEED_FLAT = 1.25      # Tobler base speed
-WALK_SPEED_UPHILL = 0.85    # uphill (>5% grade)
-WALK_SPEED_STAIRS = 0.60    # stairs
+WALK_SPEED_FLAT = 1.25  # Tobler base speed
+WALK_SPEED_UPHILL = 0.85  # uphill (>5% grade)
+WALK_SPEED_STAIRS = 0.60  # stairs
 WALK_SPEED_DOWNHILL = 1.40  # mild downhill
-SCOOTER_SPEED = 3.50        # e-scooter average
+SCOOTER_SPEED = 3.50  # e-scooter average
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +156,7 @@ class SpeedProfile:
         High SS → faster (risk-tolerant).
         High C → moderate (reliable pace).
         """
-        n = persona_vector[4]   # neuroticism
+        n = persona_vector[4]  # neuroticism
         ss = persona_vector[5]  # sensation seeking
         factor = 1.0 + 0.1 * (ss - 0.5) - 0.05 * (n - 0.5)
         return cls(base_factor=max(0.7, min(1.3, factor)))

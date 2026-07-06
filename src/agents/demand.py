@@ -15,6 +15,7 @@ import numpy as np
 # Campus zones and buildings
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class CampusZone:
     """A campus zone that can be an origin or destination."""
@@ -23,7 +24,7 @@ class CampusZone:
     lat: float
     lon: float
     zone_type: str  # "academic", "dormitory", "social", "entrance"
-    capacity: int   # relative weight for destination probability
+    capacity: int  # relative weight for destination probability
 
 
 # Bogazici University zones
@@ -35,15 +36,12 @@ CAMPUS_ZONES = [
     CampusZone("Science & Engineering", 41.08589, 29.04519, "academic", 400),
     CampusZone("Faculty of Education", 41.08669, 29.04433, "academic", 350),
     CampusZone("Hisar A Block", 41.08864, 29.05131, "academic", 250),
-
     # Dormitories (high origin weight in morning, high dest at night)
     CampusZone("Hamlin Hall", 41.08320, 29.05307, "dormitory", 500),
     CampusZone("III. North Dorm", 41.08749, 29.04321, "dormitory", 300),
-
     # Social / food (high destination at lunch)
     CampusZone("Orta Kantin", 41.08375, 29.05303, "social", 400),
     CampusZone("BURC Student Center", 41.08514, 29.05386, "social", 150),
-
     # Campus entrances (origin for commuters)
     CampusZone("Bebek Gate", 41.08006, 29.05041, "entrance", 500),
     CampusZone("North Gate", 41.08513, 29.04439, "entrance", 300),
@@ -70,11 +68,11 @@ def snap_zone_to_node(zone: CampusZone, graph: nx.MultiDiGraph) -> int:
 
 # Class periods (start_minute from midnight)
 CLASS_PERIODS = [
-    (8 * 60 + 30, "08:30"),   # first period
+    (8 * 60 + 30, "08:30"),  # first period
     (9 * 60 + 30, "09:30"),
     (10 * 60 + 30, "10:30"),
     (11 * 60 + 30, "11:30"),
-    (13 * 60 + 0, "13:00"),   # after lunch
+    (13 * 60 + 0, "13:00"),  # after lunch
     (14 * 60 + 0, "14:00"),
     (15 * 60 + 0, "15:00"),
     (16 * 60 + 0, "16:00"),
@@ -83,13 +81,13 @@ CLASS_PERIODS = [
 # Departure time distributions by time of day
 # (center_minute, std_minutes, probability_weight)
 DEPARTURE_WAVES = [
-    (8 * 60 + 0, 15, 0.25),    # morning rush to first class
-    (9 * 60 + 20, 10, 0.10),   # between-class movement
+    (8 * 60 + 0, 15, 0.25),  # morning rush to first class
+    (9 * 60 + 20, 10, 0.10),  # between-class movement
     (10 * 60 + 20, 10, 0.08),
     (11 * 60 + 20, 10, 0.08),
-    (12 * 60 + 0, 20, 0.15),   # lunch rush
+    (12 * 60 + 0, 20, 0.15),  # lunch rush
     (12 * 60 + 50, 15, 0.10),  # post-lunch
-    (14 * 60 + 0, 10, 0.08),   # afternoon classes
+    (14 * 60 + 0, 10, 0.08),  # afternoon classes
     (15 * 60 + 0, 10, 0.06),
     (16 * 60 + 50, 20, 0.10),  # end-of-day departure
 ]
@@ -98,6 +96,7 @@ DEPARTURE_WAVES = [
 # ---------------------------------------------------------------------------
 # Trip generation
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class Trip:
@@ -149,32 +148,44 @@ def _generate_agent_trips(
     home_zone = origins[rng.choice(len(origins), p=origin_p)]
     acad_zone = academics[rng.choice(len(academics), p=academic_p)]
 
-    trips = [Trip(
-        agent_id=agent_id, origin_node=zone_nodes[home_zone.name],
-        dest_node=zone_nodes[acad_zone.name],
-        origin_zone=home_zone.name, dest_zone=acad_zone.name,
-        departure_minute=_sample_departure(rng, center=480, std=20, lo=450, hi=540),
-    )]
+    trips = [
+        Trip(
+            agent_id=agent_id,
+            origin_node=zone_nodes[home_zone.name],
+            dest_node=zone_nodes[acad_zone.name],
+            origin_zone=home_zone.name,
+            dest_zone=acad_zone.name,
+            departure_minute=_sample_departure(rng, center=480, std=20, lo=450, hi=540),
+        )
+    ]
 
     soc_zone = acad_zone  # default if no trip 2
     if trips_per_agent >= 2:
         soc_zone = socials[rng.choice(len(socials), p=social_p)]
-        trips.append(Trip(
-            agent_id=agent_id, origin_node=zone_nodes[acad_zone.name],
-            dest_node=zone_nodes[soc_zone.name],
-            origin_zone=acad_zone.name, dest_zone=soc_zone.name,
-            departure_minute=_sample_departure(rng, center=720, std=20, lo=690, hi=780),
-        ))
+        trips.append(
+            Trip(
+                agent_id=agent_id,
+                origin_node=zone_nodes[acad_zone.name],
+                dest_node=zone_nodes[soc_zone.name],
+                origin_zone=acad_zone.name,
+                dest_zone=soc_zone.name,
+                departure_minute=_sample_departure(rng, center=720, std=20, lo=690, hi=780),
+            )
+        )
 
     if trips_per_agent >= 3:
         last_origin = soc_zone if trips_per_agent >= 2 else acad_zone
         ret_zone = returns[rng.choice(len(returns), p=return_p)]
-        trips.append(Trip(
-            agent_id=agent_id, origin_node=zone_nodes[last_origin.name],
-            dest_node=zone_nodes[ret_zone.name],
-            origin_zone=last_origin.name, dest_zone=ret_zone.name,
-            departure_minute=_sample_departure(rng, center=1020, std=30, lo=900, hi=1110),
-        ))
+        trips.append(
+            Trip(
+                agent_id=agent_id,
+                origin_node=zone_nodes[last_origin.name],
+                dest_node=zone_nodes[ret_zone.name],
+                origin_zone=last_origin.name,
+                dest_zone=ret_zone.name,
+                departure_minute=_sample_departure(rng, center=1020, std=30, lo=900, hi=1110),
+            )
+        )
 
     return trips
 
@@ -209,9 +220,15 @@ def generate_daily_trips(
     trips: list[Trip] = []
 
     for agent_id in range(n_agents):
-        trips.extend(_generate_agent_trips(
-            agent_id, trips_per_agent, zone_nodes, pools, rng,
-        ))
+        trips.extend(
+            _generate_agent_trips(
+                agent_id,
+                trips_per_agent,
+                zone_nodes,
+                pools,
+                rng,
+            )
+        )
 
     trips.sort(key=lambda t: t.departure_minute)
     return trips

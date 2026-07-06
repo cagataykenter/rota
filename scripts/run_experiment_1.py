@@ -29,11 +29,18 @@ def main() -> None:
 
     logger.info("Loading campus graph...")
     graph = load_campus_graph(graph_path)
-    logger.info("Graph loaded: %d nodes, %d edges", graph.number_of_nodes(), graph.number_of_edges())
+    logger.info(
+        "Graph loaded: %d nodes, %d edges", graph.number_of_nodes(), graph.number_of_edges()
+    )
 
     # Load experiment config
     config = ExperimentConfig.from_yaml("simulation/experiments/baseline_vs_persona.yaml")
-    logger.info("Experiment: %s (%d conditions × %d runs)", config.name, len(config.conditions), config.n_runs)
+    logger.info(
+        "Experiment: %s (%d conditions × %d runs)",
+        config.name,
+        len(config.conditions),
+        config.n_runs,
+    )
 
     # Run
     runner = ExperimentRunner(config=config)

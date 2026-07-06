@@ -22,9 +22,12 @@ class TestHealthEndpoint:
 
 class TestSurveyEndpoint:
     def test_submit_valid_survey(self, client: TestClient) -> None:
-        resp = client.post("/api/v1/survey", json={
-            "responses": [4] * 15,
-        })
+        resp = client.post(
+            "/api/v1/survey",
+            json={
+                "responses": [4] * 15,
+            },
+        )
         assert resp.status_code == 200
         data = resp.json()
         assert "openness" in data
@@ -33,9 +36,12 @@ class TestSurveyEndpoint:
         assert len(data["weights"]) == 8
 
     def test_submit_extreme_survey(self, client: TestClient) -> None:
-        resp = client.post("/api/v1/survey", json={
-            "responses": [7, 1, 7, 7, 7, 1, 7, 1, 1, 1, 7, 4, 4, 4, 7],
-        })
+        resp = client.post(
+            "/api/v1/survey",
+            json={
+                "responses": [7, 1, 7, 7, 7, 1, 7, 1, 1, 1, 7, 4, 4, 4, 7],
+            },
+        )
         assert resp.status_code == 200
         data = resp.json()
         # High O, high N, high SS → likely Explorer or Anxious Walker
@@ -43,9 +49,12 @@ class TestSurveyEndpoint:
         assert data["neuroticism"] > 0.8
 
     def test_wrong_response_count(self, client: TestClient) -> None:
-        resp = client.post("/api/v1/survey", json={
-            "responses": [4] * 10,
-        })
+        resp = client.post(
+            "/api/v1/survey",
+            json={
+                "responses": [4] * 10,
+            },
+        )
         assert resp.status_code == 422
 
     def test_out_of_range_response(self, client: TestClient) -> None:
@@ -55,20 +64,32 @@ class TestSurveyEndpoint:
         assert resp.status_code == 422
 
     def test_weights_sum_to_one(self, client: TestClient) -> None:
-        resp = client.post("/api/v1/survey", json={
-            "responses": [4] * 15,
-        })
+        resp = client.post(
+            "/api/v1/survey",
+            json={
+                "responses": [4] * 15,
+            },
+        )
         weights = resp.json()["weights"]
         total = sum(weights.values())
         assert abs(total - 1.0) < 1e-6
 
     def test_persona_traits_in_range(self, client: TestClient) -> None:
-        resp = client.post("/api/v1/survey", json={
-            "responses": [4] * 15,
-        })
+        resp = client.post(
+            "/api/v1/survey",
+            json={
+                "responses": [4] * 15,
+            },
+        )
         data = resp.json()
-        for trait in ["openness", "conscientiousness", "extraversion",
-                      "agreeableness", "neuroticism", "sensation_seeking"]:
+        for trait in [
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism",
+            "sensation_seeking",
+        ]:
             assert 0.0 <= data[trait] <= 1.0
 
 

@@ -87,7 +87,10 @@ def page_post_survey() -> None:
     st.markdown("### Net Promoter Score")
     nps = st.slider(
         "Bu uygulamayı bir arkadaşınıza önerme olasılığınız nedir? (0 = hiç, 10 = kesinlikle)",
-        min_value=0, max_value=10, value=5, step=1,
+        min_value=0,
+        max_value=10,
+        value=5,
+        step=1,
     )
     responses["nps"] = nps
 
@@ -106,8 +109,7 @@ def page_post_survey() -> None:
     if st.button("Anketi Gönder", type="primary", use_container_width=True):
         if answered < total:
             st.error(
-                f"Lütfen tüm değerlendirme sorularını yanıtlayın "
-                f"({answered}/{total} tamamlandı)."
+                f"Lütfen tüm değerlendirme sorularını yanıtlayın ({answered}/{total} tamamlandı)."
             )
             return
 
@@ -118,11 +120,14 @@ def page_post_survey() -> None:
         st.session_state["sus_score"] = sus_score
 
         _save_post_survey(responses, sus_score, custom_mean)
-        _emit_event("post_survey_completed", {
-            "sus_score": round(sus_score, 1),
-            "custom_mean": round(custom_mean, 2),
-            "nps": int(nps),
-        })
+        _emit_event(
+            "post_survey_completed",
+            {
+                "sus_score": round(sus_score, 1),
+                "custom_mean": round(custom_mean, 2),
+                "nps": int(nps),
+            },
+        )
 
         st.session_state["page"] = "thank_you"
         st.rerun()
@@ -136,14 +141,13 @@ def _emit_event(event_type: str, metadata: dict | None = None) -> None:
         return
     try:
         from src.api.supabase_client import log_session_event
+
         log_session_event(pid, sid, event_type, "post_survey", metadata)
     except Exception as e:
         logger.warning("emit %s failed: %s", event_type, e)
 
 
-def _save_post_survey(
-    responses: dict, sus_score: float, custom_mean: float
-) -> None:
+def _save_post_survey(responses: dict, sus_score: float, custom_mean: float) -> None:
     """Çalışma sonu anketini Supabase'e kaydet."""
     pid = st.session_state.get("participant_id")
     if not pid:

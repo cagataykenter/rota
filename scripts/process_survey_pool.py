@@ -25,10 +25,10 @@ from scipy import stats
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.core.bfi2xs import score_bfi2xs
 from src.core.classifier import PersonaClassifier
 from src.core.persona import PersonaProfile, derive_weights
 from src.core.survey import score_mobility_items, score_tipi_tr
-from src.core.bfi2xs import score_bfi2xs
 
 # ---------------------------------------------------------------------------
 # Google Forms column mapping
@@ -84,6 +84,7 @@ LIKERT_5PT = {
     "Kesinlikle katiliyorum": 5,
 }
 
+
 # Also handle numeric strings directly
 def parse_likert(value: str, scale: int = 7) -> int:
     """Parse a Likert response from Google Forms CSV."""
@@ -133,6 +134,7 @@ def parse_walks(value: str) -> int:
 # ---------------------------------------------------------------------------
 # Main processing
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class ParticipantRecord:
@@ -195,15 +197,11 @@ def process_row(
         contact = row[COLS["contact_info"]].strip()
         timestamp = row[COLS["timestamp"]].strip()
 
-        eligible = (
-            affiliation not in EXCLUDED_AFFILIATIONS
-            and walks >= MIN_WALKS_PER_WEEK
-        )
+        eligible = affiliation not in EXCLUDED_AFFILIATIONS and walks >= MIN_WALKS_PER_WEEK
 
         # Parse TIPI-TR (7-point)
         tipi_raw = tuple(
-            parse_likert(row[i], scale=7)
-            for i in range(COLS["tipi_start"], COLS["tipi_end"])
+            parse_likert(row[i], scale=7) for i in range(COLS["tipi_start"], COLS["tipi_end"])
         )
         ocean_tipi = score_tipi_tr(tipi_raw)
 
@@ -216,8 +214,7 @@ def process_row(
 
         # Parse BFI-2-XS (5-point)
         bfi_raw = tuple(
-            parse_likert(row[i], scale=5)
-            for i in range(COLS["bfi_start"], COLS["bfi_end"])
+            parse_likert(row[i], scale=5) for i in range(COLS["bfi_start"], COLS["bfi_end"])
         )
         ocean_bfi = score_bfi2xs(bfi_raw)
 
@@ -305,9 +302,7 @@ def compute_convergent_validity(
         r_val, p_val = stats.pearsonr(tipi_arr, bfi_arr)
 
         # Cohen's d
-        pooled_sd = np.sqrt(
-            (np.std(tipi_arr, ddof=1) ** 2 + np.std(bfi_arr, ddof=1) ** 2) / 2
-        )
+        pooled_sd = np.sqrt((np.std(tipi_arr, ddof=1) ** 2 + np.std(bfi_arr, ddof=1) ** 2) / 2)
         d = (np.mean(tipi_arr) - np.mean(bfi_arr)) / pooled_sd if pooled_sd > 0 else 0
 
         results[trait] = {
@@ -326,9 +321,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Process Google Forms survey into participant pool"
     )
-    parser.add_argument(
-        "--input", required=True, help="Path to Google Forms CSV export"
-    )
+    parser.add_argument("--input", required=True, help="Path to Google Forms CSV export")
     parser.add_argument(
         "--output",
         default=None,
@@ -341,9 +334,7 @@ def main() -> None:
         print(f"ERROR: Input file not found: {input_path}")
         sys.exit(1)
 
-    output_path = Path(args.output) if args.output else input_path.with_name(
-        "participant_pool.csv"
-    )
+    output_path = Path(args.output) if args.output else input_path.with_name("participant_pool.csv")
 
     # Initialize classifier
     classifier = PersonaClassifier()
@@ -382,7 +373,7 @@ def main() -> None:
     # Confidence stats
     confidences = [r.confidence for r in eligible]
     if confidences:
-        print(f"\n--- Confidence Stats ---")
+        print("\n--- Confidence Stats ---")
         print(f"  Mean:   {np.mean(confidences):.3f}")
         print(f"  Median: {np.median(confidences):.3f}")
         print(f"  Min:    {np.min(confidences):.3f}")
@@ -391,9 +382,11 @@ def main() -> None:
 
     # Convergent validity
     if len(eligible) >= 10:
-        print(f"\n--- Convergent Validity: TIPI-TR vs BFI-2-XS ---")
+        print("\n--- Convergent Validity: TIPI-TR vs BFI-2-XS ---")
         validity = compute_convergent_validity(eligible)
-        print(f"  {'Trait':>5s}  {'r':>7s}  {'p':>7s}  {'d':>7s}  {'TIPI M':>7s}  {'BFI M':>7s}  {'OK?':>4s}")
+        print(
+            f"  {'Trait':>5s}  {'r':>7s}  {'p':>7s}  {'d':>7s}  {'TIPI M':>7s}  {'BFI M':>7s}  {'OK?':>4s}"
+        )
         for trait, v in validity.items():
             ok = "YES" if v["convergent"] else "NO"
             print(
@@ -403,7 +396,7 @@ def main() -> None:
 
     # Transport mode preferences
     if eligible:
-        print(f"\n--- Transport Mode Preferences (Mean, Eligible) ---")
+        print("\n--- Transport Mode Preferences (Mean, Eligible) ---")
         print(f"  Shuttle preference:  {np.mean([r.shuttle_pref for r in eligible]):.3f}")
         print(f"  Scooter affinity:    {np.mean([r.scooter_affinity for r in eligible]):.3f}")
         print(f"  Bicycle affinity:    {np.mean([r.bicycle_affinity for r in eligible]):.3f}")
@@ -424,11 +417,15 @@ def main() -> None:
 
     # Selection recommendation
     if eligible:
-        print(f"\n--- Phase 2 Selection Recommendation ---")
+        print("\n--- Phase 2 Selection Recommendation ---")
         target_per_archetype = 20  # 16 needed + buffer
         for arch in sorted(archetype_counts.keys()):
             count = archetype_counts[arch]
-            status = "OK" if count >= target_per_archetype else f"NEED {target_per_archetype - count} MORE"
+            status = (
+                "OK"
+                if count >= target_per_archetype
+                else f"NEED {target_per_archetype - count} MORE"
+            )
             print(f"  {arch:25s} {count:4d} / {target_per_archetype}  {status}")
 
 

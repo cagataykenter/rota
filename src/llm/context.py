@@ -65,8 +65,7 @@ def generate_simulation_context(
     if weather_override:
         weather = weather_override
         temp = next(
-            (s["temperature_c"] for s in WEATHER_SCENARIOS
-             if s["weather"] == weather_override),
+            (s["temperature_c"] for s in WEATHER_SCENARIOS if s["weather"] == weather_override),
             20.0,
         )
     else:

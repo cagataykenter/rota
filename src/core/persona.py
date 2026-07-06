@@ -21,19 +21,30 @@ NUM_ATTRIBUTES = 8
 NUM_TRAITS = 6
 
 ATTRIBUTE_NAMES: tuple[str, ...] = (
-    "time", "scenic", "elevation", "reliability",
-    "carbon", "crowding", "weather", "lighting",
+    "time",
+    "scenic",
+    "elevation",
+    "reliability",
+    "carbon",
+    "crowding",
+    "weather",
+    "lighting",
 )
 
 TRAIT_NAMES: tuple[str, ...] = (
-    "openness", "conscientiousness", "extraversion",
-    "agreeableness", "neuroticism", "sensation_seeking",
+    "openness",
+    "conscientiousness",
+    "extraversion",
+    "agreeableness",
+    "neuroticism",
+    "sensation_seeking",
 )
 
 
 # ---------------------------------------------------------------------------
 # Persona profile
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class PersonaProfile:
@@ -56,10 +67,16 @@ class PersonaProfile:
     @property
     def vector(self) -> np.ndarray:
         """Return traits as numpy array [O, C, E, A, N, SS]."""
-        return np.array([
-            self.openness, self.conscientiousness, self.extraversion,
-            self.agreeableness, self.neuroticism, self.sensation_seeking,
-        ])
+        return np.array(
+            [
+                self.openness,
+                self.conscientiousness,
+                self.extraversion,
+                self.agreeableness,
+                self.neuroticism,
+                self.sensation_seeking,
+            ]
+        )
 
     @classmethod
     def from_vector(cls, v: np.ndarray | list[float]) -> Self:
@@ -91,6 +108,7 @@ class PersonaProfile:
 # Mobility weights
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class MobilityWeights:
     """Persona-derived weights for the route cost function.
@@ -98,14 +116,14 @@ class MobilityWeights:
     All weights are non-negative and sum to 1.0.
     """
 
-    w_time: float        # travel time
-    w_scenic: float      # scenic preference (inverted in cost)
-    w_elevation: float   # elevation gain
-    w_reliability: float # reliability (inverted in cost)
-    w_carbon: float      # carbon emission
-    w_crowding: float    # crowding level
-    w_weather: float     # weather exposure
-    w_lighting: float    # safety lighting (inverted in cost)
+    w_time: float  # travel time
+    w_scenic: float  # scenic preference (inverted in cost)
+    w_elevation: float  # elevation gain
+    w_reliability: float  # reliability (inverted in cost)
+    w_carbon: float  # carbon emission
+    w_crowding: float  # crowding level
+    w_weather: float  # weather exposure
+    w_lighting: float  # safety lighting (inverted in cost)
 
     def __post_init__(self) -> None:
         weights = self.as_array()
@@ -119,16 +137,24 @@ class MobilityWeights:
 
     def as_array(self) -> np.ndarray:
         """Return weights as numpy array matching ATTRIBUTE_NAMES order."""
-        return np.array([
-            self.w_time, self.w_scenic, self.w_elevation,
-            self.w_reliability, self.w_carbon,
-            self.w_crowding, self.w_weather, self.w_lighting,
-        ])
+        return np.array(
+            [
+                self.w_time,
+                self.w_scenic,
+                self.w_elevation,
+                self.w_reliability,
+                self.w_carbon,
+                self.w_crowding,
+                self.w_weather,
+                self.w_lighting,
+            ]
+        )
 
 
 # ---------------------------------------------------------------------------
 # MNL weight configuration
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class WeightConfig:
@@ -138,7 +164,7 @@ class WeightConfig:
     """
 
     beta_0: np.ndarray  # shape (NUM_ATTRIBUTES,)
-    gamma: np.ndarray   # shape (NUM_ATTRIBUTES, NUM_TRAITS)
+    gamma: np.ndarray  # shape (NUM_ATTRIBUTES, NUM_TRAITS)
     source: str = "literature"
 
     def __post_init__(self) -> None:
@@ -146,10 +172,7 @@ class WeightConfig:
             msg = f"beta_0 must have shape ({NUM_ATTRIBUTES},), got {self.beta_0.shape}"
             raise ValueError(msg)
         if self.gamma.shape != (NUM_ATTRIBUTES, NUM_TRAITS):
-            msg = (
-                f"gamma must have shape ({NUM_ATTRIBUTES}, {NUM_TRAITS}), "
-                f"got {self.gamma.shape}"
-            )
+            msg = f"gamma must have shape ({NUM_ATTRIBUTES}, {NUM_TRAITS}), got {self.gamma.shape}"
             raise ValueError(msg)
 
     @classmethod
@@ -182,17 +205,19 @@ class WeightConfig:
 # Cols: [O, C, E, A, N, SS]
 _DEFAULT_BETA_0 = np.array([0.25, 0.08, 0.10, 0.08, 0.05, 0.08, 0.05, 0.05])
 
-_DEFAULT_GAMMA = np.array([
-    # O     C     E     A     N     SS       attribute
-    [0.00, 0.10, 0.00, 0.00, 0.35, 0.00],  # time
-    [0.30, 0.00, 0.00, 0.00, 0.00, 0.00],  # scenic
-    [0.00, 0.00, 0.00, 0.00, 0.20, -0.15], # elevation
-    [0.00, 0.35, 0.00, 0.00, 0.00, 0.00],  # reliability
-    [0.00, 0.00, 0.00, 0.25, 0.00, 0.00],  # carbon
-    [0.00, 0.00, -0.15, 0.00, 0.25, 0.00], # crowding
-    [0.00, 0.00, 0.00, 0.00, 0.20, -0.10], # weather
-    [0.00, 0.00, 0.00, 0.00, 0.20, 0.00],  # lighting
-])
+_DEFAULT_GAMMA = np.array(
+    [
+        # O     C     E     A     N     SS       attribute
+        [0.00, 0.10, 0.00, 0.00, 0.35, 0.00],  # time
+        [0.30, 0.00, 0.00, 0.00, 0.00, 0.00],  # scenic
+        [0.00, 0.00, 0.00, 0.00, 0.20, -0.15],  # elevation
+        [0.00, 0.35, 0.00, 0.00, 0.00, 0.00],  # reliability
+        [0.00, 0.00, 0.00, 0.25, 0.00, 0.00],  # carbon
+        [0.00, 0.00, -0.15, 0.00, 0.25, 0.00],  # crowding
+        [0.00, 0.00, 0.00, 0.00, 0.20, -0.10],  # weather
+        [0.00, 0.00, 0.00, 0.00, 0.20, 0.00],  # lighting
+    ]
+)
 
 DEFAULT_CONFIG = WeightConfig(
     beta_0=_DEFAULT_BETA_0,
@@ -204,6 +229,7 @@ DEFAULT_CONFIG = WeightConfig(
 # ---------------------------------------------------------------------------
 # Weight derivation
 # ---------------------------------------------------------------------------
+
 
 def derive_weights(
     persona: PersonaProfile,
@@ -254,15 +280,17 @@ TURKISH_NORMS_STDS = np.array([0.14, 0.13, 0.15, 0.12, 0.15, 0.14])
 # Big Five trait correlation matrix [O, C, E, A, N, SS]
 # Sources: van der Linden et al. (2010), Zuckerman (1994)
 # N↔E: -0.35, A↔C: 0.25, O↔SS: 0.30, O↔E: 0.20, N↔A: -0.25
-_TRAIT_CORRELATIONS = np.array([
-    # O     C     E     A     N     SS
-    [1.00, 0.05, 0.20, 0.10, -0.15, 0.30],  # O
-    [0.05, 1.00, 0.10, 0.25, -0.25, -0.10],  # C
-    [0.20, 0.10, 1.00, 0.15, -0.35, 0.20],  # E
-    [0.10, 0.25, 0.15, 1.00, -0.25, -0.05],  # A
-    [-0.15, -0.25, -0.35, -0.25, 1.00, -0.15],  # N
-    [0.30, -0.10, 0.20, -0.05, -0.15, 1.00],  # SS
-])
+_TRAIT_CORRELATIONS = np.array(
+    [
+        # O     C     E     A     N     SS
+        [1.00, 0.05, 0.20, 0.10, -0.15, 0.30],  # O
+        [0.05, 1.00, 0.10, 0.25, -0.25, -0.10],  # C
+        [0.20, 0.10, 1.00, 0.15, -0.35, 0.20],  # E
+        [0.10, 0.25, 0.15, 1.00, -0.25, -0.05],  # A
+        [-0.15, -0.25, -0.35, -0.25, 1.00, -0.15],  # N
+        [0.30, -0.10, 0.20, -0.05, -0.15, 1.00],  # SS
+    ]
+)
 
 
 def _build_covariance(
@@ -282,6 +310,7 @@ def _build_covariance(
 # ---------------------------------------------------------------------------
 # Synthetic persona generation
 # ---------------------------------------------------------------------------
+
 
 def generate_synthetic_personas(
     n: int,
@@ -359,7 +388,7 @@ def bootstrap_personas_from_field(
         noise = rng.normal(0, noise_sigma, size=samples.shape)
         samples = np.clip(samples + noise, 0.0, 1.0)
 
-    return [PersonaProfile.from_vector(row) for row in samples]  # noqa: C416
+    return [PersonaProfile.from_vector(row) for row in samples]
 
 
 # ---------------------------------------------------------------------------
@@ -367,7 +396,11 @@ def bootstrap_personas_from_field(
 # ---------------------------------------------------------------------------
 
 MODE_NAMES: tuple[str, ...] = (
-    "walk", "bicycle", "scooter", "shuttle", "car",
+    "walk",
+    "bicycle",
+    "scooter",
+    "shuttle",
+    "car",
 )
 
 # δ[mode][trait] — personality × mode interaction coefficients
@@ -378,14 +411,16 @@ MODE_NAMES: tuple[str, ...] = (
 #   - High C → shuttle (reliable, scheduled)
 #   - High A → eco modes (bicycle, walk)
 #   - High E → social modes (shuttle, shared scooter)
-_DEFAULT_DELTA = np.array([
-    #   O      C      E      A      N      SS
-    [+0.10, +0.05, -0.05, +0.05, +0.10, -0.05],  # walk
-    [+0.15, -0.05, +0.10, +0.00, -0.15, +0.20],  # bicycle
-    [+0.10, -0.10, +0.05, -0.05, -0.10, +0.25],  # scooter
-    [-0.05, +0.15, -0.10, +0.10, +0.05, -0.10],  # shuttle
-    [-0.10, +0.10, -0.05, -0.05, +0.15, -0.15],  # car
-])
+_DEFAULT_DELTA = np.array(
+    [
+        #   O      C      E      A      N      SS
+        [+0.10, +0.05, -0.05, +0.05, +0.10, -0.05],  # walk
+        [+0.15, -0.05, +0.10, +0.00, -0.15, +0.20],  # bicycle
+        [+0.10, -0.10, +0.05, -0.05, -0.10, +0.25],  # scooter
+        [-0.05, +0.15, -0.10, +0.10, +0.05, -0.10],  # shuttle
+        [-0.10, +0.10, -0.05, -0.05, +0.15, -0.15],  # car
+    ]
+)
 
 # Baseline mode preference (before personality interaction)
 _DEFAULT_MODE_BASELINE = np.array([0.35, 0.15, 0.10, 0.25, 0.15])
@@ -418,9 +453,6 @@ def derive_multimodal_weights(
     raw_prefs = np.maximum(raw_prefs, 1e-4)
     normalized = raw_prefs / raw_prefs.sum()
 
-    mode_prefs = {
-        name: float(normalized[i])
-        for i, name in enumerate(MODE_NAMES)
-    }
+    mode_prefs = {name: float(normalized[i]) for i, name in enumerate(MODE_NAMES)}
 
     return route_weights, mode_prefs

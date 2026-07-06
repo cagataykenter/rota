@@ -23,9 +23,7 @@ _LON_MAX = 29.058
 
 # Rate limiting: max points per participant per day
 _MAX_POINTS_PER_DAY = 2000
-_rate_limits: dict[str, dict[str, int | float]] = defaultdict(
-    lambda: {"count": 0, "reset_at": 0.0}
-)
+_rate_limits: dict[str, dict[str, int | float]] = defaultdict(lambda: {"count": 0, "reset_at": 0.0})
 
 
 def _verify_bearer_token(
@@ -186,9 +184,7 @@ def ingest_gps(
             batch.participant_id,
         )
         status = "partial" if status == "ok" else status
-        message = (
-            f"{message}; " if message else ""
-        ) + "Storage unavailable, points not persisted"
+        message = (f"{message}; " if message else "") + "Storage unavailable, points not persisted"
 
     return GPSBatchResponse(
         status=status,

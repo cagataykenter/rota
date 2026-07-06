@@ -23,13 +23,14 @@ logger = logging.getLogger(__name__)
 # Campus configuration
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class CampusConfig:
     """Geographic configuration for a campus area."""
 
     name: str
     bbox: tuple[float, float, float, float]  # (west, south, east, north)
-    center: tuple[float, float]              # (lat, lon)
+    center: tuple[float, float]  # (lat, lon)
     radius_m: int = 1200
 
     @property
@@ -49,9 +50,9 @@ BOGAZICI = CampusConfig(
 )
 
 # Sub-campus centers (from OSM way centroids)
-SOUTH_CAMPUS = (41.0834, 29.0510)   # Güney Yerleşkesi, Bebek
-NORTH_CAMPUS = (41.0869, 29.0443)   # Kuzey Yerleşkesi, Hisarüstü
-HISAR_CAMPUS = (41.0890, 29.0510)   # Hisar Kampüs, Nispetiye Cd.
+SOUTH_CAMPUS = (41.0834, 29.0510)  # Güney Yerleşkesi, Bebek
+NORTH_CAMPUS = (41.0869, 29.0443)  # Kuzey Yerleşkesi, Hisarüstü
+HISAR_CAMPUS = (41.0890, 29.0510)  # Hisar Kampüs, Nispetiye Cd.
 UCAKSAVAR_CAMPUS = (41.0854, 29.0401)  # Uçaksavar Yerleşkesi
 
 
@@ -60,12 +61,21 @@ UCAKSAVAR_CAMPUS = (41.0854, 29.0401)  # Uçaksavar Yerleşkesi
 # ---------------------------------------------------------------------------
 
 EXTRA_WAY_TAGS = [
-    "surface", "covered", "lit", "width", "incline",
-    "wheelchair", "handrail", "step_count", "tactile_paving",
+    "surface",
+    "covered",
+    "lit",
+    "width",
+    "incline",
+    "wheelchair",
+    "handrail",
+    "step_count",
+    "tactile_paving",
 ]
 
 EXTRA_NODE_TAGS = [
-    "crossing", "barrier", "entrance",
+    "crossing",
+    "barrier",
+    "entrance",
 ]
 
 
@@ -81,6 +91,7 @@ def configure_osmnx() -> None:
 # ---------------------------------------------------------------------------
 # Graph download
 # ---------------------------------------------------------------------------
+
 
 def download_pedestrian_graph(
     config: CampusConfig = BOGAZICI,
@@ -189,7 +200,7 @@ def add_grade_impedance(graph: nx.MultiDiGraph) -> nx.MultiDiGraph:
         length = data.get("length", 0.0)
 
         # Tobler-inspired: quadratic grade penalty
-        impedance_factor = 1.0 + GRADE_PENALTY_FACTOR * (grade_abs ** 2)
+        impedance_factor = 1.0 + GRADE_PENALTY_FACTOR * (grade_abs**2)
         walk_time_s = (length / WALK_SPEED_FLAT_MS) * impedance_factor
 
         data["walk_time_s"] = round(walk_time_s, 1)
@@ -216,9 +227,17 @@ from src.core.edge_annotations import (  # noqa: E402, F401
 
 # Attributes that should be float when loading from GraphML
 _FLOAT_EDGE_ATTRS = {
-    "length", "walk_time_s", "impedance_factor", "grade", "grade_abs",
-    "scenic_score", "crowding_level", "weather_exposure", "safety_lighting",
-    "maxspeed", "width",
+    "length",
+    "walk_time_s",
+    "impedance_factor",
+    "grade",
+    "grade_abs",
+    "scenic_score",
+    "crowding_level",
+    "weather_exposure",
+    "safety_lighting",
+    "maxspeed",
+    "width",
 }
 
 _FLOAT_NODE_ATTRS = {"x", "y", "elevation"}
@@ -263,7 +282,9 @@ def load_campus_graph(
 
     logger.info(
         "Loaded graph: %d nodes, %d edges from %s",
-        graph.number_of_nodes(), graph.number_of_edges(), path,
+        graph.number_of_nodes(),
+        graph.number_of_edges(),
+        path,
     )
     return graph
 
@@ -271,6 +292,7 @@ def load_campus_graph(
 # ---------------------------------------------------------------------------
 # Graph export
 # ---------------------------------------------------------------------------
+
 
 def graph_summary(graph: nx.MultiDiGraph) -> dict[str, Any]:
     """Return a summary of graph statistics."""

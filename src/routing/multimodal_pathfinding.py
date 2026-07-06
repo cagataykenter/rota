@@ -22,7 +22,7 @@ class RouteSegment:
     """A contiguous segment of a multi-modal route using one mode."""
 
     mode: str
-    path: list[int]          # original node IDs
+    path: list[int]  # original node IDs
     coordinates: list[list[float]]  # [[lon, lat], ...]
     time_s: float
     distance_m: float
@@ -37,7 +37,7 @@ class MultiModalRouteResult:
     segments: list[RouteSegment]
     total_time_s: float
     total_distance_m: float
-    total_cost: float         # persona-weighted cost
+    total_cost: float  # persona-weighted cost
     modes_used: tuple[str, ...]
     transfer_count: int
     co2_total_g: float
@@ -53,7 +53,9 @@ _MODE_PENALTY_SCALE = 0.3  # how much mode mismatch penalizes
 
 
 def _multimodal_edge_weight(
-    u: str, v: str, data: dict,
+    u: str,
+    v: str,
+    data: dict,
     mode_prefs: dict[str, float],
     transfer_penalty: float = 120.0,
 ) -> float:
@@ -145,7 +147,12 @@ def find_multimodal_routes(
         if len(results) >= k:
             break
         forced = _find_with_forced_mode(
-            mg, origin_key, dest_key, mode, mode_prefs, persona,
+            mg,
+            origin_key,
+            dest_key,
+            mode,
+            mode_prefs,
+            persona,
         )
         if forced and not _is_duplicate(forced, results):
             results.append(forced)
@@ -226,7 +233,9 @@ def _find_walk_only(
     )
     try:
         path = nx.shortest_path(
-            walk_sub, origin_key, dest_key,
+            walk_sub,
+            origin_key,
+            dest_key,
             weight=lambda u, v, d: d.get("time_s", 1.0),
         )
         return _build_result(mg, path, mode_prefs, persona)
@@ -323,15 +332,17 @@ def _build_result(
             node_ids.append(mg.nodes[v].get("original_id", 0))
             coords.append([mg.nodes[v].get("x", 0), mg.nodes[v].get("y", 0)])
 
-        segments.append(RouteSegment(
-            mode=mode_val,
-            path=node_ids,
-            coordinates=coords,
-            time_s=seg_time,
-            distance_m=seg_dist,
-            co2_g=seg_co2,
-            cost_tl=seg_cost,
-        ))
+        segments.append(
+            RouteSegment(
+                mode=mode_val,
+                path=node_ids,
+                coordinates=coords,
+                time_s=seg_time,
+                distance_m=seg_dist,
+                co2_g=seg_co2,
+                cost_tl=seg_cost,
+            )
+        )
 
         total_time += seg_time
         total_dist += seg_dist
@@ -354,8 +365,7 @@ def _build_result(
 
     # Add mode preference and transfer penalties
     mode_penalty = sum(
-        seg.time_s / max(total_time, 1) * (1 - mode_prefs.get(seg.mode, 0.1))
-        for seg in segments
+        seg.time_s / max(total_time, 1) * (1 - mode_prefs.get(seg.mode, 0.1)) for seg in segments
     )
     transfer_penalty = transfer_count * 0.05
     cost = base_cost + _MODE_PENALTY_SCALE * mode_penalty + transfer_penalty
@@ -390,7 +400,8 @@ def _is_duplicate(
 
 
 def _filter_graph_by_modes(
-    mg: nx.DiGraph, modes: set[str],
+    mg: nx.DiGraph,
+    modes: set[str],
 ) -> nx.DiGraph:
     """Return subgraph with only edges of specified modes + transfers."""
     allowed = modes | {"walk", "transfer"}
