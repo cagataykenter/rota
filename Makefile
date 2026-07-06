@@ -1,6 +1,6 @@
 # Rota — developer tasks. Everything runs through `uv` (reproducible env from uv.lock).
 .DEFAULT_GOAL := help
-.PHONY: help setup test test-all lint format format-check typecheck check demo api dashboard reproduce clean
+.PHONY: help setup test test-all lint format format-check typecheck check demo api dashboard hero reproduce clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -8,6 +8,9 @@ help: ## Show this help
 
 setup: ## Install the pinned dev environment (Python 3.12 via uv)
 	uv sync --extra dev
+
+hero: ## Regenerate the README hero figure (assets/hero.png)
+	uv run python scripts/make_hero.py
 
 test: ## Run the fast suite (unit + property-based; integration/slow excluded)
 	uv run pytest -m "not integration and not slow" -q
