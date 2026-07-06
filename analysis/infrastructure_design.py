@@ -21,9 +21,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import networkx as nx
 
+from simulation.models.infrastructure_optimizer import InfrastructureOptimizer
 from src.core.graph import load_campus_graph
 from src.core.multimodal_graph import load_infrastructure
-from simulation.models.infrastructure_optimizer import InfrastructureOptimizer
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("analysis/figures")
@@ -438,9 +438,9 @@ def generate_design_report(
     """Generate markdown design report."""
     report = []
     report.append("# Infrastructure Design Report — Boğaziçi University\n")
-    report.append(f"**Campus:** 740 nodes, 1,892 edges, 4 sub-campuses\n")
-    report.append(f"**Elevation:** 4–135m (SRTM 30m DEM)\n")
-    report.append(f"**Date:** March 2026\n\n---\n")
+    report.append("**Campus:** 740 nodes, 1,892 edges, 4 sub-campuses\n")
+    report.append("**Elevation:** 4–135m (SRTM 30m DEM)\n")
+    report.append("**Date:** March 2026\n\n---\n")
 
     # Design criteria table
     report.append("\n## 1. Transport Engineering Design Criteria\n")
@@ -503,7 +503,7 @@ def _generate_recommendations(summary: dict, opt_results: dict) -> str:
     lines = []
 
     bike_pct = summary["bicycle"]["suitable_pct"]
-    lines.append(f"### Bicycle Infrastructure")
+    lines.append("### Bicycle Infrastructure")
     lines.append(f"- **Network coverage:** Only {bike_pct:.0f}% of campus "
                  f"edges are suitable for cycling")
     lines.append("- **Primary constraint:** Steep grades (>5% sustained, "
@@ -516,7 +516,7 @@ def _generate_recommendations(summary: dict, opt_results: dict) -> str:
                  "1.5m min width, max 5% sustained grade\n")
 
     scooter_pct = summary["scooter"]["suitable_pct"]
-    lines.append(f"### E-Scooter Infrastructure")
+    lines.append("### E-Scooter Infrastructure")
     lines.append(f"- **Network coverage:** {scooter_pct:.0f}% of campus "
                  f"edges are suitable (electric motors handle grades)")
     lines.append("- **Dock placement:** 300m spacing per NACTO guidelines")
@@ -528,7 +528,7 @@ def _generate_recommendations(summary: dict, opt_results: dict) -> str:
                  "charging station, 200m max walking distance\n")
 
     shuttle_pct = summary["shuttle"]["suitable_pct"]
-    lines.append(f"### Shuttle System")
+    lines.append("### Shuttle System")
     lines.append(f"- **Road network:** {shuttle_pct:.0f}% of edges are "
                  f"road-type suitable for shuttle")
     lines.append("- **Current:** 2 routes (South-North Ring, "

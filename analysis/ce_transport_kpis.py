@@ -21,7 +21,6 @@ from src.core.classifier import PersonaClassifier
 from src.core.cost_function import RouteAttributes, compute_alignment_score
 from src.core.persona import (
     PersonaProfile,
-    derive_weights,
     generate_synthetic_personas,
 )
 

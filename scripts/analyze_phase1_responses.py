@@ -149,11 +149,11 @@ def analyze(csv_path: Path) -> None:
     eligible = [p for p in participants if p["eligible"]]
     ineligible = [p for p in participants if not p["eligible"]]
 
-    print(f"ELIGIBILITY (walks >= 3/week)")
+    print("ELIGIBILITY (walks >= 3/week)")
     print(f"  Eligible:   {len(eligible)}/{n_total}")
     print(f"  Ineligible: {len(ineligible)}/{n_total}")
     if ineligible:
-        print(f"  Screened out (1-2 walks/week):")
+        print("  Screened out (1-2 walks/week):")
         for p in ineligible:
             print(f"    #{p['id']} — {p['contact'][:30]}")
     print()
@@ -297,7 +297,7 @@ def analyze(csv_path: Path) -> None:
 
     # --- Phase 2 selection recommendation ---
     n_eligible = len(eligible)
-    print(f"PHASE 2 SELECTION RECOMMENDATION")
+    print("PHASE 2 SELECTION RECOMMENDATION")
     print(f"  Eligible pool: {n_eligible} participants")
     print(f"  Archetype coverage: {len(archetype_counts)} types represented")
 
@@ -305,14 +305,14 @@ def analyze(csv_path: Path) -> None:
     min_per_arch = min(archetype_counts.values()) if archetype_counts else 0
     print(f"  Smallest archetype: {min_per_arch} participants")
     if n_eligible >= 20:
-        print(f"  Status: READY for Phase 2 pilot (>= 20 eligible)")
+        print("  Status: READY for Phase 2 pilot (>= 20 eligible)")
     else:
         print(f"  Status: NEED MORE RESPONSES ({n_eligible}/20 minimum)")
     print()
 
     # --- Summary ---
     print(f"{'=' * 60}")
-    print(f"SUMMARY")
+    print("SUMMARY")
     print(f"  Total responses:    {n_total}")
     print(f"  Eligible (3+ walks): {n_eligible}")
     print(f"  Archetypes found:   {len(archetype_counts)}")

@@ -17,11 +17,10 @@ import networkx as nx
 import numpy as np
 from scipy import stats
 
-from src.core.graph import load_campus_graph
-from src.core.multimodal_graph import load_infrastructure
-from src.core.persona import PersonaProfile, generate_synthetic_personas
 from simulation.models.campus_model import CampusModel
 from simulation.models.multimodal_campus_model import MultiModalCampusModel
+from src.core.multimodal_graph import load_infrastructure
+from src.core.persona import PersonaProfile, generate_synthetic_personas
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("simulation/output")
@@ -288,7 +287,7 @@ def print_summary(analysis: dict) -> None:
             f"MM={d['mm_mean']:.4f}  d={d['cohens_d']:+.3f}  {sig}"
         )
 
-    print(f"\nMode Split (multi-modal):")
+    print("\nMode Split (multi-modal):")
     for mode, pct in analysis["avg_mode_split"].items():
         print(f"  {mode:<12s}: {pct:.1%}")
 

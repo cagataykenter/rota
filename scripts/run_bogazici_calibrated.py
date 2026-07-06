@@ -20,6 +20,8 @@ from scipy import stats as sp_stats
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from simulation.models.campus_model import CampusModel
+from simulation.models.multimodal_campus_model import MultiModalCampusModel
 from src.core.graph import load_campus_graph
 from src.core.multimodal_graph import load_infrastructure
 from src.core.persona import (
@@ -27,8 +29,6 @@ from src.core.persona import (
     TURKISH_NORMS_STDS,
     generate_synthetic_personas,
 )
-from simulation.models.campus_model import CampusModel
-from simulation.models.multimodal_campus_model import MultiModalCampusModel
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("simulation/output")
@@ -180,7 +180,7 @@ def print_summary(comparisons: dict, nat: dict, bog: dict) -> None:
     nat_splits = _avg_mode_split(nat_mm)
     bog_splits = _avg_mode_split(bog_mm)
 
-    print(f"\n  Mode Split Comparison:")
+    print("\n  Mode Split Comparison:")
     print(f"  {'Mode':<12s} {'National':>10s} {'Bogazici':>10s}")
     all_modes = sorted(set(list(nat_splits.keys()) + list(bog_splits.keys())))
     for mode in all_modes:

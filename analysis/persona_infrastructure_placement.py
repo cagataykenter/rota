@@ -15,10 +15,8 @@ The pipeline:
 
 from __future__ import annotations
 
-import csv
 import json
 import sys
-from dataclasses import asdict
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -27,17 +25,17 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.agents.demand import CAMPUS_ZONES, snap_zone_to_node
+from simulation.models.infrastructure_optimizer import (
+    FacilityPlacement,
+    InfrastructureOptimizer,
+)
+from src.agents.demand import CAMPUS_ZONES
 from src.core.graph import load_campus_graph
-from src.core.multimodal_graph import load_infrastructure, _haversine_m
+from src.core.multimodal_graph import _haversine_m, load_infrastructure
 from src.core.persona import (
     PersonaProfile,
     derive_multimodal_weights,
     generate_synthetic_personas,
-)
-from simulation.models.infrastructure_optimizer import (
-    InfrastructureOptimizer,
-    FacilityPlacement,
 )
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")

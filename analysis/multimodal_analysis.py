@@ -17,10 +17,9 @@ import numpy as np
 
 from src.core.classifier import PersonaClassifier
 from src.core.persona import (
+    _DEFAULT_DELTA,
     MODE_NAMES,
     PersonaProfile,
-    _DEFAULT_DELTA,
-    _DEFAULT_MODE_BASELINE,
     derive_multimodal_weights,
     generate_synthetic_personas,
 )

@@ -359,7 +359,7 @@ def bootstrap_personas_from_field(
         noise = rng.normal(0, noise_sigma, size=samples.shape)
         samples = np.clip(samples + noise, 0.0, 1.0)
 
-    return [PersonaProfile.from_vector(row) for row in samples]  # noqa: C416
+    return [PersonaProfile.from_vector(row) for row in samples]
 
 
 # ---------------------------------------------------------------------------

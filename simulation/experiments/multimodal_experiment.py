@@ -15,8 +15,10 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import networkx as nx
 import numpy as np
 
+from simulation.models.infrastructure_optimizer import InfrastructureOptimizer
 from src.core.graph import load_campus_graph
 from src.core.multimodal_graph import (
     build_multimodal_graph,
@@ -29,14 +31,12 @@ from src.core.persona import (
     generate_synthetic_personas,
 )
 from src.routing.multimodal_pathfinding import (
-    MultiModalRouteResult,
     find_multimodal_routes,
 )
 from src.routing.pathfinding import (
     compute_graph_stats,
     find_shortest_path,
 )
-from simulation.models.infrastructure_optimizer import InfrastructureOptimizer
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("simulation/output")
@@ -145,13 +145,12 @@ def _run_walk_only(
     rng: np.random.Generator,
 ) -> ScenarioResult:
     """Run walk-only scenario."""
-    import networkx as nx
 
     alignments = []
     times = []
     distances = []
 
-    for i, persona in enumerate(personas):
+    for persona in personas:
         for _ in range(config.trips_per_agent):
             o, d = _random_od(zone_nodes, rng)
             r = find_shortest_path(
@@ -189,7 +188,6 @@ def _run_multimodal(
     scenario_name: str = "B: Multi-Modal (Current)",
 ) -> ScenarioResult:
     """Run multi-modal scenario."""
-    import networkx as nx
 
     alignments = []
     times = []

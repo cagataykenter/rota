@@ -17,14 +17,14 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.core.graph import load_campus_graph
-from src.core.multimodal_graph import load_infrastructure
 from simulation.experiments.multimodal_mesa_experiment import (
     analyze_results,
     print_summary,
     run_paired_experiment,
     save_results,
 )
+from src.core.graph import load_campus_graph
+from src.core.multimodal_graph import load_infrastructure
 
 GRAPH_PATH = Path("data/campus/campus_graph.graphml")
 OUTPUT_DIR = Path("simulation/output")
@@ -35,7 +35,7 @@ def main() -> None:
     """Run the multi-modal Mesa experiment."""
     args = parse_args()
 
-    print(f"Multi-Modal Mesa Experiment")
+    print("Multi-Modal Mesa Experiment")
     print(f"  Agents: {args.n_agents}")
     print(f"  Runs:   {args.n_runs}")
     print(f"  Seed:   {args.seed}")

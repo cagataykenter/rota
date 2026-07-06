@@ -25,10 +25,10 @@ from scipy import stats
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.core.bfi2xs import score_bfi2xs
 from src.core.classifier import PersonaClassifier
 from src.core.persona import PersonaProfile, derive_weights
 from src.core.survey import score_mobility_items, score_tipi_tr
-from src.core.bfi2xs import score_bfi2xs
 
 # ---------------------------------------------------------------------------
 # Google Forms column mapping
@@ -382,7 +382,7 @@ def main() -> None:
     # Confidence stats
     confidences = [r.confidence for r in eligible]
     if confidences:
-        print(f"\n--- Confidence Stats ---")
+        print("\n--- Confidence Stats ---")
         print(f"  Mean:   {np.mean(confidences):.3f}")
         print(f"  Median: {np.median(confidences):.3f}")
         print(f"  Min:    {np.min(confidences):.3f}")
@@ -391,7 +391,7 @@ def main() -> None:
 
     # Convergent validity
     if len(eligible) >= 10:
-        print(f"\n--- Convergent Validity: TIPI-TR vs BFI-2-XS ---")
+        print("\n--- Convergent Validity: TIPI-TR vs BFI-2-XS ---")
         validity = compute_convergent_validity(eligible)
         print(f"  {'Trait':>5s}  {'r':>7s}  {'p':>7s}  {'d':>7s}  {'TIPI M':>7s}  {'BFI M':>7s}  {'OK?':>4s}")
         for trait, v in validity.items():
@@ -403,7 +403,7 @@ def main() -> None:
 
     # Transport mode preferences
     if eligible:
-        print(f"\n--- Transport Mode Preferences (Mean, Eligible) ---")
+        print("\n--- Transport Mode Preferences (Mean, Eligible) ---")
         print(f"  Shuttle preference:  {np.mean([r.shuttle_pref for r in eligible]):.3f}")
         print(f"  Scooter affinity:    {np.mean([r.scooter_affinity for r in eligible]):.3f}")
         print(f"  Bicycle affinity:    {np.mean([r.bicycle_affinity for r in eligible]):.3f}")
@@ -424,7 +424,7 @@ def main() -> None:
 
     # Selection recommendation
     if eligible:
-        print(f"\n--- Phase 2 Selection Recommendation ---")
+        print("\n--- Phase 2 Selection Recommendation ---")
         target_per_archetype = 20  # 16 needed + buffer
         for arch in sorted(archetype_counts.keys()):
             count = archetype_counts[arch]

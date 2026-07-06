@@ -18,7 +18,6 @@ from src.agents.demand import Trip, generate_daily_trips
 from src.core.multimodal_graph import build_multimodal_graph, load_infrastructure
 from src.core.persona import PersonaProfile, derive_multimodal_weights
 from src.routing.multimodal_pathfinding import (
-    MultiModalRouteResult,
     find_multimodal_routes,
 )
 

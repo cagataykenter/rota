@@ -91,7 +91,14 @@ ignore = [
     "RUF001", # ambiguous Unicode — thesis uses γ, β, ×, Σ intentionally
     "RUF002", # ambiguous Unicode in docstrings
     "RUF003", # ambiguous Unicode in comments
+    "UP042",  # keep `str, Enum` — StrEnum changes str() semantics
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The shipped library (src/, simulation/) is held to the full ruleset above.
+# One-off research/analysis and plotting scripts are held to a looser standard.
+"scripts/**" = ["E402", "E741", "F841", "B905", "B007", "C408", "RUF059", "RUF015"]
+"analysis/**" = ["E402", "E741", "F841", "B905", "B007", "C408", "E701", "RUF015"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["src", "simulation", "tests"]
