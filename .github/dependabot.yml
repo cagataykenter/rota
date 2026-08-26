@@ -1,13 +1,21 @@
+# Dependabot KAPALI — 2026-08-26, CK kararıyla.
+#
+# Sebep: skorerapp dışında hiçbir ürün teknik olarak canlı değil, ve GitHub
+# Actions 14 repoda kapatıldı. Dependabot sürüm güncellemeleri Actions'tan
+# BAĞIMSIZ çalışır; kapatılmazsa bu repo PR üretmeye devam ederdi.
+#
+# Dosya SİLİNMEDİ, devre dışı bırakıldı: `open-pull-requests-limit: 0`
+# GitHub'ın belgelenmiş yöntemi ve geri alması tek satır.
+#
+# Geri açmak için: limitleri kaldır (varsayılan 5).
+
 version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "monthly"
-    groups:
-      python-deps:
-        patterns: ["*"]
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
 
@@ -15,5 +23,6 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(ci)"
